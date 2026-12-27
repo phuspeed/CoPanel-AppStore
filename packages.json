@@ -60,13 +60,13 @@
     "id": "docker_manager",
     "name": "Docker Manager",
     "description": "Manage containers, images, and stacks seamlessly.",
-    "version": "1.0.19",
+    "version": "1.0.20",
     "icon": "Layers",
-    "download_url": "https://raw.githubusercontent.com/phuspeed/CoPanel-Appstore/main/packages/docker_manager.v1.0.19.zip",
+    "download_url": "https://raw.githubusercontent.com/phuspeed/CoPanel-Appstore/main/packages/docker_manager.v1.0.20.zip",
     "is_core": true,
-    "changelog_en": "v1.0.19: Folder picker uses the directory-only /api/platform/folder-picker, so users with Docker Manager but not File Manager can pick folders inside their permitted folders (needs CoPanel 1.1.11). v1.0.18: Fix React crash on Images tab (DownloadCloud icon). v1.0.17: Check Docker Hub updates + Update to latest.",
-    "changelog_vi": "v1.0.19: Chon thu muc dung API /api/platform/folder-picker (chi liet ke thu muc), user co Docker Manager ma khong co File Manager van chon duoc thu muc trong vung duoc cap (can CoPanel 1.1.11). v1.0.18: Sua crash React o tab Images (icon DownloadCloud). v1.0.17: Kiem tra cap nhat Docker Hub + Cap nhat ban moi.",
-    "sha256": "ba2901b1b364ab6ab63425b9b119d1024e76a64c9b56d9d4be469dc93d9b51f6"
+    "changelog_en": "v1.0.20: Images tab shows Docker Disk Usage (Images, Containers, Local Volumes, Build Cache) from docker system df, with buttons to prune Build Cache (docker builder prune -af), prune dangling images, and prune Unused Images (docker image prune -af; stopped containers and volumes are kept). New APIs: GET /disk-usage, POST /builder/prune, POST /images/prune?all=true (default stays -f). Works on CoPanel 1.1.21 and older cores without updating core (the ZIP bundles its own Docker cleanup helper). Synced with CoPanel 1.1.22. On CPUs with AVX the App Store rebuilds the panel UI; on CPUs without AVX the App Store installs the backend only, use Panel Settings → Update to CoPanel 1.1.22 for the new UI. v1.0.19: Folder picker uses the directory-only /api/platform/folder-picker, so users with Docker Manager but not File Manager can pick folders inside their permitted folders (needs CoPanel 1.1.11). v1.0.18: Fix React crash on Images tab (DownloadCloud icon). v1.0.17: Check Docker Hub updates + Update to latest.",
+    "changelog_vi": "v1.0.20: Tab Images hien Docker Disk Usage (Images, Containers, Local Volumes, Build Cache) tu docker system df, kem nut don Build Cache (docker builder prune -af), don dangling images, va don Unused Images (docker image prune -af; giu container dang stop va volume). API moi: GET /disk-usage, POST /builder/prune, POST /images/prune?all=true (mac dinh van la -f). Chay duoc tren CoPanel 1.1.21 va core cu ma khong can cap nhat core (ZIP kem san helper don Docker). Dong bo CoPanel 1.1.22. May co AVX: App Store dung lai giao dien; may khong co AVX: App Store chi cai backend, dung Cai dat panel → Cap nhat len CoPanel 1.1.22 de co giao dien moi. v1.0.19: Chon thu muc dung API /api/platform/folder-picker (chi liet ke thu muc), user co Docker Manager ma khong co File Manager van chon duoc thu muc trong vung duoc cap (can CoPanel 1.1.11). v1.0.18: Sua crash React o tab Images (icon DownloadCloud). v1.0.17: Kiem tra cap nhat Docker Hub + Cap nhat ban moi.",
+    "sha256": "2582f88cecccaf4ca452f451b4c1667a0d137b9d8089c8d2d8bef14205f8e6ad"
   },
   {
     "id": "download_manager",
@@ -357,13 +357,13 @@
     "id": "system_cleaner",
     "name": "System Cleaner",
     "description": "System Junk cleaner and Disk Analyzer (TreeSize clone) for optimizing storage.",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "icon": "Trash2",
-    "download_url": "https://raw.githubusercontent.com/phuspeed/CoPanel-Appstore/main/packages/system_cleaner.v1.0.4.zip",
+    "download_url": "https://raw.githubusercontent.com/phuspeed/CoPanel-Appstore/main/packages/system_cleaner.v1.0.5.zip",
     "is_core": true,
-    "changelog_en": "v1.0.4: Desktop UI sidebar shell redesign — sidebar nav (Junk / Disk / Large Files), flex scroll layout, WindowModal confirmations, en/vi i18n. One ZIP for Classic and Desktop.",
-    "changelog_vi": "v1.0.4: Thiet ke lai giao dien Desktop sidebar — dieu huong Junk/Phan tich o dia/File lon, layout flex scroll, WindowModal xac nhan, i18n en/vi. Mot ZIP cho Classic va Desktop.",
-    "sha256": "afda59cd6f6bc748d6c8075ee635b1e663573a3b7d00834714ed3ee4db8d0ef7"
+    "changelog_en": "v1.0.5: Junk cleanup adds Docker Build Cache (docker builder prune -af, checked by default) and Unused Docker Images (docker image prune -af, optional, unchecked by default; stopped containers and volumes are kept). Junk categories are checkboxes. Hosts without Docker or with the daemon stopped hide the Docker categories instead of failing. Works on CoPanel 1.1.21 and older cores without updating core (the ZIP bundles its own Docker cleanup helper). Synced with CoPanel 1.1.22. On CPUs with AVX the App Store rebuilds the panel UI; on CPUs without AVX the App Store installs the backend only, use Panel Settings → Update to CoPanel 1.1.22 for the new UI. v1.0.4: Desktop UI sidebar shell redesign — sidebar nav (Junk / Disk / Large Files), flex scroll layout, WindowModal confirmations, en/vi i18n. One ZIP for Classic and Desktop.",
+    "changelog_vi": "v1.0.5: Don rac them Docker Build Cache (docker builder prune -af, chon san) va Unused Docker Images (docker image prune -af, tuy chon, mac dinh bo chon; giu container dang stop va volume). Cac muc rac chuyen sang checkbox. May khong co Docker hoac daemon tat thi an muc Docker, khong bao loi. Chay duoc tren CoPanel 1.1.21 va core cu ma khong can cap nhat core (ZIP kem san helper don Docker). Dong bo CoPanel 1.1.22. May co AVX: App Store dung lai giao dien; may khong co AVX: App Store chi cai backend, dung Cai dat panel → Cap nhat len CoPanel 1.1.22 de co giao dien moi. v1.0.4: Thiet ke lai giao dien Desktop sidebar — dieu huong Junk/Phan tich o dia/File lon, layout flex scroll, WindowModal xac nhan, i18n en/vi. Mot ZIP cho Classic va Desktop.",
+    "sha256": "065c6125b930a87f2d4250fb98fd15204de460f95ddad6c78af04beb1e1d58fc"
   },
   {
     "id": "web_browser",
