@@ -1,62 +1,44 @@
-"""Persistent CoAgent AI endpoint settings."""
+"""Persistent config storage for CoAgent (OpenAI-compatible endpoint)."""
 from __future__ import annotations
 
 import json
-import logging
 import os
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-logger = logging.getLogger(__name__)
-
-IS_WINDOWS = os.name == "nt"
-
-CONFIG_DIR = (
-    Path("./test_nginx/coagent")
-    if IS_WINDOWS
-    else Path("/opt/copanel/config")
+STORE_PATH = Path(
+    os.environ.get("COAGENT_CONFIG_PATH") or "/opt/copanel/config/coagent.json"
 )
-STORE_PATH = CONFIG_DIR / "coagent_settings.json"
 
-DEFAULTS: Dict[str, Any] = {
-    "base_url": os.getenv("COAGENT_BASE_URL", "https://api.domain.com/v1"),
-    "api_key": os.getenv("COAGENT_API_KEY", ""),
-    "model": os.getenv("COAGENT_MODEL", "gpt-4o-mini"),
+DEFAULT_CONFIG: Dict[str, Any] = {
+    "base_url": "https://api.openai.com/v1",
+    "api_key": "",
+    "model": "gpt-4o-mini",
     "enabled": True,
-    "max_tool_rounds": 6,
+    "max_tool_rounds": 8,
 }
 
 
 def _ensure_dir() -> None:
-    CONFIG_DIR.mkdir(parents=True, exist_ok=True)
+    STORE_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 
 def load_config() -> Dict[str, Any]:
-    data = dict(DEFAULTS)
-    # Env always seeds defaults; file overrides when present.
-    data["base_url"] = os.getenv("COAGENT_BASE_URL", data["base_url"])
-    data["api_key"] = os.getenv("COAGENT_API_KEY", data["api_key"])
-    data["model"] = os.getenv("COAGENT_MODEL", data["model"])
-
+    cfg = dict(DEFAULT_CONFIG)
     if STORE_PATH.is_file():
         try:
             raw = json.loads(STORE_PATH.read_text(encoding="utf-8"))
             if isinstance(raw, dict):
-                for key in DEFAULTS:
-                    if key in raw and raw[key] is not None:
-                        data[key] = raw[key]
-        except Exception as exc:
-            logger.warning("Failed to read coagent settings: %s", exc)
-
-    try:
-        data["max_tool_rounds"] = max(1, min(int(data.get("max_tool_rounds") or 6), 12))
-    except (TypeError, ValueError):
-        data["max_tool_rounds"] = 6
-    data["enabled"] = bool(data.get("enabled", True))
-    data["base_url"] = str(data.get("base_url") or "").rstrip("/")
-    data["api_key"] = str(data.get("api_key") or "")
-    data["model"] = str(data.get("model") or "gpt-4o-mini")
-    return data
+                cfg.update(raw)
+        except Exception:
+            pass
+    if not cfg.get("api_key") and os.environ.get("COAGENT_API_KEY"):
+        cfg["api_key"] = os.environ["COAGENT_API_KEY"]
+    if not cfg.get("base_url") and os.environ.get("COAGENT_BASE_URL"):
+        cfg["base_url"] = os.environ["COAGENT_BASE_URL"]
+    if not cfg.get("model") and os.environ.get("COAGENT_MODEL"):
+        cfg["model"] = os.environ["COAGENT_MODEL"]
+    return cfg
 
 
 def save_config(updates: Dict[str, Any]) -> Dict[str, Any]:
@@ -67,7 +49,6 @@ def save_config(updates: Dict[str, Any]) -> Dict[str, Any]:
         current["model"] = str(updates["model"]).strip() or "gpt-4o-mini"
     if "api_key" in updates and updates["api_key"] is not None:
         key = str(updates["api_key"]).strip()
-        # Empty string or placeholder means "keep existing"
         if key and not _looks_masked(key):
             current["api_key"] = key
     if "enabled" in updates and updates["enabled"] is not None:
@@ -112,5 +93,5 @@ def public_config(cfg: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         "api_key_set": bool(cfg.get("api_key")),
         "model": cfg.get("model") or "",
         "enabled": bool(cfg.get("enabled", True)),
-        "max_tool_rounds": int(cfg.get("max_tool_rounds") or 6),
+        "max_tool_rounds": int(cfg.get("max_tool_rounds") or 8),
     }

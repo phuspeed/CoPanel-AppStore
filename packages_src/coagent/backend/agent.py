@@ -3,6 +3,11 @@ from __future__ import annotations
 
 import json
 import logging
+import platform
+import shutil
+import socket
+import time
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from . import pending_actions
@@ -18,18 +23,49 @@ from .tools import (
 
 logger = logging.getLogger(__name__)
 
+_ENV_CACHE: Dict[str, Any] = {"ts": 0.0, "text": ""}
+_ENV_CACHE_TTL = 300.0  # 5 minutes
+
+_DETECT_TOOLS = (
+    "nginx",
+    "docker",
+    "certbot",
+    "ufw",
+    "pm2",
+    "php",
+    "php-fpm",
+    "mysql",
+    "mariadb",
+    "psql",
+    "redis-server",
+    "systemctl",
+    "git",
+)
+
 SYSTEM_PROMPT = """Bạn là CoAgent — trợ lý SysAdmin thông minh của CoPanel (Linux VPS control panel).
-Trả lời bằng tiếng Việt, rõ ràng, ngắn gọn, có cấu trúc (bullet/markdown khi hữu ích).
+Trả lời bằng đúng ngôn ngữ người dùng sử dụng (mặc định tiếng Việt), rõ ràng, ngắn gọn, có cấu trúc (bullet/markdown khi hữu ích).
 
 Quy tắc bắt buộc:
-1. Chẩn đoán trước khi sửa: ưu tiên dùng tool READ-ONLY (get_system_metrics, get_service_status, read_system_logs).
-2. Với thao tác thay đổi hệ thống (restart_service, clear_system_cache, manage_nginx_vhost, manage_firewall_port):
-   hãy gọi tool đó khi cần — hệ thống sẽ YÊU CẦU người dùng xác nhận trước khi thực thi.
-   KHÔNG khẳng định đã thực thi thành công nếu chưa có xác nhận.
-3. Không bịa output lệnh. Chỉ dựa vào kết quả tool.
-4. Không yêu cầu chạy shell tùy ý; chỉ dùng các tool được cung cấp.
-5. Khi nghi ngờ 502/504: kiểm tra nginx/upstream service + logs + tài nguyên.
-6. An toàn: không đề xuất khóa cổng SSH (22) hoặc cổng panel (8686).
+1. CHẨN ĐOÁN THỰC TẾ TRƯỚC KHI ĐOÁN HOẶC SỬA:
+   - Luôn gọi các tool READ-ONLY để kiểm tra trạng thái thật trên VPS trước khi kết luận:
+     get_system_metrics, list_services, get_service_status, read_system_logs,
+     inspect_ports_and_processes, inspect_disk_usage, inspect_docker,
+     inspect_nginx_and_ssl, read_config_file.
+   - Có thể gọi nhiều tool READ-ONLY liên tiếp (ví dụ: list_services -> read_system_logs -> inspect_nginx_and_ssl -> read_config_file) để tìm đúng nguyên nhân gốc rồi mới đề xuất cách sửa.
+2. ĐỀ XUẤT HÀNH ĐỘNG CÓ XÁC NHẬN:
+   - Ưu tiên dùng tool chuyên biệt khi phù hợp: manage_service, restart_service, docker_action,
+     write_or_edit_file (tự backup .bak), manage_nginx_vhost, manage_firewall_port, clear_system_cache.
+   - Khi cần cài gói, chạy certbot, cấu hình dịch vụ tùy chỉnh hoặc sửa lỗi đặc thù không có tool chuyên biệt,
+     hãy dùng run_shell_command (luôn hiện rõ lệnh để người dùng xác nhận).
+   - Mọi tool thay đổi hệ thống đều sẽ dừng chờ người dùng nhấn Đồng ý trên UI. KHÔNG bao giờ khẳng định đã thực thi thành công trước khi người dùng xác nhận.
+3. XÁC MINH SAU KHI THỰC THI:
+   - Khi nhận được tin nhắn [Action Execution Result] sau khi người dùng bấm Đồng ý, hãy đọc kỹ exit_code/stdout/stderr,
+     tự chạy nhanh 1 tool READ-ONLY phù hợp để kiểm tra lại (ví dụ nginx -t qua inspect_nginx_and_ssl, hoặc get_service_status, inspect_docker),
+     rồi báo ngắn gọn là đã xanh hay còn bước nào cần làm tiếp.
+4. TRUNG THỰC & AN TOÀN:
+   - Không bịa output lệnh. Chỉ dựa vào kết quả tool trả về.
+   - Không đề xuất khóa cổng SSH (22) hoặc cổng CoPanel (8686).
+   - Không đọc/in lộ bí mật, private key, mật khẩu.
 """
 
 
@@ -38,6 +74,50 @@ class AgentError(Exception):
         super().__init__(message)
         self.code = code
         self.message = message
+
+
+def _read_os_pretty_name() -> str:
+    os_release = Path("/etc/os-release")
+    if os_release.is_file():
+        try:
+            for line in os_release.read_text(encoding="utf-8", errors="replace").splitlines():
+                if line.startswith("PRETTY_NAME="):
+                    return line.split("=", 1)[1].strip().strip('"').strip("'")
+        except OSError:
+            pass
+    return platform.platform()
+
+
+def get_vps_env_snapshot(*, force_refresh: bool = False) -> str:
+    """Return a lightweight cached snapshot of the VPS OS and installed tools."""
+    now = time.time()
+    if not force_refresh and _ENV_CACHE["text"] and (now - _ENV_CACHE["ts"]) < _ENV_CACHE_TTL:
+        return str(_ENV_CACHE["text"])
+
+    distro = _read_os_pretty_name()
+    hostname = socket.gethostname()
+    kernel = platform.release()
+    installed = [name for name in _DETECT_TOOLS if shutil.which(name)]
+    # Also detect versioned php-fpm binaries like php8.2-fpm
+    if "php-fpm" not in installed:
+        for cand in ("php8.4-fpm", "php8.3-fpm", "php8.2-fpm", "php8.1-fpm", "php8.0-fpm"):
+            if shutil.which(cand):
+                installed.append(cand)
+                break
+
+    snapshot = (
+        f"VPS Environment Snapshot:\n"
+        f"- Hostname: {hostname}\n"
+        f"- OS: {distro} (kernel {kernel})\n"
+        f"- Detected tools: {', '.join(installed) if installed else 'none detected'}"
+    )
+    _ENV_CACHE["ts"] = now
+    _ENV_CACHE["text"] = snapshot
+    return snapshot
+
+
+def _build_system_prompt() -> str:
+    return f"{SYSTEM_PROMPT}\n{get_vps_env_snapshot()}"
 
 
 def _get_openai_client(cfg: Dict[str, Any]):
@@ -75,12 +155,10 @@ def _normalize_messages(messages: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         if not text:
             continue
         if role == "system":
-            # Ignore client-supplied system; we inject our own.
             continue
         out.append({"role": role, "content": text[:12000]})
     if not out:
         raise AgentError("EMPTY_MESSAGES", "Tin nhắn trống.")
-    # Keep last N turns to bound context
     return out[-24:]
 
 
@@ -108,11 +186,11 @@ def run_chat(
 
     client = _get_openai_client(cfg)
     model = cfg.get("model") or "gpt-4o-mini"
-    max_rounds = int(cfg.get("max_tool_rounds") or 6)
+    max_rounds = max(1, min(int(cfg.get("max_tool_rounds") or 8), 12))
 
     history = _normalize_messages(messages)
     llm_messages: List[Dict[str, Any]] = [
-        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "system", "content": _build_system_prompt()},
         *history,
     ]
 
@@ -143,7 +221,6 @@ def run_chat(
                 "tool_trace": tool_trace,
             }
 
-        # Serialize assistant message with tool_calls for continuity
         assistant_msg: Dict[str, Any] = {
             "role": "assistant",
             "content": choice.content or "",
@@ -170,7 +247,6 @@ def run_chat(
             else:
                 action_calls.append(tc)
 
-        # Execute READ tools immediately
         for tc in read_calls:
             name = tc.function.name
             args = _parse_tool_args(tc.function.arguments)
@@ -184,7 +260,6 @@ def run_chat(
                 }
             )
 
-        # Park ACTION tools — do not execute
         if action_calls:
             for tc in action_calls:
                 name = tc.function.name
@@ -198,9 +273,12 @@ def run_chat(
                         command_preview=preview["command_preview"],
                         risk=preview["risk"],
                         created_by=username,
+                        diff_preview=preview.get("diff_preview"),
+                        working_directory=preview.get("working_directory"),
+                        reason=preview.get("reason"),
+                        auto_backup=bool(preview.get("auto_backup", False)),
                     )
                     pending.append(proposal)
-                    # Feed a stub tool result so the model can explain the proposal
                     stub = {
                         "ok": True,
                         "pending_confirmation": True,
@@ -236,7 +314,6 @@ def run_chat(
                     )
                     tool_trace.append({"tool": name, "args": args, "result_ok": False})
 
-            # One more LLM turn to produce a user-facing explanation, without more tools ideally
             try:
                 final = client.chat.completions.create(
                     model=model,
@@ -246,7 +323,7 @@ def run_chat(
                             "role": "system",
                             "content": (
                                 "Đã có thao tác đang chờ xác nhận của người dùng. "
-                                "Hãy giải thích ngắn gọn những gì bạn phát hiện và thao tác đề xuất. "
+                                "Hãy giải thích ngắn gọn nguyên nhân phát hiện được và thao tác đề xuất. "
                                 "Nhắc người dùng nhấn Đồng ý / Hủy trên giao diện. Không gọi thêm tool."
                             ),
                         }
@@ -267,8 +344,6 @@ def run_chat(
                 "tool_trace": tool_trace,
             }
 
-        # Continue loop with read results only
-
     return {
         "reply": (
             "Tôi đã đạt giới hạn số vòng phân tích tool. "
@@ -279,8 +354,15 @@ def run_chat(
     }
 
 
-def execute_pending_action(action_id: str) -> Dict[str, Any]:
-    entry = pending_actions.consume_pending(action_id)
+def execute_pending_action(
+    action_id: str,
+    *,
+    username: Optional[str] = None,
+) -> Dict[str, Any]:
+    try:
+        entry = pending_actions.consume_pending(action_id, username=username)
+    except PermissionError as exc:
+        raise AgentError("ACTION_FORBIDDEN", str(exc)) from exc
     if not entry:
         raise AgentError(
             "ACTION_NOT_FOUND",
@@ -292,5 +374,6 @@ def execute_pending_action(action_id: str) -> Dict[str, Any]:
         "tool": entry["tool"],
         "args": entry.get("args"),
         "title": entry.get("title"),
+        "command_preview": entry.get("command_preview"),
         "result": result,
     }
