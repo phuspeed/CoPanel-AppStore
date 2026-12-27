@@ -1,7 +1,7 @@
 /**
  * CoAgent — AI SysAdmin chat assistant
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Icons from 'lucide-react';
 import { useAppShellContext } from '../../core/hooks/useAppShellContext';
 import { api } from '../../core/platform';
@@ -16,6 +16,22 @@ function uid() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
+interface ExecuteActionResponse {
+  action_id?: string;
+  tool?: string;
+  title?: string;
+  command_preview?: string;
+  result?: {
+    ok?: boolean;
+    summary?: string;
+    error?: string;
+    stdout?: string;
+    stderr?: string;
+    exit_code?: number;
+    backup_path?: string;
+  };
+}
+
 export default function CoAgentDashboard() {
   const { language } = useAppShellContext();
   const lang = (language === 'vi' ? 'vi' : 'en') as Lang;
@@ -24,22 +40,26 @@ export default function CoAgentDashboard() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [autoVerify, setAutoVerify] = useState(true);
   const [error, setError] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const messagesRef = useRef<ChatMessage[]>([]);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, loading]);
+  }, [messages, loading, verifying]);
 
-  const apiMessages = useMemo(
-    () =>
-      messages
-        .filter((m) => m.role === 'user' || m.role === 'assistant')
-        .map((m) => ({ role: m.role, content: m.content })),
-    [messages],
-  );
+  const toApiHistory = (list: ChatMessage[]) =>
+    list
+      .filter((m) => m.role === 'user' || m.role === 'assistant')
+      .map((m) => ({ role: m.role, content: m.content }));
 
   const updateActionStatus = useCallback(
     (actionId: string, patch: Partial<PendingAction>) => {
@@ -60,10 +80,10 @@ export default function CoAgentDashboard() {
 
   const sendText = async (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed || loading) return;
+    if (!trimmed || loading || verifying) return;
     setError('');
     const userMsg: ChatMessage = { id: uid(), role: 'user', content: trimmed };
-    const nextHistory = [...apiMessages, { role: 'user' as const, content: trimmed }];
+    const nextHistory = [...toApiHistory(messagesRef.current), { role: 'user' as const, content: trimmed }];
     setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setLoading(true);
@@ -95,30 +115,85 @@ export default function CoAgentDashboard() {
 
   const onApprove = async (actionId: string) => {
     updateActionStatus(actionId, { status: 'running' });
+    setError('');
     try {
-      const data = await api<{
-        result?: { ok?: boolean; summary?: string; error?: string };
-        title?: string;
-      }>('/api/coagent/execute-action', {
+      const data = await api<ExecuteActionResponse>('/api/coagent/execute-action', {
         method: 'POST',
         body: { action_id: actionId },
       });
-      const ok = !!data?.result?.ok;
-      const summary = data?.result?.summary || data?.result?.error || '';
+      const res = data?.result || {};
+      const ok = !!res.ok;
+      const summary = res.summary || res.error || '';
+      const combinedOut = [res.stdout, res.stderr].filter(Boolean).join('\n').trim();
       updateActionStatus(actionId, {
         status: ok ? 'done' : 'failed',
         resultSummary: summary,
+        resultOutput: combinedOut ? combinedOut.slice(0, 4000) : undefined,
+        backupPath: res.backup_path || undefined,
+        exitCode: typeof res.exit_code === 'number' ? res.exit_code : undefined,
       });
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: uid(),
-          role: 'assistant',
-          content: ok
-            ? `✅ **${data.title || 'Action'}**\n\n${summary}`
-            : `❌ **${data.title || 'Action'}**\n\n${summary || t.actionFailed}`,
-        },
-      ]);
+
+      const lines = [
+        ok ? `✅ **${data.title || 'Action'}**` : `❌ **${data.title || 'Action'}**`,
+        summary || (ok ? t.actionDone : t.actionFailed),
+      ];
+      if (res.backup_path) {
+        lines.push(`${t.backupSaved}: \`${res.backup_path}\``);
+      }
+      const resultMsg: ChatMessage = {
+        id: uid(),
+        role: 'assistant',
+        content: lines.join('\n\n'),
+      };
+      const updatedList = [...messagesRef.current, resultMsg];
+      setMessages(updatedList);
+
+      if (autoVerify) {
+        setVerifying(true);
+        try {
+          const followUpPrompt = [
+            '[Action Execution Result]',
+            `Tool: ${data.tool || 'unknown'}`,
+            `Title: ${data.title || ''}`,
+            `Status: ${ok ? 'SUCCESS' : 'FAILED'} (exit_code=${res.exit_code ?? 'n/a'})`,
+            res.backup_path ? `Backup: ${res.backup_path}` : '',
+            `Summary: ${summary}`,
+            combinedOut ? `Output:\n${combinedOut.slice(0, 3000)}` : '',
+            '',
+            lang === 'vi'
+              ? 'Hãy kiểm tra lại trạng thái sau khi chạy thao tác trên (dùng tool chỉ đọc nếu cần) và báo ngắn gọn kết quả hoặc bước tiếp theo.'
+              : 'Please verify the system state after this action (using read-only tools if appropriate) and briefly report whether everything is healthy or what next step is needed.',
+          ]
+            .filter(Boolean)
+            .join('\n');
+
+          const followUpHistory = [
+            ...toApiHistory(updatedList),
+            { role: 'user' as const, content: followUpPrompt },
+          ];
+          const followData = await api<{
+            reply: string;
+            pending_actions?: PendingAction[];
+          }>('/api/coagent/chat', {
+            method: 'POST',
+            body: { messages: followUpHistory },
+          });
+          const followMsg: ChatMessage = {
+            id: uid(),
+            role: 'assistant',
+            content: followData.reply || '',
+            pending_actions: (followData.pending_actions || []).map((a) => ({
+              ...a,
+              status: 'pending',
+            })),
+          };
+          setMessages((prev) => [...prev, followMsg]);
+        } catch (followErr: any) {
+          setError(followErr?.message || String(followErr));
+        } finally {
+          setVerifying(false);
+        }
+      }
     } catch (e: any) {
       updateActionStatus(actionId, {
         status: 'failed',
@@ -147,6 +222,8 @@ export default function CoAgentDashboard() {
     }
   };
 
+  const busy = loading || verifying;
+
   return (
     <ModuleViewport className="relative flex h-full min-h-0 flex-col bg-slate-50 dark:bg-slate-950">
       <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-white/80 px-4 py-3 backdrop-blur dark:border-slate-800 dark:bg-slate-900/80">
@@ -159,7 +236,19 @@ export default function CoAgentDashboard() {
             <div className="truncate text-xs text-slate-500">{t.subtitle}</div>
           </div>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
+          <label
+            className="hidden cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-600 select-none sm:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+            title={t.autoVerify}
+          >
+            <input
+              type="checkbox"
+              checked={autoVerify}
+              onChange={(e) => setAutoVerify(e.target.checked)}
+              className="h-3.5 w-3.5 accent-violet-600"
+            />
+            <span>{t.autoVerify}</span>
+          </label>
           <button
             type="button"
             title={t.clearChat}
@@ -184,13 +273,13 @@ export default function CoAgentDashboard() {
 
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4">
-          {messages.length === 0 && !loading && (
+          {messages.length === 0 && !busy && (
             <div className="mx-auto max-w-2xl space-y-4 pt-6 text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-600/15 text-violet-600">
                 <Icons.Sparkles className="h-7 w-7" />
               </div>
               <p className="text-sm text-slate-600 dark:text-slate-300">{t.empty}</p>
-              <QuickPrompts language={lang} disabled={loading} onPick={(p) => void sendText(p)} />
+              <QuickPrompts language={lang} disabled={busy} onPick={(p) => void sendText(p)} />
             </div>
           )}
 
@@ -204,10 +293,10 @@ export default function CoAgentDashboard() {
             />
           ))}
 
-          {loading && (
+          {busy && (
             <div className="flex items-center gap-2 text-sm text-slate-500">
               <Icons.Loader2 className="h-4 w-4 animate-spin" />
-              {t.thinking}
+              {verifying ? t.verifying : t.thinking}
             </div>
           )}
 
@@ -222,7 +311,7 @@ export default function CoAgentDashboard() {
 
         {messages.length > 0 && (
           <div className="border-t border-slate-200 px-4 py-2 dark:border-slate-800">
-            <QuickPrompts language={lang} disabled={loading} onPick={(p) => void sendText(p)} />
+            <QuickPrompts language={lang} disabled={busy} onPick={(p) => void sendText(p)} />
           </div>
         )}
 
@@ -234,13 +323,13 @@ export default function CoAgentDashboard() {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={onKeyDown}
               rows={2}
-              disabled={loading}
+              disabled={busy}
               placeholder={t.placeholder}
               className="min-h-[44px] flex-1 resize-none rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/20 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
             />
             <button
               type="button"
-              disabled={loading || !input.trim()}
+              disabled={busy || !input.trim()}
               onClick={() => void sendText(input)}
               className="inline-flex h-11 items-center gap-1.5 rounded-xl bg-violet-600 px-4 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
             >

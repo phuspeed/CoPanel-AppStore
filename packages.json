@@ -401,19 +401,19 @@
   {
     "id": "coagent",
     "name": "CoAgent",
-    "description": "AI SysAdmin assistant (OpenAI-compatible). Diagnose VPS issues in Vietnamese, read metrics/logs, and propose system actions with human-in-the-loop confirmation.",
-    "version": "1.0.4",
+    "description": "AI SysAdmin assistant (OpenAI-compatible). Deep VPS diagnostics (services, ports, disk/Docker, Nginx/SSL, configs) and confirmed system actions (service control, Docker, file edit with .bak backup, shell commands) with auto-verification.",
+    "version": "1.1.0",
     "icon": "Bot",
-    "download_url": "https://raw.githubusercontent.com/phuspeed/CoPanel-Appstore/main/packages/coagent.v1.0.4.zip",
+    "download_url": "https://raw.githubusercontent.com/phuspeed/CoPanel-Appstore/main/packages/coagent.v1.1.0.zip",
     "is_core": false,
     "frontend_install": "prebuilt",
     "requires_copanel_restart": true,
     "pip_packages": [
       "openai>=1.40.0,<2"
     ],
-    "changelog_en": "v1.0.4: Ship prebuilt frontend/dist bundle (frontend_install=prebuilt) for no-AVX panels without Vite; frontend source remains in ZIP for rebuild on AVX hosts. v1.0.3: Fix TypeScript i18n typing (en/vi string tables) for frontend build. v1.0.2: Switch to standard AppStore frontend_install=rebuild (copy into src/modules + Vite build) so CoAgent appears in the launcher immediately after install — same path as other AppStore modules. v1.0.1: Remove react-markdown dependency. v1.0.0: First release.",
-    "changelog_vi": "v1.0.4: Dong goi frontend/dist san (frontend_install=prebuilt) cho panel no-AVX khong chay Vite; van giu frontend source trong ZIP de rebuild tren may co AVX. v1.0.3: Sua kieu TypeScript bang dich en/vi cho build frontend. v1.0.2: Chuyen sang frontend_install=rebuild nhu cac module AppStore khac (copy src/modules + Vite build) de CoAgent hien ngay sau khi cai. v1.0.1: Bo react-markdown. v1.0.0: Phat hanh dau.",
-    "sha256": "22be6d436a437cf70a868aa8d01f5da71d0d611148bbc0a7e69f3c623982d37f"
+    "changelog_en": "v1.1.0: Major upgrade — add 6 deep read-only diagnostic tools (list_services, inspect_ports_and_processes, inspect_disk_usage with Docker df, inspect_docker, inspect_nginx_and_ssl, read_config_file with secret masking) and 4 confirmed action tools (manage_service, docker_action, write_or_edit_file with unified diff preview & auto .bak backup, run_shell_command with safety guards). Raise multi-step tool loop budget to 8 rounds, inject cached VPS environment snapshot, enforce pending-action user ownership, add post-confirm auto-verification, and upgrade Quick Prompts & ActionConfirmCard UI. v1.0.4: Ship prebuilt frontend/dist bundle (frontend_install=prebuilt) for no-AVX panels without Vite; frontend source remains in ZIP for rebuild on AVX hosts. v1.0.3: Fix TypeScript i18n typing (en/vi string tables) for frontend build. v1.0.2: Switch to standard AppStore frontend_install=rebuild (copy into src/modules + Vite build) so CoAgent appears in the launcher immediately after install — same path as other AppStore modules. v1.0.1: Remove react-markdown dependency. v1.0.0: First release.",
+    "changelog_vi": "v1.1.0: Nang cap lon — them 6 tool chan doan sau chi doc (list_services, inspect_ports_and_processes, inspect_disk_usage kem Docker df, inspect_docker, inspect_nginx_and_ssl, read_config_file che mat khau) va 4 tool thao tac co xac nhan (manage_service, docker_action, write_or_edit_file xem truoc diff & tu dong backup .bak, run_shell_command co bao ve an toan). Nang vong lap suy luan len 8 buoc, nap snapshot moi truong VPS, kiem tra quyen so huu action, tu dong kiem tra lai ket qua sau khi xac nhan, nang cap Quick Prompts & ActionConfirmCard. v1.0.4: Dong goi frontend/dist san (frontend_install=prebuilt) cho panel no-AVX khong chay Vite; van giu frontend source trong ZIP de rebuild tren may co AVX. v1.0.3: Sua kieu TypeScript bang dich en/vi cho build frontend. v1.0.2: Chuyen sang frontend_install=rebuild nhu cac module AppStore khac (copy src/modules + Vite build) de CoAgent hien ngay sau khi cai. v1.0.1: Bo react-markdown. v1.0.0: Phat hanh dau.",
+    "sha256": "b9dfe0c735d079f1c179229682024f91606f543062d3d8765be3739cc9cdbd69"
   },
   {
     "id": "speedtest",

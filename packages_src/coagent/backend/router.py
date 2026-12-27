@@ -6,8 +6,13 @@ from typing import Any, Dict
 from fastapi import APIRouter, Depends
 
 from core.api import ApiError, ok
-from core.audit import record_audit
 from core.auth import require_admin, require_module
+
+try:
+    from core.audit import record_audit
+except Exception:  # pragma: no cover - graceful fallback outside full CoPanel
+    def record_audit(*_args: Any, **_kwargs: Any) -> None:  # type: ignore[misc]
+        return None
 
 from . import pending_actions
 from .agent import AgentError, execute_pending_action, run_chat
@@ -31,6 +36,8 @@ def _agent_http(exc: AgentError) -> None:
         status = 502
     elif exc.code == "ACTION_NOT_FOUND":
         status = 404
+    elif exc.code == "ACTION_FORBIDDEN":
+        status = 403
     raise ApiError(exc.code, exc.message, http_status=status)
 
 
@@ -57,7 +64,11 @@ async def execute_action(
     user: Dict[str, Any] = Depends(require_admin),
 ) -> Dict[str, Any]:
     try:
-        result = execute_pending_action(body.action_id)
+        result = execute_pending_action(
+            body.action_id,
+            username=user.get("username"),
+        )
+        res_payload = result.get("result") or {}
         record_audit(
             "coagent.execute_action",
             module="coagent",
@@ -67,7 +78,9 @@ async def execute_action(
                 "action_id": body.action_id,
                 "tool": result.get("tool"),
                 "args": result.get("args"),
-                "ok": bool((result.get("result") or {}).get("ok")),
+                "ok": bool(res_payload.get("ok")),
+                "exit_code": res_payload.get("exit_code"),
+                "backup_path": res_payload.get("backup_path"),
             },
         )
         return ok(result)
@@ -82,7 +95,13 @@ async def cancel_action(
     body: CancelActionRequest,
     user: Dict[str, Any] = Depends(require_module("coagent")),
 ) -> Dict[str, Any]:
-    removed = pending_actions.cancel_pending(body.action_id)
+    try:
+        removed = pending_actions.cancel_pending(
+            body.action_id,
+            username=user.get("username"),
+        )
+    except PermissionError as exc:
+        raise ApiError("ACTION_FORBIDDEN", str(exc), http_status=403) from exc
     if not removed:
         raise ApiError(
             "ACTION_NOT_FOUND",
