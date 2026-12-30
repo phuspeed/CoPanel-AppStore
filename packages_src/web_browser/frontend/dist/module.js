@@ -1,15 +1,15 @@
 var Oe = Object.defineProperty;
 var Fe = (e, t, r) => t in e ? Oe(e, t, { enumerable: !0, configurable: !0, writable: !0, value: r }) : e[t] = r;
-var N = (e, t, r) => Fe(e, typeof t != "symbol" ? t + "" : t, r);
+var R = (e, t, r) => Fe(e, typeof t != "symbol" ? t + "" : t, r);
 import { jsx as f, jsxs as P } from "react/jsx-runtime";
-import { createContext as Se, useContext as ke, useState as L, useRef as re, useCallback as ue, useEffect as ae } from "react";
+import { createContext as Ce, useContext as ke, useState as L, useRef as re, useCallback as ue, useEffect as ae } from "react";
 import { useOutletContext as We } from "react-router-dom";
 import * as le from "lucide-react";
-const Ge = Se(null);
+const Ge = Ce(null);
 function Ue() {
   return ke(Ge);
 }
-const Be = {
+const De = {
   theme: localStorage.getItem("copanel_theme") || "light",
   setTheme: () => {
   },
@@ -26,55 +26,55 @@ function Te() {
     language: t.language ?? "en",
     setLanguage: t.setLanguage ?? (() => {
     })
-  } : Be);
+  } : De);
 }
-function ze(e) {
+function Ae(e) {
   var t, r, o = "";
   if (typeof e == "string" || typeof e == "number") o += e;
   else if (typeof e == "object") if (Array.isArray(e)) {
     var i = e.length;
-    for (t = 0; t < i; t++) e[t] && (r = ze(e[t])) && (o && (o += " "), o += r);
+    for (t = 0; t < i; t++) e[t] && (r = Ae(e[t])) && (o && (o += " "), o += r);
   } else for (r in e) e[r] && (o && (o += " "), o += r);
   return o;
 }
-function De() {
-  for (var e, t, r = 0, o = "", i = arguments.length; r < i; r++) (e = arguments[r]) && (t = ze(e)) && (o && (o += " "), o += t);
+function Be() {
+  for (var e, t, r = 0, o = "", i = arguments.length; r < i; r++) (e = arguments[r]) && (t = Ae(e)) && (o && (o += " "), o += t);
   return o;
 }
-const be = "-", Ve = (e) => {
-  const t = Je(e), {
+const ge = "-", Ve = (e) => {
+  const t = Ye(e), {
     conflictingClassGroups: r,
     conflictingClassGroupModifiers: o
   } = e;
   return {
-    getClassGroupId: (s) => {
-      const l = s.split(be);
-      return l[0] === "" && l.length !== 1 && l.shift(), Ae(l, t) || He(s);
+    getClassGroupId: (l) => {
+      const s = l.split(ge);
+      return s[0] === "" && s.length !== 1 && s.shift(), Me(s, t) || He(l);
     },
-    getConflictingClassGroupIds: (s, l) => {
-      const u = r[s] || [];
-      return l && o[s] ? [...u, ...o[s]] : u;
+    getConflictingClassGroupIds: (l, s) => {
+      const u = r[l] || [];
+      return s && o[l] ? [...u, ...o[l]] : u;
     }
   };
-}, Ae = (e, t) => {
+}, Me = (e, t) => {
   if (e.length === 0)
     return t.classGroupId;
-  const r = e[0], o = t.nextPart.get(r), i = o ? Ae(e.slice(1), o) : void 0;
+  const r = e[0], o = t.nextPart.get(r), i = o ? Me(e.slice(1), o) : void 0;
   if (i)
     return i;
   if (t.validators.length === 0)
     return;
-  const n = e.join(be);
+  const n = e.join(ge);
   return t.validators.find(({
-    validator: s
-  }) => s(n))?.classGroupId;
-}, me = /^\[(.+)\]$/, He = (e) => {
-  if (me.test(e)) {
-    const t = me.exec(e)[1], r = t?.substring(0, t.indexOf(":"));
+    validator: l
+  }) => l(n))?.classGroupId;
+}, ye = /^\[(.+)\]$/, He = (e) => {
+  if (ye.test(e)) {
+    const t = ye.exec(e)[1], r = t?.substring(0, t.indexOf(":"));
     if (r)
       return "arbitrary.." + r;
   }
-}, Je = (e) => {
+}, Ye = (e) => {
   const {
     theme: t,
     prefix: r
@@ -82,19 +82,19 @@ const be = "-", Ve = (e) => {
     nextPart: /* @__PURE__ */ new Map(),
     validators: []
   };
-  return Xe(Object.entries(e.classGroups), r).forEach(([n, s]) => {
-    he(s, o, n, t);
+  return Xe(Object.entries(e.classGroups), r).forEach(([n, l]) => {
+    fe(l, o, n, t);
   }), o;
-}, he = (e, t, r, o) => {
+}, fe = (e, t, r, o) => {
   e.forEach((i) => {
     if (typeof i == "string") {
-      const n = i === "" ? t : ye(t, i);
+      const n = i === "" ? t : we(t, i);
       n.classGroupId = r;
       return;
     }
     if (typeof i == "function") {
-      if (Ye(i)) {
-        he(i(o), t, r, o);
+      if (Je(i)) {
+        fe(i(o), t, r, o);
         return;
       }
       t.validators.push({
@@ -103,20 +103,20 @@ const be = "-", Ve = (e) => {
       });
       return;
     }
-    Object.entries(i).forEach(([n, s]) => {
-      he(s, ye(t, n), r, o);
+    Object.entries(i).forEach(([n, l]) => {
+      fe(l, we(t, n), r, o);
     });
   });
-}, ye = (e, t) => {
+}, we = (e, t) => {
   let r = e;
-  return t.split(be).forEach((o) => {
+  return t.split(ge).forEach((o) => {
     r.nextPart.has(o) || r.nextPart.set(o, {
       nextPart: /* @__PURE__ */ new Map(),
       validators: []
     }), r = r.nextPart.get(o);
   }), r;
-}, Ye = (e) => e.isThemeGetter, Xe = (e, t) => t ? e.map(([r, o]) => {
-  const i = o.map((n) => typeof n == "string" ? t + n : typeof n == "object" ? Object.fromEntries(Object.entries(n).map(([s, l]) => [t + s, l])) : n);
+}, Je = (e) => e.isThemeGetter, Xe = (e, t) => t ? e.map(([r, o]) => {
+  const i = o.map((n) => typeof n == "string" ? t + n : typeof n == "object" ? Object.fromEntries(Object.entries(n).map(([l, s]) => [t + l, s])) : n);
   return [r, i];
 }) : e, qe = (e) => {
   if (e < 1)
@@ -127,54 +127,54 @@ const be = "-", Ve = (e) => {
       }
     };
   let t = 0, r = /* @__PURE__ */ new Map(), o = /* @__PURE__ */ new Map();
-  const i = (n, s) => {
-    r.set(n, s), t++, t > e && (t = 0, o = r, r = /* @__PURE__ */ new Map());
+  const i = (n, l) => {
+    r.set(n, l), t++, t > e && (t = 0, o = r, r = /* @__PURE__ */ new Map());
   };
   return {
     get(n) {
-      let s = r.get(n);
-      if (s !== void 0)
-        return s;
-      if ((s = o.get(n)) !== void 0)
-        return i(n, s), s;
+      let l = r.get(n);
+      if (l !== void 0)
+        return l;
+      if ((l = o.get(n)) !== void 0)
+        return i(n, l), l;
     },
-    set(n, s) {
-      r.has(n) ? r.set(n, s) : i(n, s);
+    set(n, l) {
+      r.has(n) ? r.set(n, l) : i(n, l);
     }
   };
-}, Me = "!", Ke = (e) => {
+}, _e = "!", Ke = (e) => {
   const {
     separator: t,
     experimentalParseClassName: r
-  } = e, o = t.length === 1, i = t[0], n = t.length, s = (l) => {
+  } = e, o = t.length === 1, i = t[0], n = t.length, l = (s) => {
     const u = [];
-    let h = 0, x = 0, T;
-    for (let b = 0; b < l.length; b++) {
-      let y = l[b];
-      if (h === 0) {
-        if (y === i && (o || l.slice(b, b + n) === t)) {
-          u.push(l.slice(x, b)), x = b + n;
+    let p = 0, y = 0, T;
+    for (let b = 0; b < s.length; b++) {
+      let w = s[b];
+      if (p === 0) {
+        if (w === i && (o || s.slice(b, b + n) === t)) {
+          u.push(s.slice(y, b)), y = b + n;
           continue;
         }
-        if (y === "/") {
+        if (w === "/") {
           T = b;
           continue;
         }
       }
-      y === "[" ? h++ : y === "]" && h--;
+      w === "[" ? p++ : w === "]" && p--;
     }
-    const p = u.length === 0 ? l : l.substring(x), C = p.startsWith(Me), E = C ? p.substring(1) : p, v = T && T > x ? T - x : void 0;
+    const h = u.length === 0 ? s : s.substring(y), S = h.startsWith(_e), I = S ? h.substring(1) : h, v = T && T > y ? T - y : void 0;
     return {
       modifiers: u,
-      hasImportantModifier: C,
-      baseClassName: E,
+      hasImportantModifier: S,
+      baseClassName: I,
       maybePostfixModifierPosition: v
     };
   };
-  return r ? (l) => r({
-    className: l,
-    parseClassName: s
-  }) : s;
+  return r ? (s) => r({
+    className: s,
+    parseClassName: l
+  }) : l;
 }, Ze = (e) => {
   if (e.length <= 1)
     return e;
@@ -192,84 +192,84 @@ const be = "-", Ve = (e) => {
     parseClassName: r,
     getClassGroupId: o,
     getConflictingClassGroupIds: i
-  } = t, n = [], s = e.trim().split(et);
-  let l = "";
-  for (let u = s.length - 1; u >= 0; u -= 1) {
-    const h = s[u], {
-      modifiers: x,
+  } = t, n = [], l = e.trim().split(et);
+  let s = "";
+  for (let u = l.length - 1; u >= 0; u -= 1) {
+    const p = l[u], {
+      modifiers: y,
       hasImportantModifier: T,
-      baseClassName: p,
-      maybePostfixModifierPosition: C
-    } = r(h);
-    let E = !!C, v = o(E ? p.substring(0, C) : p);
+      baseClassName: h,
+      maybePostfixModifierPosition: S
+    } = r(p);
+    let I = !!S, v = o(I ? h.substring(0, S) : h);
     if (!v) {
-      if (!E) {
-        l = h + (l.length > 0 ? " " + l : l);
+      if (!I) {
+        s = p + (s.length > 0 ? " " + s : s);
         continue;
       }
-      if (v = o(p), !v) {
-        l = h + (l.length > 0 ? " " + l : l);
+      if (v = o(h), !v) {
+        s = p + (s.length > 0 ? " " + s : s);
         continue;
       }
-      E = !1;
+      I = !1;
     }
-    const b = Ze(x).join(":"), y = T ? b + Me : b, k = y + v;
+    const b = Ze(y).join(":"), w = T ? b + _e : b, k = w + v;
     if (n.includes(k))
       continue;
     n.push(k);
-    const A = i(v, E);
-    for (let M = 0; M < A.length; ++M) {
-      const G = A[M];
-      n.push(y + G);
+    const M = i(v, I);
+    for (let _ = 0; _ < M.length; ++_) {
+      const G = M[_];
+      n.push(w + G);
     }
-    l = h + (l.length > 0 ? " " + l : l);
+    s = p + (s.length > 0 ? " " + s : s);
   }
-  return l;
+  return s;
 };
 function rt() {
   let e = 0, t, r, o = "";
   for (; e < arguments.length; )
-    (t = arguments[e++]) && (r = Re(t)) && (o && (o += " "), o += r);
+    (t = arguments[e++]) && (r = ze(t)) && (o && (o += " "), o += r);
   return o;
 }
-const Re = (e) => {
+const ze = (e) => {
   if (typeof e == "string")
     return e;
   let t, r = "";
   for (let o = 0; o < e.length; o++)
-    e[o] && (t = Re(e[o])) && (r && (r += " "), r += t);
+    e[o] && (t = ze(e[o])) && (r && (r += " "), r += t);
   return r;
 };
 function ot(e, ...t) {
-  let r, o, i, n = s;
-  function s(u) {
-    const h = t.reduce((x, T) => T(x), e());
-    return r = Qe(h), o = r.cache.get, i = r.cache.set, n = l, l(u);
-  }
+  let r, o, i, n = l;
   function l(u) {
-    const h = o(u);
-    if (h)
-      return h;
-    const x = tt(u, r);
-    return i(u, x), x;
+    const p = t.reduce((y, T) => T(y), e());
+    return r = Qe(p), o = r.cache.get, i = r.cache.set, n = s, s(u);
+  }
+  function s(u) {
+    const p = o(u);
+    if (p)
+      return p;
+    const y = tt(u, r);
+    return i(u, y), y;
   }
   return function() {
     return n(rt.apply(null, arguments));
   };
 }
-const w = (e) => {
+const x = (e) => {
   const t = (r) => r[e] || [];
   return t.isThemeGetter = !0, t;
-}, _e = /^\[(?:([a-z-]+):)?(.+)\]$/i, nt = /^\d+\/\d+$/, st = /* @__PURE__ */ new Set(["px", "full", "screen"]), it = /^(\d+(\.\d+)?)?(xs|sm|md|lg|xl)$/, at = /\d+(%|px|r?em|[sdl]?v([hwib]|min|max)|pt|pc|in|cm|mm|cap|ch|ex|r?lh|cq(w|h|i|b|min|max))|\b(calc|min|max|clamp)\(.+\)|^0$/, lt = /^(rgba?|hsla?|hwb|(ok)?(lab|lch)|color-mix)\(.+\)$/, ct = /^(inset_)?-?((\d+)?\.?(\d+)[a-z]+|0)_-?((\d+)?\.?(\d+)[a-z]+|0)/, dt = /^(url|image|image-set|cross-fade|element|(repeating-)?(linear|radial|conic)-gradient)\(.+\)$/, j = (e) => q(e) || st.has(e) || nt.test(e), O = (e) => K(e, "length", yt), q = (e) => !!e && !Number.isNaN(Number(e)), pe = (e) => K(e, "number", q), oe = (e) => !!e && Number.isInteger(Number(e)), ut = (e) => e.endsWith("%") && q(e.slice(0, -1)), c = (e) => _e.test(e), F = (e) => it.test(e), pt = /* @__PURE__ */ new Set(["length", "size", "percentage"]), ht = (e) => K(e, pt, Ne), ft = (e) => K(e, "position", Ne), bt = /* @__PURE__ */ new Set(["image", "url"]), gt = (e) => K(e, bt, xt), mt = (e) => K(e, "", wt), ne = () => !0, K = (e, t, r) => {
-  const o = _e.exec(e);
+}, Ne = /^\[(?:([a-z-]+):)?(.+)\]$/i, nt = /^\d+\/\d+$/, st = /* @__PURE__ */ new Set(["px", "full", "screen"]), it = /^(\d+(\.\d+)?)?(xs|sm|md|lg|xl)$/, at = /\d+(%|px|r?em|[sdl]?v([hwib]|min|max)|pt|pc|in|cm|mm|cap|ch|ex|r?lh|cq(w|h|i|b|min|max))|\b(calc|min|max|clamp)\(.+\)|^0$/, lt = /^(rgba?|hsla?|hwb|(ok)?(lab|lch)|color-mix)\(.+\)$/, ct = /^(inset_)?-?((\d+)?\.?(\d+)[a-z]+|0)_-?((\d+)?\.?(\d+)[a-z]+|0)/, dt = /^(url|image|image-set|cross-fade|element|(repeating-)?(linear|radial|conic)-gradient)\(.+\)$/, j = (e) => q(e) || st.has(e) || nt.test(e), O = (e) => K(e, "length", yt), q = (e) => !!e && !Number.isNaN(Number(e)), pe = (e) => K(e, "number", q), oe = (e) => !!e && Number.isInteger(Number(e)), ut = (e) => e.endsWith("%") && q(e.slice(0, -1)), c = (e) => Ne.test(e), F = (e) => it.test(e), pt = /* @__PURE__ */ new Set(["length", "size", "percentage"]), ht = (e) => K(e, pt, Re), ft = (e) => K(e, "position", Re), bt = /* @__PURE__ */ new Set(["image", "url"]), gt = (e) => K(e, bt, xt), mt = (e) => K(e, "", wt), ne = () => !0, K = (e, t, r) => {
+  const o = Ne.exec(e);
   return o ? o[1] ? typeof t == "string" ? o[1] === t : t.has(o[1]) : r(o[2]) : !1;
 }, yt = (e) => (
   // `colorFunctionRegex` check is necessary because color functions can have percentages in them which which would be incorrectly classified as lengths.
   // For example, `hsl(0 0% 0%)` would be classified as a length without this check.
   // I could also use lookbehind assertion in `lengthUnitRegex` but that isn't supported widely enough.
   at.test(e) && !lt.test(e)
-), Ne = () => !1, wt = (e) => ct.test(e), xt = (e) => dt.test(e), vt = () => {
-  const e = w("colors"), t = w("spacing"), r = w("blur"), o = w("brightness"), i = w("borderColor"), n = w("borderRadius"), s = w("borderSpacing"), l = w("borderWidth"), u = w("contrast"), h = w("grayscale"), x = w("hueRotate"), T = w("invert"), p = w("gap"), C = w("gradientColorStops"), E = w("gradientColorStopPositions"), v = w("inset"), b = w("margin"), y = w("opacity"), k = w("padding"), A = w("saturate"), M = w("scale"), G = w("sepia"), H = w("skew"), Z = w("space"), S = w("translate"), I = () => ["auto", "contain", "none"], U = () => ["auto", "hidden", "clip", "visible", "scroll"], Q = () => ["auto", c, t], m = () => [c, t], ie = () => ["", j, O], z = () => ["auto", q, c], B = () => ["bottom", "center", "left", "left-bottom", "left-top", "right", "right-bottom", "right-top", "top"], J = () => ["solid", "dashed", "dotted", "double", "none"], ee = () => ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"], D = () => ["start", "end", "center", "between", "around", "evenly", "stretch"], $ = () => ["", "0", c], te = () => ["auto", "avoid", "all", "avoid-page", "page", "left", "right", "column"], R = () => [q, c];
+), Re = () => !1, wt = (e) => ct.test(e), xt = (e) => dt.test(e), vt = () => {
+  const e = x("colors"), t = x("spacing"), r = x("blur"), o = x("brightness"), i = x("borderColor"), n = x("borderRadius"), l = x("borderSpacing"), s = x("borderWidth"), u = x("contrast"), p = x("grayscale"), y = x("hueRotate"), T = x("invert"), h = x("gap"), S = x("gradientColorStops"), I = x("gradientColorStopPositions"), v = x("inset"), b = x("margin"), w = x("opacity"), k = x("padding"), M = x("saturate"), _ = x("scale"), G = x("sepia"), H = x("skew"), Z = x("space"), C = x("translate"), E = () => ["auto", "contain", "none"], U = () => ["auto", "hidden", "clip", "visible", "scroll"], Q = () => ["auto", c, t], m = () => [c, t], ie = () => ["", j, O], A = () => ["auto", q, c], D = () => ["bottom", "center", "left", "left-bottom", "left-top", "right", "right-bottom", "right-top", "top"], Y = () => ["solid", "dashed", "dotted", "double", "none"], ee = () => ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"], B = () => ["start", "end", "center", "between", "around", "evenly", "stretch"], $ = () => ["", "0", c], te = () => ["auto", "avoid", "all", "avoid-page", "page", "left", "right", "column"], z = () => [q, c];
   return {
     cacheSize: 500,
     separator: ":",
@@ -277,26 +277,26 @@ const w = (e) => {
       colors: [ne],
       spacing: [j, O],
       blur: ["none", "", F, c],
-      brightness: R(),
+      brightness: z(),
       borderColor: [e],
       borderRadius: ["none", "", "full", F, c],
       borderSpacing: m(),
       borderWidth: ie(),
-      contrast: R(),
+      contrast: z(),
       grayscale: $(),
-      hueRotate: R(),
+      hueRotate: z(),
       invert: $(),
       gap: m(),
       gradientColorStops: [e],
       gradientColorStopPositions: [ut, O],
       inset: Q(),
       margin: Q(),
-      opacity: R(),
+      opacity: z(),
       padding: m(),
-      saturate: R(),
-      scale: R(),
+      saturate: z(),
+      scale: z(),
       sepia: $(),
-      skew: R(),
+      skew: z(),
       space: m(),
       translate: m()
     },
@@ -392,7 +392,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/object-position
        */
       "object-position": [{
-        object: [...B(), c]
+        object: [...D(), c]
       }],
       /**
        * Overflow
@@ -420,21 +420,21 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/overscroll-behavior
        */
       overscroll: [{
-        overscroll: I()
+        overscroll: E()
       }],
       /**
        * Overscroll Behavior X
        * @see https://tailwindcss.com/docs/overscroll-behavior
        */
       "overscroll-x": [{
-        "overscroll-x": I()
+        "overscroll-x": E()
       }],
       /**
        * Overscroll Behavior Y
        * @see https://tailwindcss.com/docs/overscroll-behavior
        */
       "overscroll-y": [{
-        "overscroll-y": I()
+        "overscroll-y": E()
       }],
       /**
        * Position
@@ -587,14 +587,14 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/grid-column
        */
       "col-start": [{
-        "col-start": z()
+        "col-start": A()
       }],
       /**
        * Grid Column End
        * @see https://tailwindcss.com/docs/grid-column
        */
       "col-end": [{
-        "col-end": z()
+        "col-end": A()
       }],
       /**
        * Grid Template Rows
@@ -617,14 +617,14 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/grid-row
        */
       "row-start": [{
-        "row-start": z()
+        "row-start": A()
       }],
       /**
        * Grid Row End
        * @see https://tailwindcss.com/docs/grid-row
        */
       "row-end": [{
-        "row-end": z()
+        "row-end": A()
       }],
       /**
        * Grid Auto Flow
@@ -652,28 +652,28 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/gap
        */
       gap: [{
-        gap: [p]
+        gap: [h]
       }],
       /**
        * Gap X
        * @see https://tailwindcss.com/docs/gap
        */
       "gap-x": [{
-        "gap-x": [p]
+        "gap-x": [h]
       }],
       /**
        * Gap Y
        * @see https://tailwindcss.com/docs/gap
        */
       "gap-y": [{
-        "gap-y": [p]
+        "gap-y": [h]
       }],
       /**
        * Justify Content
        * @see https://tailwindcss.com/docs/justify-content
        */
       "justify-content": [{
-        justify: ["normal", ...D()]
+        justify: ["normal", ...B()]
       }],
       /**
        * Justify Items
@@ -694,7 +694,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/align-content
        */
       "align-content": [{
-        content: ["normal", ...D(), "baseline"]
+        content: ["normal", ...B(), "baseline"]
       }],
       /**
        * Align Items
@@ -715,7 +715,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/place-content
        */
       "place-content": [{
-        "place-content": [...D(), "baseline"]
+        "place-content": [...B(), "baseline"]
       }],
       /**
        * Place Items
@@ -1051,7 +1051,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/placeholder-opacity
        */
       "placeholder-opacity": [{
-        "placeholder-opacity": [y]
+        "placeholder-opacity": [w]
       }],
       /**
        * Text Alignment
@@ -1072,7 +1072,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/text-opacity
        */
       "text-opacity": [{
-        "text-opacity": [y]
+        "text-opacity": [w]
       }],
       /**
        * Text Decoration
@@ -1084,7 +1084,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/text-decoration-style
        */
       "text-decoration-style": [{
-        decoration: [...J(), "wavy"]
+        decoration: [...Y(), "wavy"]
       }],
       /**
        * Text Decoration Thickness
@@ -1187,7 +1187,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/background-opacity
        */
       "bg-opacity": [{
-        "bg-opacity": [y]
+        "bg-opacity": [w]
       }],
       /**
        * Background Origin
@@ -1201,7 +1201,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/background-position
        */
       "bg-position": [{
-        bg: [...B(), ft]
+        bg: [...D(), ft]
       }],
       /**
        * Background Repeat
@@ -1240,42 +1240,42 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/gradient-color-stops
        */
       "gradient-from-pos": [{
-        from: [E]
+        from: [I]
       }],
       /**
        * Gradient Color Stops Via Position
        * @see https://tailwindcss.com/docs/gradient-color-stops
        */
       "gradient-via-pos": [{
-        via: [E]
+        via: [I]
       }],
       /**
        * Gradient Color Stops To Position
        * @see https://tailwindcss.com/docs/gradient-color-stops
        */
       "gradient-to-pos": [{
-        to: [E]
+        to: [I]
       }],
       /**
        * Gradient Color Stops From
        * @see https://tailwindcss.com/docs/gradient-color-stops
        */
       "gradient-from": [{
-        from: [C]
+        from: [S]
       }],
       /**
        * Gradient Color Stops Via
        * @see https://tailwindcss.com/docs/gradient-color-stops
        */
       "gradient-via": [{
-        via: [C]
+        via: [S]
       }],
       /**
        * Gradient Color Stops To
        * @see https://tailwindcss.com/docs/gradient-color-stops
        */
       "gradient-to": [{
-        to: [C]
+        to: [S]
       }],
       // Borders
       /**
@@ -1388,84 +1388,84 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w": [{
-        border: [l]
+        border: [s]
       }],
       /**
        * Border Width X
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-x": [{
-        "border-x": [l]
+        "border-x": [s]
       }],
       /**
        * Border Width Y
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-y": [{
-        "border-y": [l]
+        "border-y": [s]
       }],
       /**
        * Border Width Start
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-s": [{
-        "border-s": [l]
+        "border-s": [s]
       }],
       /**
        * Border Width End
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-e": [{
-        "border-e": [l]
+        "border-e": [s]
       }],
       /**
        * Border Width Top
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-t": [{
-        "border-t": [l]
+        "border-t": [s]
       }],
       /**
        * Border Width Right
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-r": [{
-        "border-r": [l]
+        "border-r": [s]
       }],
       /**
        * Border Width Bottom
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-b": [{
-        "border-b": [l]
+        "border-b": [s]
       }],
       /**
        * Border Width Left
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-l": [{
-        "border-l": [l]
+        "border-l": [s]
       }],
       /**
        * Border Opacity
        * @see https://tailwindcss.com/docs/border-opacity
        */
       "border-opacity": [{
-        "border-opacity": [y]
+        "border-opacity": [w]
       }],
       /**
        * Border Style
        * @see https://tailwindcss.com/docs/border-style
        */
       "border-style": [{
-        border: [...J(), "hidden"]
+        border: [...Y(), "hidden"]
       }],
       /**
        * Divide Width X
        * @see https://tailwindcss.com/docs/divide-width
        */
       "divide-x": [{
-        "divide-x": [l]
+        "divide-x": [s]
       }],
       /**
        * Divide Width X Reverse
@@ -1477,7 +1477,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/divide-width
        */
       "divide-y": [{
-        "divide-y": [l]
+        "divide-y": [s]
       }],
       /**
        * Divide Width Y Reverse
@@ -1489,14 +1489,14 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/divide-opacity
        */
       "divide-opacity": [{
-        "divide-opacity": [y]
+        "divide-opacity": [w]
       }],
       /**
        * Divide Style
        * @see https://tailwindcss.com/docs/divide-style
        */
       "divide-style": [{
-        divide: J()
+        divide: Y()
       }],
       /**
        * Border Color
@@ -1573,7 +1573,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/outline-style
        */
       "outline-style": [{
-        outline: ["", ...J()]
+        outline: ["", ...Y()]
       }],
       /**
        * Outline Offset
@@ -1620,7 +1620,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/ring-opacity
        */
       "ring-opacity": [{
-        "ring-opacity": [y]
+        "ring-opacity": [w]
       }],
       /**
        * Ring Offset Width
@@ -1656,7 +1656,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/opacity
        */
       opacity: [{
-        opacity: [y]
+        opacity: [w]
       }],
       /**
        * Mix Blend Mode
@@ -1714,14 +1714,14 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/grayscale
        */
       grayscale: [{
-        grayscale: [h]
+        grayscale: [p]
       }],
       /**
        * Hue Rotate
        * @see https://tailwindcss.com/docs/hue-rotate
        */
       "hue-rotate": [{
-        "hue-rotate": [x]
+        "hue-rotate": [y]
       }],
       /**
        * Invert
@@ -1735,7 +1735,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/saturate
        */
       saturate: [{
-        saturate: [A]
+        saturate: [M]
       }],
       /**
        * Sepia
@@ -1778,14 +1778,14 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/backdrop-grayscale
        */
       "backdrop-grayscale": [{
-        "backdrop-grayscale": [h]
+        "backdrop-grayscale": [p]
       }],
       /**
        * Backdrop Hue Rotate
        * @see https://tailwindcss.com/docs/backdrop-hue-rotate
        */
       "backdrop-hue-rotate": [{
-        "backdrop-hue-rotate": [x]
+        "backdrop-hue-rotate": [y]
       }],
       /**
        * Backdrop Invert
@@ -1799,14 +1799,14 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/backdrop-opacity
        */
       "backdrop-opacity": [{
-        "backdrop-opacity": [y]
+        "backdrop-opacity": [w]
       }],
       /**
        * Backdrop Saturate
        * @see https://tailwindcss.com/docs/backdrop-saturate
        */
       "backdrop-saturate": [{
-        "backdrop-saturate": [A]
+        "backdrop-saturate": [M]
       }],
       /**
        * Backdrop Sepia
@@ -1828,21 +1828,21 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/border-spacing
        */
       "border-spacing": [{
-        "border-spacing": [s]
+        "border-spacing": [l]
       }],
       /**
        * Border Spacing X
        * @see https://tailwindcss.com/docs/border-spacing
        */
       "border-spacing-x": [{
-        "border-spacing-x": [s]
+        "border-spacing-x": [l]
       }],
       /**
        * Border Spacing Y
        * @see https://tailwindcss.com/docs/border-spacing
        */
       "border-spacing-y": [{
-        "border-spacing-y": [s]
+        "border-spacing-y": [l]
       }],
       /**
        * Table Layout
@@ -1871,7 +1871,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/transition-duration
        */
       duration: [{
-        duration: R()
+        duration: z()
       }],
       /**
        * Transition Timing Function
@@ -1885,7 +1885,7 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/transition-delay
        */
       delay: [{
-        delay: R()
+        delay: z()
       }],
       /**
        * Animation
@@ -1907,21 +1907,21 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/scale
        */
       scale: [{
-        scale: [M]
+        scale: [_]
       }],
       /**
        * Scale X
        * @see https://tailwindcss.com/docs/scale
        */
       "scale-x": [{
-        "scale-x": [M]
+        "scale-x": [_]
       }],
       /**
        * Scale Y
        * @see https://tailwindcss.com/docs/scale
        */
       "scale-y": [{
-        "scale-y": [M]
+        "scale-y": [_]
       }],
       /**
        * Rotate
@@ -1935,14 +1935,14 @@ const w = (e) => {
        * @see https://tailwindcss.com/docs/translate
        */
       "translate-x": [{
-        "translate-x": [S]
+        "translate-x": [C]
       }],
       /**
        * Translate Y
        * @see https://tailwindcss.com/docs/translate
        */
       "translate-y": [{
-        "translate-y": [S]
+        "translate-y": [C]
       }],
       /**
        * Skew X
@@ -2297,9 +2297,9 @@ const w = (e) => {
       "font-size": ["leading"]
     }
   };
-}, Ct = /* @__PURE__ */ ot(vt);
-function St(...e) {
-  return Ct(De(e));
+}, St = /* @__PURE__ */ ot(vt);
+function Ct(...e) {
+  return St(Be(e));
 }
 const kt = "copanel_mobile_desktop_site";
 function Tt() {
@@ -2309,24 +2309,24 @@ function Tt() {
     return !1;
   }
 }
-function zt(e = window.innerWidth) {
+function At(e = window.innerWidth) {
   return Tt() || e >= 1024;
 }
-const At = Se(null);
-function Mt() {
-  return ke(At);
+const Mt = Ce(null);
+function _t() {
+  return ke(Mt);
 }
-function Rt() {
-  return Mt()?.isWindowed === !0;
+function zt() {
+  return _t()?.isWindowed === !0;
 }
-function _t({ children: e, className: t, constrained: r = !1 }) {
-  const { theme: o } = Te(), i = Rt(), n = o === "dark", s = !i && !zt();
+function Nt({ children: e, className: t, constrained: r = !1 }) {
+  const { theme: o } = Te(), i = zt(), n = o === "dark", l = !i && !At();
   return /* @__PURE__ */ f(
     "div",
     {
-      className: St(
+      className: Ct(
         "flex flex-col transition-colors duration-200",
-        i ? "h-full min-h-0" : s ? "min-h-0" : "min-h-screen",
+        i ? "h-full min-h-0" : l ? "min-h-0" : "min-h-screen",
         n ? "bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-900",
         !i && r && "mx-auto max-w-7xl",
         t
@@ -2335,12 +2335,12 @@ function _t({ children: e, className: t, constrained: r = !1 }) {
     }
   );
 }
-class we extends Error {
+class he extends Error {
   constructor(r, o, i, n) {
     super(o);
-    N(this, "code");
-    N(this, "status");
-    N(this, "details");
+    R(this, "code");
+    R(this, "status");
+    R(this, "details");
     this.code = r, this.status = i, this.details = n;
   }
 }
@@ -2356,34 +2356,36 @@ async function X(e, t = {}) {
     signal: t.signal
   };
   t.body !== void 0 && (i.body = typeof t.body == "string" ? t.body : JSON.stringify(t.body));
-  const n = await fetch(e, i);
+  const n = await fetch(e, i), l = await n.text();
   let s = null;
-  const l = await n.text();
-  if (l)
-    try {
-      s = JSON.parse(l);
-    } catch {
-      s = l;
-    }
+  try {
+    s = l ? JSON.parse(l) : null;
+  } catch {
+    s = null;
+  }
+  if (!t.raw && (/^\s*</.test(l) || l && s === null && l.trim() !== "null")) {
+    const y = typeof localStorage < "u" && localStorage.getItem("copanel_lang") === "vi" ? `Máy chủ hoặc proxy trả về phản hồi không hợp lệ (HTTP ${n.status}). Yêu cầu có thể đã bị tường lửa chặn. Hãy thử tải lại trang.` : `The server or a proxy returned an unexpected response (HTTP ${n.status}). A firewall may have blocked the request. Try reloading the page.`;
+    throw new he("INVALID_RESPONSE", y, n.status);
+  }
   if (t.raw)
     return s;
   if (!n.ok) {
     const u = s && typeof s == "object" && s.error ? s.error : { code: `HTTP_${n.status}`, message: typeof s == "string" ? s : s?.detail || n.statusText };
-    throw new we(u.code || `HTTP_${n.status}`, u.message || "Request failed", n.status, u.details);
+    throw new he(u.code || `HTTP_${n.status}`, u.message || "Request failed", n.status, u.details);
   }
   if (s && typeof s == "object" && "status" in s) {
     if (s.status === "success")
       return s.data !== void 0 ? s.data : s;
     if (s.status === "error" && s.error)
-      throw new we(s.error.code, s.error.message, n.status, s.error.details);
+      throw new he(s.error.code, s.error.message, n.status, s.error.details);
   }
   return s;
 }
-const Ee = "copanel-session-expired", Nt = /* @__PURE__ */ new Set([
+const Ie = "copanel-session-expired", Rt = /* @__PURE__ */ new Set([
   "/api/auth/login",
   "/api/panel_settings/branding/public"
 ]);
-function Et(e) {
+function It(e) {
   try {
     const t = typeof e == "string" ? e : e instanceof URL ? e.href : String(e.url || "");
     return (t.startsWith("http://") || t.startsWith("https://") ? new URL(t) : new URL(t, "http://localhost")).pathname;
@@ -2391,14 +2393,14 @@ function Et(e) {
     return "";
   }
 }
-function It(e) {
+function Et(e) {
   if (!e) return !1;
-  for (const t of Nt)
+  for (const t of Rt)
     if (e === t || e.startsWith(`${t}/`)) return !0;
   return !1;
 }
 function Pt() {
-  typeof window > "u" || window.dispatchEvent(new CustomEvent(Ee));
+  typeof window > "u" || window.dispatchEvent(new CustomEvent(Ie));
 }
 function W() {
   return typeof localStorage > "u" ? null : localStorage.getItem("copanel_token");
@@ -2411,14 +2413,14 @@ function jt(e) {
   const r = W();
   return r && (t.Authorization = `Bearer ${r}`), t;
 }
-function Ie(e, t = {}) {
+function Ee(e, t = {}) {
   const r = jt(t.headers);
-  return fetch(e, { ...t, headers: r }).then((o) => (o.status === 401 && !It(Et(e)) && Pt(), o));
+  return fetch(e, { ...t, headers: r }).then((o) => (o.status === 401 && !Et(It(e)) && Pt(), o));
 }
 async function $t() {
   if (!W()) return null;
   try {
-    const e = await Ie("/api/auth/stream-ticket", { method: "POST" });
+    const e = await Ee("/api/auth/stream-ticket", { method: "POST" });
     if (e.status === 401 || !e.ok) return null;
     const t = await e.json();
     return typeof t?.ticket == "string" ? t.ticket : null;
@@ -2429,10 +2431,10 @@ async function $t() {
 const Lt = "copanel-platform-sse-degraded", se = 2e3, Ot = 6e4, Ft = 3;
 async function Wt(e, t, r) {
   const o = e.getReader(), i = new TextDecoder();
-  let n = "", s = "message", l = [];
+  let n = "", l = "message", s = [];
   const u = () => {
-    l.length && r(s, l.join(`
-`)), s = "message", l = [];
+    s.length && r(l, s.join(`
+`)), l = "message", s = [];
   };
   try {
     for (; ; ) {
@@ -2443,29 +2445,29 @@ async function Wt(e, t, r) {
         }
         return;
       }
-      const { done: h, value: x } = await o.read();
-      if (h) {
+      const { done: p, value: y } = await o.read();
+      if (p) {
         if (n += i.decode(), n) {
-          const p = n;
-          n = "", p === "" ? u() : p.startsWith("event:") ? s = p.slice(6).trim() : p.startsWith("data:") && l.push(p.slice(5).replace(/^ /, ""));
+          const h = n;
+          n = "", h === "" ? u() : h.startsWith("event:") ? l = h.slice(6).trim() : h.startsWith("data:") && s.push(h.slice(5).replace(/^ /, ""));
         }
         u();
         return;
       }
-      n += i.decode(x, { stream: !0 });
+      n += i.decode(y, { stream: !0 });
       const T = n.split(/\r?\n/);
       n = T.pop() ?? "";
-      for (const p of T) {
-        if (p === "") {
+      for (const h of T) {
+        if (h === "") {
           u();
           continue;
         }
-        if (!p.startsWith(":")) {
-          if (p.startsWith("event:")) {
-            s = p.slice(6).trim();
+        if (!h.startsWith(":")) {
+          if (h.startsWith("event:")) {
+            l = h.slice(6).trim();
             continue;
           }
-          p.startsWith("data:") && l.push(p.slice(5).replace(/^ /, ""));
+          h.startsWith("data:") && s.push(h.slice(5).replace(/^ /, ""));
         }
       }
     }
@@ -2478,16 +2480,16 @@ async function Wt(e, t, r) {
 }
 class Gt {
   constructor() {
-    N(this, "abort", null);
-    N(this, "handlers", /* @__PURE__ */ new Map());
-    N(this, "retryDelay", se);
-    N(this, "retryTimer", null);
-    N(this, "failureCount", 0);
-    N(this, "connecting", !1);
-    N(this, "streamOpen", !1);
-    N(this, "authFailed", !1);
+    R(this, "abort", null);
+    R(this, "handlers", /* @__PURE__ */ new Map());
+    R(this, "retryDelay", se);
+    R(this, "retryTimer", null);
+    R(this, "failureCount", 0);
+    R(this, "connecting", !1);
+    R(this, "streamOpen", !1);
+    R(this, "authFailed", !1);
     /** After repeated stream failures (or an auth 401), stop SSE and let polling take over. */
-    N(this, "gaveUp", !1);
+    R(this, "gaveUp", !1);
   }
   on(t, r) {
     let o = this.handlers.get(t);
@@ -2577,7 +2579,7 @@ class Gt {
       return;
     }
     try {
-      if ((await Ie("/api/auth/me")).status === 401 || !W()) {
+      if ((await Ee("/api/auth/me")).status === 401 || !W()) {
         this.stopForAuthFailure();
         return;
       }
@@ -2639,7 +2641,7 @@ function Ut(e) {
 typeof document < "u" && document.addEventListener("visibilitychange", () => {
   document.hidden || Ut();
 });
-typeof window < "u" && window.addEventListener(Ee, () => {
+typeof window < "u" && window.addEventListener(Ie, () => {
   de.stop();
 });
 function Pe(e) {
@@ -2651,18 +2653,18 @@ function Pe(e) {
       const i = typeof o == "function" ? o(t) : o;
       if (!i || Object.keys(i).length === 0) return;
       let n = !1;
-      for (const s of Object.keys(i))
-        if (t[s] !== i[s]) {
+      for (const l of Object.keys(i))
+        if (t[l] !== i[l]) {
           n = !0;
           break;
         }
-      n && (t = { ...t, ...i }, r.forEach((s) => s()));
+      n && (t = { ...t, ...i }, r.forEach((l) => l()));
     },
     subscribe: (o) => (r.add(o), () => r.delete(o))
   };
 }
 const je = Pe({ jobs: {}, order: [], lastFetch: 0 });
-function Bt() {
+function Dt() {
   return localStorage.getItem("copanel_lang") === "vi" ? "vi" : "en";
 }
 function xe(e, t) {
@@ -2671,7 +2673,7 @@ function xe(e, t) {
     if (typeof e == "object") return e[t] || e.en || e.vi || e.default;
   }
 }
-function Y(e, t, r) {
+function J(e, t, r) {
   if (!e || typeof e != "object") return;
   const o = xe(e[t], r);
   if (o) return o;
@@ -2679,22 +2681,22 @@ function Y(e, t, r) {
   if (i) return i;
   const n = e[`${t}_${r}`];
   if (typeof n == "string" && n) return n;
-  const s = e[`${t}_en`];
-  if (typeof s == "string" && s) return s;
-  const l = e[`${t}_vi`];
+  const l = e[`${t}_en`];
   if (typeof l == "string" && l) return l;
+  const s = e[`${t}_vi`];
+  if (typeof s == "string" && s) return s;
 }
-function Dt(e) {
-  const t = Bt(), r = e?.payload && typeof e.payload == "object" ? e.payload : {};
+function Bt(e) {
+  const t = Dt(), r = e?.payload && typeof e.payload == "object" ? e.payload : {};
   return {
     ...e,
-    title: Y(e, "title", t) || Y(r, "title", t) || e?.title || "",
-    message: Y(e, "message", t) || Y(r, "message", t) || e?.message,
-    error: Y(e, "error", t) || Y(r, "error", t) || e?.error || null
+    title: J(e, "title", t) || J(r, "title", t) || e?.title || "",
+    message: J(e, "message", t) || J(r, "message", t) || e?.message,
+    error: J(e, "error", t) || J(r, "error", t) || e?.error || null
   };
 }
 function ve(e) {
-  const t = Dt(e);
+  const t = Bt(e);
   je.setState((r) => {
     const o = { ...r.jobs, [t.id]: { ...r.jobs[t.id], ...t } };
     let i = r.order;
@@ -2716,11 +2718,11 @@ de.on("jobs", (e) => {
     });
   }
 });
-const fe = Pe({ inbox: [], unread: 0, toasts: [] }), Vt = 6e3;
+const be = Pe({ inbox: [], unread: 0, toasts: [] }), Vt = 6e3;
 function Ht() {
   return localStorage.getItem("copanel_lang") === "vi" ? "vi" : "en";
 }
-function Ce(e, t) {
+function Se(e, t) {
   if (e) {
     if (typeof e == "string") return e;
     if (typeof e == "object")
@@ -2729,18 +2731,18 @@ function Ce(e, t) {
 }
 function ce(e, t, r) {
   if (!e || typeof e != "object") return;
-  const o = Ce(e[t], r);
+  const o = Se(e[t], r);
   if (o) return o;
-  const i = Ce(e[`${t}_i18n`], r);
+  const i = Se(e[`${t}_i18n`], r);
   if (i) return i;
   const n = e[`${t}_${r}`];
   if (typeof n == "string" && n) return n;
-  const s = e[`${t}_en`];
-  if (typeof s == "string" && s) return s;
-  const l = e[`${t}_vi`];
+  const l = e[`${t}_en`];
   if (typeof l == "string" && l) return l;
+  const s = e[`${t}_vi`];
+  if (typeof s == "string" && s) return s;
 }
-function Jt(e) {
+function Yt(e) {
   const t = Ht(), r = e?.payload && typeof e.payload == "object" ? e.payload : {}, o = ce(e, "title", t) || ce(r, "title", t) || e?.title || "", i = ce(e, "body", t) || ce(r, "body", t) || e?.body || null;
   return {
     ...e,
@@ -2748,15 +2750,15 @@ function Jt(e) {
     body: i
   };
 }
-function Yt(e) {
-  fe.setState((t) => ({ toasts: [e, ...t.toasts].slice(0, 6) })), e.ephemeral !== !1 && setTimeout(() => {
-    fe.setState((t) => ({ toasts: t.toasts.filter((r) => r.id !== e.id) }));
+function Jt(e) {
+  be.setState((t) => ({ toasts: [e, ...t.toasts].slice(0, 6) })), e.ephemeral !== !1 && setTimeout(() => {
+    be.setState((t) => ({ toasts: t.toasts.filter((r) => r.id !== e.id) }));
   }, Vt);
 }
 de.on("notifications", (e) => {
   if (e?.event === "new" && e.notification) {
-    const t = Jt(e.notification);
-    Yt({ ...t, ephemeral: !0 }), fe.setState((r) => ({
+    const t = Yt(e.notification);
+    Jt({ ...t, ephemeral: !0 }), be.setState((r) => ({
       inbox: [t, ...r.inbox].slice(0, 200),
       unread: r.unread + 1
     }));
@@ -2775,7 +2777,7 @@ function qt(e) {
   return `${t}//${r}${o}/api/web_browser/ws?${i.toString()}`;
 }
 function tr() {
-  const { theme: e, language: t } = Te(), r = e === "dark", [o, i] = L(null), [n, s] = L("http://192.168.1.1"), [l, u] = L(null), [h, x] = L("idle"), [T, p] = L(""), [C, E] = L(null), [v, b] = L(!1), [y, k] = L(null), A = re(null), M = re(null), G = re(null), H = re({ width: 1280, height: 720 }), Z = re({ x: 0, y: 0, left: 0, top: 0 }), S = {
+  const { theme: e, language: t } = Te(), r = e === "dark", [o, i] = L(null), [n, l] = L("http://192.168.1.1"), [s, u] = L(null), [p, y] = L("idle"), [T, h] = L(""), [S, I] = L(null), [v, b] = L(!1), [w, k] = L(null), M = re(null), _ = re(null), G = re(null), H = re({ width: 1280, height: 720 }), Z = re({ x: 0, y: 0, left: 0, top: 0 }), C = {
     en: {
       title: "Web Browser",
       desc: "Headless Chromium runs on this VPS and can reach LAN services (router, internal apps) that your PC cannot. Superadmin only. One shared session.",
@@ -2816,41 +2818,41 @@ function tr() {
       superadminOnly: "Chỉ superadmin.",
       focusHint: "Click vùng xem, gõ phím. Dùng thanh công cụ để điều hướng."
     }
-  }[t === "vi" ? "vi" : "en"], I = ue(async () => {
+  }[t === "vi" ? "vi" : "en"], E = ue(async () => {
     try {
       const a = await X("/api/web_browser/status");
-      i(a), a.current_url && s(a.current_url);
+      i(a), a.current_url && l(a.current_url);
     } catch (a) {
-      p(a?.message || "Failed to load status"), i(null);
+      h(a?.message || "Failed to load status"), i(null);
     }
   }, []);
   ae(() => {
-    I();
-  }, [I]);
+    E();
+  }, [E]);
   const U = ue(async (a) => {
     const g = await X(
       `/api/web_browser/install?job_id=${encodeURIComponent(a)}`
     );
-    return g.job && E(g.job), g.chromium_installed ? (await I(), !0) : g.job?.status === "success" || g.job?.status === "failed";
-  }, [I]);
+    return g.job && I(g.job), g.chromium_installed ? (await E(), !0) : g.job?.status === "success" || g.job?.status === "failed";
+  }, [E]);
   ae(() => {
-    if (!C || ["success", "failed", "cancelled"].includes(C.status)) return;
+    if (!S || ["success", "failed", "cancelled"].includes(S.status)) return;
     const a = setInterval(async () => {
       try {
-        await U(C.id) && clearInterval(a);
+        await U(S.id) && clearInterval(a);
       } catch {
         clearInterval(a);
       }
     }, 2e3);
     return () => clearInterval(a);
-  }, [C, U]);
+  }, [S, U]);
   const Q = async () => {
     b(!0);
     try {
       const a = await X("/api/web_browser/install", { method: "POST" });
       await U(a.job_id);
     } catch (a) {
-      p(a?.message || "Install failed");
+      h(a?.message || "Install failed");
     } finally {
       b(!1);
     }
@@ -2861,45 +2863,45 @@ function tr() {
         method: "POST",
         body: { width: 1280, height: 720, url: n }
       });
-      a.current_url && s(a.current_url), await I();
+      a.current_url && l(a.current_url), await E();
     } catch (a) {
-      p(a?.message || "Start failed");
+      h(a?.message || "Start failed");
     } finally {
       b(!1);
     }
   }, ie = async () => {
     ee(), b(!0);
     try {
-      await X("/api/web_browser/stop", { method: "POST" }), u(null), await I();
+      await X("/api/web_browser/stop", { method: "POST" }), u(null), await E();
     } catch (a) {
-      p(a?.message || "Stop failed");
+      h(a?.message || "Stop failed");
     } finally {
       b(!1);
     }
-  }, z = (a) => {
-    A.current?.readyState === WebSocket.OPEN && A.current.send(JSON.stringify(a));
-  }, B = ue(() => {
-    const a = M.current;
+  }, A = (a) => {
+    M.current?.readyState === WebSocket.OPEN && M.current.send(JSON.stringify(a));
+  }, D = ue(() => {
+    const a = _.current;
     if (!a) return;
-    const g = Math.max(320, Math.min(Math.round(a.clientWidth), 1920)), _ = Math.max(240, Math.min(Math.round(a.clientHeight), 1080));
-    H.current = { width: g, height: _ }, z({ type: "resize", width: g, height: _ });
-  }, []), J = async () => {
-    A.current && (A.current.close(), A.current = null), x("connecting");
+    const g = Math.max(320, Math.min(Math.round(a.clientWidth), 1920)), N = Math.max(240, Math.min(Math.round(a.clientHeight), 1080));
+    H.current = { width: g, height: N }, A({ type: "resize", width: g, height: N });
+  }, []), Y = async () => {
+    M.current && (M.current.close(), M.current = null), y("connecting");
     const a = await Xt();
     if (!a) {
-      x("error");
+      y("error");
       return;
     }
     const g = new WebSocket(qt(a));
-    A.current = g, g.onopen = () => {
-      x("open"), B();
-    }, g.onclose = () => x("closed"), g.onerror = () => x("error"), g.onmessage = (_) => {
+    M.current = g, g.onopen = () => {
+      y("open"), D();
+    }, g.onclose = () => y("closed"), g.onerror = () => y("error"), g.onmessage = (N) => {
       try {
-        const d = JSON.parse(_.data);
+        const d = JSON.parse(N.data);
         if (d.type === "frame" && d.data)
           u(`data:image/jpeg;base64,${d.data}`);
         else if (d.type === "url" && d.url)
-          s(d.url);
+          l(d.url);
         else if (d.type === "select") {
           const V = Z.current;
           k({
@@ -2910,46 +2912,46 @@ function tr() {
             selectedIndex: d.selectedIndex ?? -1,
             options: Array.isArray(d.options) ? d.options : []
           });
-        } else d.type === "error" ? p(d.message || "Stream error") : d.type === "ready" && (d.url && s(d.url), d.viewport?.width && d.viewport?.height && (H.current = { width: d.viewport.width, height: d.viewport.height }), B());
+        } else d.type === "error" ? h(d.message || "Stream error") : d.type === "ready" && (d.url && l(d.url), d.viewport?.width && d.viewport?.height && (H.current = { width: d.viewport.width, height: d.viewport.height }), D());
       } catch {
       }
     };
   }, ee = () => {
-    A.current?.close(), A.current = null, x("idle"), k(null);
+    M.current?.close(), M.current = null, y("idle"), k(null);
   };
   ae(() => () => {
-    A.current?.close();
+    M.current?.close();
   }, []), ae(() => {
-    if (h !== "open") return;
-    const a = new ResizeObserver(() => B());
-    return M.current && a.observe(M.current), () => a.disconnect();
-  }, [h, B]);
-  const D = (a, g) => {
-    const _ = G.current;
-    if (!_) return { x: 0, y: 0 };
-    const d = _.getBoundingClientRect();
+    if (p !== "open") return;
+    const a = new ResizeObserver(() => D());
+    return _.current && a.observe(_.current), () => a.disconnect();
+  }, [p, D]);
+  const B = (a, g) => {
+    const N = G.current;
+    if (!N) return { x: 0, y: 0 };
+    const d = N.getBoundingClientRect();
     if (d.width === 0 || d.height === 0) return { x: 0, y: 0 };
-    const { width: V, height: ge } = H.current, $e = (a - d.left) / d.width * V, Le = (g - d.top) / d.height * ge;
+    const { width: V, height: me } = H.current, $e = (a - d.left) / d.width * V, Le = (g - d.top) / d.height * me;
     return {
       x: Math.max(0, Math.min($e, V - 1)),
-      y: Math.max(0, Math.min(Le, ge - 1))
+      y: Math.max(0, Math.min(Le, me - 1))
     };
   }, $ = () => {
-    h === "open" ? z({ type: "navigate", url: n }) : m();
-  }, te = !!(o && !o.playwright_installed), R = !!(o && o.playwright_installed && !o.chromium_installed);
-  return /* @__PURE__ */ f(_t, { constrained: !0, children: /* @__PURE__ */ P("div", { className: `flex flex-col h-full min-h-0 p-4 md:p-6 space-y-4 ${r ? "text-slate-100" : "text-slate-900"}`, children: [
+    p === "open" ? A({ type: "navigate", url: n }) : m();
+  }, te = !!(o && !o.playwright_installed), z = !!(o && o.playwright_installed && !o.chromium_installed);
+  return /* @__PURE__ */ f(Nt, { constrained: !0, children: /* @__PURE__ */ P("div", { className: `flex flex-col h-full min-h-0 p-4 md:p-6 space-y-4 ${r ? "text-slate-100" : "text-slate-900"}`, children: [
     /* @__PURE__ */ P("div", { children: [
       /* @__PURE__ */ P("h1", { className: "text-2xl font-bold flex items-center gap-2", children: [
         /* @__PURE__ */ f(le.Globe, { className: "w-7 h-7 text-blue-500" }),
-        S.title
+        C.title
       ] }),
-      /* @__PURE__ */ f("p", { className: `mt-1 text-sm ${r ? "text-slate-400" : "text-slate-600"}`, children: S.desc }),
-      /* @__PURE__ */ f("p", { className: `text-xs mt-1 ${r ? "text-amber-400/90" : "text-amber-700"}`, children: S.superadminOnly })
+      /* @__PURE__ */ f("p", { className: `mt-1 text-sm ${r ? "text-slate-400" : "text-slate-600"}`, children: C.desc }),
+      /* @__PURE__ */ f("p", { className: `text-xs mt-1 ${r ? "text-amber-400/90" : "text-amber-700"}`, children: C.superadminOnly })
     ] }),
     T && /* @__PURE__ */ f("div", { className: `text-sm px-3 py-2 rounded-lg ${r ? "bg-red-950/50 text-red-300" : "bg-red-50 text-red-700"}`, children: T }),
-    te && /* @__PURE__ */ f("div", { className: `rounded-xl border p-4 ${r ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-white"}`, children: /* @__PURE__ */ f("p", { children: S.installPlaywright }) }),
-    R && /* @__PURE__ */ P("div", { className: `rounded-xl border p-4 space-y-3 ${r ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-white"}`, children: [
-      /* @__PURE__ */ f("p", { children: S.notReady }),
+    te && /* @__PURE__ */ f("div", { className: `rounded-xl border p-4 ${r ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-white"}`, children: /* @__PURE__ */ f("p", { children: C.installPlaywright }) }),
+    z && /* @__PURE__ */ P("div", { className: `rounded-xl border p-4 space-y-3 ${r ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-white"}`, children: [
+      /* @__PURE__ */ f("p", { children: C.notReady }),
       /* @__PURE__ */ f(
         "button",
         {
@@ -2957,31 +2959,31 @@ function tr() {
           disabled: v,
           onClick: Q,
           className: "px-4 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-500 disabled:opacity-50",
-          children: v ? S.installing : S.installChromium
+          children: v ? C.installing : C.installChromium
         }
       ),
-      C && /* @__PURE__ */ P("div", { className: "text-xs space-y-1", children: [
+      S && /* @__PURE__ */ P("div", { className: "text-xs space-y-1", children: [
         /* @__PURE__ */ P("div", { children: [
-          C.status,
+          S.status,
           " — ",
-          C.progress,
+          S.progress,
           "%",
-          C.message ? `: ${C.message}` : ""
+          S.message ? `: ${S.message}` : ""
         ] }),
-        C.error && /* @__PURE__ */ f("div", { className: "text-red-400", children: C.error })
+        S.error && /* @__PURE__ */ f("div", { className: "text-red-400", children: S.error })
       ] })
     ] }),
     o && !te && /* @__PURE__ */ P("div", { className: "flex flex-col flex-1 min-h-0 gap-4", children: [
       /* @__PURE__ */ P("div", { className: `flex flex-wrap gap-2 items-center rounded-xl border p-3 ${r ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-white"}`, children: [
-        /* @__PURE__ */ f("button", { type: "button", onClick: () => z({ type: "back" }), className: "p-2 rounded-lg hover:bg-slate-800/50", title: S.back, children: /* @__PURE__ */ f(le.ArrowLeft, { className: "w-4 h-4" }) }),
-        /* @__PURE__ */ f("button", { type: "button", onClick: () => z({ type: "forward" }), className: "p-2 rounded-lg hover:bg-slate-800/50", title: S.forward, children: /* @__PURE__ */ f(le.ArrowRight, { className: "w-4 h-4" }) }),
-        /* @__PURE__ */ f("button", { type: "button", onClick: () => z({ type: "reload" }), className: "p-2 rounded-lg hover:bg-slate-800/50", title: S.reload, children: /* @__PURE__ */ f(le.RotateCw, { className: "w-4 h-4" }) }),
+        /* @__PURE__ */ f("button", { type: "button", onClick: () => A({ type: "back" }), className: "p-2 rounded-lg hover:bg-slate-800/50", title: C.back, children: /* @__PURE__ */ f(le.ArrowLeft, { className: "w-4 h-4" }) }),
+        /* @__PURE__ */ f("button", { type: "button", onClick: () => A({ type: "forward" }), className: "p-2 rounded-lg hover:bg-slate-800/50", title: C.forward, children: /* @__PURE__ */ f(le.ArrowRight, { className: "w-4 h-4" }) }),
+        /* @__PURE__ */ f("button", { type: "button", onClick: () => A({ type: "reload" }), className: "p-2 rounded-lg hover:bg-slate-800/50", title: C.reload, children: /* @__PURE__ */ f(le.RotateCw, { className: "w-4 h-4" }) }),
         /* @__PURE__ */ f(
           "input",
           {
             className: `flex-1 min-w-[12rem] px-3 py-2 rounded-lg text-sm border ${r ? "bg-slate-950 border-slate-700" : "bg-slate-50 border-slate-300"}`,
             value: n,
-            onChange: (a) => s(a.target.value),
+            onChange: (a) => l(a.target.value),
             onKeyDown: (a) => a.key === "Enter" && $()
           }
         ),
@@ -2990,80 +2992,80 @@ function tr() {
           {
             type: "button",
             onClick: $,
-            disabled: v || R,
+            disabled: v || z,
             className: "px-3 py-2 rounded-lg bg-blue-600 text-white text-sm font-semibold hover:bg-blue-500 disabled:opacity-50",
-            children: S.go
+            children: C.go
           }
         ),
-        o.running ? /* @__PURE__ */ f("button", { type: "button", onClick: ie, disabled: v, className: "px-3 py-2 rounded-lg border text-sm", children: S.stop }) : /* @__PURE__ */ f("button", { type: "button", onClick: m, disabled: v || R, className: "px-3 py-2 rounded-lg border text-sm", children: S.start }),
-        h === "open" ? /* @__PURE__ */ f("button", { type: "button", onClick: ee, className: "px-3 py-2 rounded-lg border text-sm", children: S.disconnect }) : /* @__PURE__ */ f(
+        o.running ? /* @__PURE__ */ f("button", { type: "button", onClick: ie, disabled: v, className: "px-3 py-2 rounded-lg border text-sm", children: C.stop }) : /* @__PURE__ */ f("button", { type: "button", onClick: m, disabled: v || z, className: "px-3 py-2 rounded-lg border text-sm", children: C.start }),
+        p === "open" ? /* @__PURE__ */ f("button", { type: "button", onClick: ee, className: "px-3 py-2 rounded-lg border text-sm", children: C.disconnect }) : /* @__PURE__ */ f(
           "button",
           {
             type: "button",
-            onClick: J,
-            disabled: !o.running || R,
+            onClick: Y,
+            disabled: !o.running || z,
             className: "px-3 py-2 rounded-lg border text-sm",
-            children: S.connect
+            children: C.connect
           }
         ),
-        /* @__PURE__ */ f("span", { className: `text-xs ${h === "open" ? "text-green-500" : "text-slate-500"}`, children: h === "open" ? S.wsOpen : S.wsClosed })
+        /* @__PURE__ */ f("span", { className: `text-xs ${p === "open" ? "text-green-500" : "text-slate-500"}`, children: p === "open" ? C.wsOpen : C.wsClosed })
       ] }),
-      /* @__PURE__ */ f("p", { className: "text-xs text-slate-500", children: S.focusHint }),
+      /* @__PURE__ */ f("p", { className: "text-xs text-slate-500", children: C.focusHint }),
       /* @__PURE__ */ P(
         "div",
         {
-          ref: M,
+          ref: _,
           tabIndex: 0,
           className: `relative w-full flex-1 min-h-[320px] rounded-xl border overflow-hidden flex items-center justify-center ${r ? "border-slate-700 bg-black" : "border-slate-300 bg-slate-100"}`,
           onMouseDown: (a) => {
-            if (h !== "open") return;
-            M.current?.focus(), y && k(null);
-            const { x: g, y: _ } = D(a.clientX, a.clientY), d = M.current?.getBoundingClientRect();
+            if (p !== "open") return;
+            _.current?.focus(), w && k(null);
+            const { x: g, y: N } = B(a.clientX, a.clientY), d = _.current?.getBoundingClientRect();
             Z.current = {
               x: g,
-              y: _,
+              y: N,
               left: d ? a.clientX - d.left : 0,
               top: d ? a.clientY - d.top : 0
-            }, z({ type: "click", x: g, y: _, button: a.button === 2 ? "right" : "left" });
+            }, A({ type: "click", x: g, y: N, button: a.button === 2 ? "right" : "left" });
           },
           onContextMenu: (a) => a.preventDefault(),
           onMouseMove: (a) => {
-            if (h !== "open" || a.buttons === 0) return;
-            const { x: g, y: _ } = D(a.clientX, a.clientY);
-            z({ type: "mousemove", x: g, y: _ });
+            if (p !== "open" || a.buttons === 0) return;
+            const { x: g, y: N } = B(a.clientX, a.clientY);
+            A({ type: "mousemove", x: g, y: N });
           },
           onWheel: (a) => {
-            if (h !== "open") return;
+            if (p !== "open") return;
             a.preventDefault();
-            const { x: g, y: _ } = D(a.clientX, a.clientY);
-            z({ type: "wheel", x: g, y: _, deltaY: a.deltaY });
+            const { x: g, y: N } = B(a.clientX, a.clientY);
+            A({ type: "wheel", x: g, y: N, deltaY: a.deltaY });
           },
           onKeyDown: (a) => {
-            if (h === "open") {
-              if (y) {
+            if (p === "open") {
+              if (w) {
                 a.preventDefault(), a.key === "Escape" && k(null);
                 return;
               }
-              a.preventDefault(), a.key.length === 1 && !a.ctrlKey && !a.metaKey && !a.altKey ? z({ type: "type", text: a.key }) : z({ type: "key", key: a.key });
+              a.preventDefault(), a.key.length === 1 && !a.ctrlKey && !a.metaKey && !a.altKey ? A({ type: "type", text: a.key }) : A({ type: "key", key: a.key });
             }
           },
           children: [
-            l ? /* @__PURE__ */ f("img", { ref: G, src: l, alt: "Remote browser", className: "max-w-full max-h-full object-contain select-none", draggable: !1 }) : /* @__PURE__ */ f("div", { className: "text-sm text-slate-500", children: o.running ? "Connect stream to view" : "Start browser first" }),
-            y && /* @__PURE__ */ f(
+            s ? /* @__PURE__ */ f("img", { ref: G, src: s, alt: "Remote browser", className: "max-w-full max-h-full object-contain select-none", draggable: !1 }) : /* @__PURE__ */ f("div", { className: "text-sm text-slate-500", children: o.running ? "Connect stream to view" : "Start browser first" }),
+            w && /* @__PURE__ */ f(
               "div",
               {
                 className: `absolute z-20 max-h-64 overflow-auto rounded-md border shadow-xl text-sm ${r ? "bg-slate-900 border-slate-600" : "bg-white border-slate-300"}`,
-                style: { left: y.left, top: y.top, minWidth: 160 },
+                style: { left: w.left, top: w.top, minWidth: 160 },
                 onMouseDown: (a) => a.stopPropagation(),
-                children: y.options.map((a, g) => /* @__PURE__ */ f(
+                children: w.options.map((a, g) => /* @__PURE__ */ f(
                   "button",
                   {
                     type: "button",
                     disabled: a.disabled,
                     onClick: () => {
-                      z({ type: "select_option", x: y.x, y: y.y, index: g }), k(null);
+                      A({ type: "select_option", x: w.x, y: w.y, index: g }), k(null);
                     },
-                    className: `block w-full text-left px-3 py-1.5 whitespace-nowrap disabled:opacity-40 ${g === y.selectedIndex ? "bg-blue-600 text-white" : r ? "hover:bg-slate-700 text-slate-200" : "hover:bg-slate-100 text-slate-800"}`,
+                    className: `block w-full text-left px-3 py-1.5 whitespace-nowrap disabled:opacity-40 ${g === w.selectedIndex ? "bg-blue-600 text-white" : r ? "hover:bg-slate-700 text-slate-200" : "hover:bg-slate-100 text-slate-800"}`,
                     children: a.text || " "
                   },
                   g

@@ -1,9 +1,9 @@
 var dr = Object.defineProperty;
 var ur = (e, t, n) => t in e ? dr(e, t, { enumerable: !0, configurable: !0, writable: !0, value: n }) : e[t] = n;
 var M = (e, t, n) => ur(e, typeof t != "symbol" ? t + "" : t, n);
-import { jsx as s, jsxs as d, Fragment as kt } from "react/jsx-runtime";
-import { createContext as Ct, useContext as St, useState as b, useEffect as J, useRef as Tt, useLayoutEffect as mr, useMemo as Ge, useCallback as de } from "react";
-import { useOutletContext as hr } from "react-router-dom";
+import { jsx as s, jsxs as u, Fragment as kt } from "react/jsx-runtime";
+import { createContext as Ct, useContext as St, useState as g, useEffect as Y, useRef as Tt, useLayoutEffect as hr, useMemo as Ge, useCallback as de } from "react";
+import { useOutletContext as mr } from "react-router-dom";
 import * as y from "lucide-react";
 import { createPortal as pr } from "react-dom";
 const fr = Ct(null);
@@ -18,8 +18,8 @@ const gr = {
   setLanguage: () => {
   }
 };
-function Ke() {
-  const e = br(), t = hr();
+function et() {
+  const e = br(), t = mr();
   return e || (t?.theme ? {
     theme: t.theme,
     setTheme: t.setTheme ?? (() => {
@@ -42,19 +42,19 @@ function yr() {
   for (var e, t, n = 0, r = "", i = arguments.length; n < i; n++) (e = arguments[n]) && (t = $t(e)) && (r && (r += " "), r += t);
   return r;
 }
-const et = "-", xr = (e) => {
+const tt = "-", xr = (e) => {
   const t = vr(e), {
     conflictingClassGroups: n,
     conflictingClassGroupModifiers: r
   } = e;
   return {
-    getClassGroupId: (l) => {
-      const u = l.split(et);
-      return u[0] === "" && u.length !== 1 && u.shift(), _t(u, t) || wr(l);
+    getClassGroupId: (d) => {
+      const l = d.split(tt);
+      return l[0] === "" && l.length !== 1 && l.shift(), _t(l, t) || wr(d);
     },
-    getConflictingClassGroupIds: (l, u) => {
-      const c = n[l] || [];
-      return u && r[l] ? [...c, ...r[l]] : c;
+    getConflictingClassGroupIds: (d, l) => {
+      const c = n[d] || [];
+      return l && r[d] ? [...c, ...r[d]] : c;
     }
   };
 }, _t = (e, t) => {
@@ -65,13 +65,13 @@ const et = "-", xr = (e) => {
     return i;
   if (t.validators.length === 0)
     return;
-  const o = e.join(et);
+  const o = e.join(tt);
   return t.validators.find(({
-    validator: l
-  }) => l(o))?.classGroupId;
-}, bt = /^\[(.+)\]$/, wr = (e) => {
-  if (bt.test(e)) {
-    const t = bt.exec(e)[1], n = t?.substring(0, t.indexOf(":"));
+    validator: d
+  }) => d(o))?.classGroupId;
+}, gt = /^\[(.+)\]$/, wr = (e) => {
+  if (gt.test(e)) {
+    const t = gt.exec(e)[1], n = t?.substring(0, t.indexOf(":"));
     if (n)
       return "arbitrary.." + n;
   }
@@ -83,19 +83,19 @@ const et = "-", xr = (e) => {
     nextPart: /* @__PURE__ */ new Map(),
     validators: []
   };
-  return kr(Object.entries(e.classGroups), n).forEach(([o, l]) => {
-    He(l, r, o, t);
+  return kr(Object.entries(e.classGroups), n).forEach(([o, d]) => {
+    Qe(d, r, o, t);
   }), r;
-}, He = (e, t, n, r) => {
+}, Qe = (e, t, n, r) => {
   e.forEach((i) => {
     if (typeof i == "string") {
-      const o = i === "" ? t : gt(t, i);
+      const o = i === "" ? t : yt(t, i);
       o.classGroupId = n;
       return;
     }
     if (typeof i == "function") {
       if (Nr(i)) {
-        He(i(r), t, n, r);
+        Qe(i(r), t, n, r);
         return;
       }
       t.validators.push({
@@ -104,20 +104,20 @@ const et = "-", xr = (e) => {
       });
       return;
     }
-    Object.entries(i).forEach(([o, l]) => {
-      He(l, gt(t, o), n, r);
+    Object.entries(i).forEach(([o, d]) => {
+      Qe(d, yt(t, o), n, r);
     });
   });
-}, gt = (e, t) => {
+}, yt = (e, t) => {
   let n = e;
-  return t.split(et).forEach((r) => {
+  return t.split(tt).forEach((r) => {
     n.nextPart.has(r) || n.nextPart.set(r, {
       nextPart: /* @__PURE__ */ new Map(),
       validators: []
     }), n = n.nextPart.get(r);
   }), n;
 }, Nr = (e) => e.isThemeGetter, kr = (e, t) => t ? e.map(([n, r]) => {
-  const i = r.map((o) => typeof o == "string" ? t + o : typeof o == "object" ? Object.fromEntries(Object.entries(o).map(([l, u]) => [t + l, u])) : o);
+  const i = r.map((o) => typeof o == "string" ? t + o : typeof o == "object" ? Object.fromEntries(Object.entries(o).map(([d, l]) => [t + d, l])) : o);
   return [n, i];
 }) : e, Cr = (e) => {
   if (e < 1)
@@ -128,33 +128,33 @@ const et = "-", xr = (e) => {
       }
     };
   let t = 0, n = /* @__PURE__ */ new Map(), r = /* @__PURE__ */ new Map();
-  const i = (o, l) => {
-    n.set(o, l), t++, t > e && (t = 0, r = n, n = /* @__PURE__ */ new Map());
+  const i = (o, d) => {
+    n.set(o, d), t++, t > e && (t = 0, r = n, n = /* @__PURE__ */ new Map());
   };
   return {
     get(o) {
-      let l = n.get(o);
-      if (l !== void 0)
-        return l;
-      if ((l = r.get(o)) !== void 0)
-        return i(o, l), l;
+      let d = n.get(o);
+      if (d !== void 0)
+        return d;
+      if ((d = r.get(o)) !== void 0)
+        return i(o, d), d;
     },
-    set(o, l) {
-      n.has(o) ? n.set(o, l) : i(o, l);
+    set(o, d) {
+      n.has(o) ? n.set(o, d) : i(o, d);
     }
   };
 }, At = "!", Sr = (e) => {
   const {
     separator: t,
     experimentalParseClassName: n
-  } = e, r = t.length === 1, i = t[0], o = t.length, l = (u) => {
+  } = e, r = t.length === 1, i = t[0], o = t.length, d = (l) => {
     const c = [];
-    let g = 0, f = 0, S;
-    for (let x = 0; x < u.length; x++) {
-      let k = u[x];
-      if (g === 0) {
-        if (k === i && (r || u.slice(x, x + o) === t)) {
-          c.push(u.slice(f, x)), f = x + o;
+    let b = 0, f = 0, S;
+    for (let x = 0; x < l.length; x++) {
+      let k = l[x];
+      if (b === 0) {
+        if (k === i && (r || l.slice(x, x + o) === t)) {
+          c.push(l.slice(f, x)), f = x + o;
           continue;
         }
         if (k === "/") {
@@ -162,9 +162,9 @@ const et = "-", xr = (e) => {
           continue;
         }
       }
-      k === "[" ? g++ : k === "]" && g--;
+      k === "[" ? b++ : k === "]" && b--;
     }
-    const h = c.length === 0 ? u : u.substring(f), P = h.startsWith(At), L = P ? h.substring(1) : h, T = S && S > f ? S - f : void 0;
+    const m = c.length === 0 ? l : l.substring(f), P = m.startsWith(At), L = P ? m.substring(1) : m, T = S && S > f ? S - f : void 0;
     return {
       modifiers: c,
       hasImportantModifier: P,
@@ -172,10 +172,10 @@ const et = "-", xr = (e) => {
       maybePostfixModifierPosition: T
     };
   };
-  return n ? (u) => n({
-    className: u,
-    parseClassName: l
-  }) : l;
+  return n ? (l) => n({
+    className: l,
+    parseClassName: d
+  }) : d;
 }, Tr = (e) => {
   if (e.length <= 1)
     return e;
@@ -193,23 +193,23 @@ const et = "-", xr = (e) => {
     parseClassName: n,
     getClassGroupId: r,
     getConflictingClassGroupIds: i
-  } = t, o = [], l = e.trim().split(_r);
-  let u = "";
-  for (let c = l.length - 1; c >= 0; c -= 1) {
-    const g = l[c], {
+  } = t, o = [], d = e.trim().split(_r);
+  let l = "";
+  for (let c = d.length - 1; c >= 0; c -= 1) {
+    const b = d[c], {
       modifiers: f,
       hasImportantModifier: S,
-      baseClassName: h,
+      baseClassName: m,
       maybePostfixModifierPosition: P
-    } = n(g);
-    let L = !!P, T = r(L ? h.substring(0, P) : h);
+    } = n(b);
+    let L = !!P, T = r(L ? m.substring(0, P) : m);
     if (!T) {
       if (!L) {
-        u = g + (u.length > 0 ? " " + u : u);
+        l = b + (l.length > 0 ? " " + l : l);
         continue;
       }
-      if (T = r(h), !T) {
-        u = g + (u.length > 0 ? " " + u : u);
+      if (T = r(m), !T) {
+        l = b + (l.length > 0 ? " " + l : l);
         continue;
       }
       L = !1;
@@ -223,9 +223,9 @@ const et = "-", xr = (e) => {
       const B = ne[W];
       o.push(k + B);
     }
-    u = g + (u.length > 0 ? " " + u : u);
+    l = b + (l.length > 0 ? " " + l : l);
   }
-  return u;
+  return l;
 };
 function Pr() {
   let e = 0, t, n, r = "";
@@ -242,15 +242,15 @@ const Pt = (e) => {
   return n;
 };
 function Lr(e, ...t) {
-  let n, r, i, o = l;
-  function l(c) {
-    const g = t.reduce((f, S) => S(f), e());
-    return n = $r(g), r = n.cache.get, i = n.cache.set, o = u, u(c);
+  let n, r, i, o = d;
+  function d(c) {
+    const b = t.reduce((f, S) => S(f), e());
+    return n = $r(b), r = n.cache.get, i = n.cache.set, o = l, l(c);
   }
-  function u(c) {
-    const g = r(c);
-    if (g)
-      return g;
+  function l(c) {
+    const b = r(c);
+    if (b)
+      return b;
     const f = Ar(c, n);
     return i(c, f), f;
   }
@@ -261,16 +261,16 @@ function Lr(e, ...t) {
 const N = (e) => {
   const t = (n) => n[e] || [];
   return t.isThemeGetter = !0, t;
-}, Lt = /^\[(?:([a-z-]+):)?(.+)\]$/i, Mr = /^\d+\/\d+$/, Rr = /* @__PURE__ */ new Set(["px", "full", "screen"]), Fr = /^(\d+(\.\d+)?)?(xs|sm|md|lg|xl)$/, Er = /\d+(%|px|r?em|[sdl]?v([hwib]|min|max)|pt|pc|in|cm|mm|cap|ch|ex|r?lh|cq(w|h|i|b|min|max))|\b(calc|min|max|clamp)\(.+\)|^0$/, zr = /^(rgba?|hsla?|hwb|(ok)?(lab|lch)|color-mix)\(.+\)$/, Ir = /^(inset_)?-?((\d+)?\.?(\d+)[a-z]+|0)_-?((\d+)?\.?(\d+)[a-z]+|0)/, jr = /^(url|image|image-set|cross-fade|element|(repeating-)?(linear|radial|conic)-gradient)\(.+\)$/, Q = (e) => me(e) || Rr.has(e) || Mr.test(e), ee = (e) => he(e, "length", qr), me = (e) => !!e && !Number.isNaN(Number(e)), De = (e) => he(e, "number", me), ge = (e) => !!e && Number.isInteger(Number(e)), Ur = (e) => e.endsWith("%") && me(e.slice(0, -1)), p = (e) => Lt.test(e), te = (e) => Fr.test(e), Or = /* @__PURE__ */ new Set(["length", "size", "percentage"]), Gr = (e) => he(e, Or, Mt), Dr = (e) => he(e, "position", Mt), Wr = /* @__PURE__ */ new Set(["image", "url"]), Br = (e) => he(e, Wr, Qr), Vr = (e) => he(e, "", Hr), ye = () => !0, he = (e, t, n) => {
+}, Lt = /^\[(?:([a-z-]+):)?(.+)\]$/i, Mr = /^\d+\/\d+$/, Rr = /* @__PURE__ */ new Set(["px", "full", "screen"]), Er = /^(\d+(\.\d+)?)?(xs|sm|md|lg|xl)$/, Fr = /\d+(%|px|r?em|[sdl]?v([hwib]|min|max)|pt|pc|in|cm|mm|cap|ch|ex|r?lh|cq(w|h|i|b|min|max))|\b(calc|min|max|clamp)\(.+\)|^0$/, zr = /^(rgba?|hsla?|hwb|(ok)?(lab|lch)|color-mix)\(.+\)$/, Ir = /^(inset_)?-?((\d+)?\.?(\d+)[a-z]+|0)_-?((\d+)?\.?(\d+)[a-z]+|0)/, jr = /^(url|image|image-set|cross-fade|element|(repeating-)?(linear|radial|conic)-gradient)\(.+\)$/, Q = (e) => he(e) || Rr.has(e) || Mr.test(e), ee = (e) => me(e, "length", qr), he = (e) => !!e && !Number.isNaN(Number(e)), De = (e) => me(e, "number", he), ge = (e) => !!e && Number.isInteger(Number(e)), Or = (e) => e.endsWith("%") && he(e.slice(0, -1)), p = (e) => Lt.test(e), te = (e) => Er.test(e), Ur = /* @__PURE__ */ new Set(["length", "size", "percentage"]), Gr = (e) => me(e, Ur, Mt), Dr = (e) => me(e, "position", Mt), Wr = /* @__PURE__ */ new Set(["image", "url"]), Br = (e) => me(e, Wr, Qr), Vr = (e) => me(e, "", Hr), ye = () => !0, me = (e, t, n) => {
   const r = Lt.exec(e);
   return r ? r[1] ? typeof t == "string" ? r[1] === t : t.has(r[1]) : n(r[2]) : !1;
 }, qr = (e) => (
   // `colorFunctionRegex` check is necessary because color functions can have percentages in them which which would be incorrectly classified as lengths.
   // For example, `hsl(0 0% 0%)` would be classified as a length without this check.
   // I could also use lookbehind assertion in `lengthUnitRegex` but that isn't supported widely enough.
-  Er.test(e) && !zr.test(e)
-), Mt = () => !1, Hr = (e) => Ir.test(e), Qr = (e) => jr.test(e), Jr = () => {
-  const e = N("colors"), t = N("spacing"), n = N("blur"), r = N("brightness"), i = N("borderColor"), o = N("borderRadius"), l = N("borderSpacing"), u = N("borderWidth"), c = N("contrast"), g = N("grayscale"), f = N("hueRotate"), S = N("invert"), h = N("gap"), P = N("gradientColorStops"), L = N("gradientColorStopPositions"), T = N("inset"), x = N("margin"), k = N("opacity"), C = N("padding"), ne = N("saturate"), W = N("scale"), B = N("sepia"), Ee = N("skew"), pe = N("space"), _ = N("translate"), V = () => ["auto", "contain", "none"], R = () => ["auto", "hidden", "clip", "visible", "scroll"], X = () => ["auto", p, t], w = () => [p, t], ae = () => ["", Q, ee], U = () => ["auto", me, p], we = () => ["bottom", "center", "left", "left-bottom", "left-top", "right", "right-bottom", "right-top", "top"], O = () => ["solid", "dashed", "dotted", "double", "none"], Y = () => ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"], j = () => ["start", "end", "center", "between", "around", "evenly", "stretch"], A = () => ["", "0", p], fe = () => ["auto", "avoid", "all", "avoid-page", "page", "left", "right", "column"], F = () => [me, p];
+  Fr.test(e) && !zr.test(e)
+), Mt = () => !1, Hr = (e) => Ir.test(e), Qr = (e) => jr.test(e), Yr = () => {
+  const e = N("colors"), t = N("spacing"), n = N("blur"), r = N("brightness"), i = N("borderColor"), o = N("borderRadius"), d = N("borderSpacing"), l = N("borderWidth"), c = N("contrast"), b = N("grayscale"), f = N("hueRotate"), S = N("invert"), m = N("gap"), P = N("gradientColorStops"), L = N("gradientColorStopPositions"), T = N("inset"), x = N("margin"), k = N("opacity"), C = N("padding"), ne = N("saturate"), W = N("scale"), B = N("sepia"), Fe = N("skew"), pe = N("space"), _ = N("translate"), V = () => ["auto", "contain", "none"], R = () => ["auto", "hidden", "clip", "visible", "scroll"], J = () => ["auto", p, t], w = () => [p, t], ae = () => ["", Q, ee], O = () => ["auto", he, p], we = () => ["bottom", "center", "left", "left-bottom", "left-top", "right", "right-bottom", "right-top", "top"], U = () => ["solid", "dashed", "dotted", "double", "none"], X = () => ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"], j = () => ["start", "end", "center", "between", "around", "evenly", "stretch"], A = () => ["", "0", p], fe = () => ["auto", "avoid", "all", "avoid-page", "page", "left", "right", "column"], E = () => [he, p];
   return {
     cacheSize: 500,
     separator: ":",
@@ -278,26 +278,26 @@ const N = (e) => {
       colors: [ye],
       spacing: [Q, ee],
       blur: ["none", "", te, p],
-      brightness: F(),
+      brightness: E(),
       borderColor: [e],
       borderRadius: ["none", "", "full", te, p],
       borderSpacing: w(),
       borderWidth: ae(),
-      contrast: F(),
+      contrast: E(),
       grayscale: A(),
-      hueRotate: F(),
+      hueRotate: E(),
       invert: A(),
       gap: w(),
       gradientColorStops: [e],
-      gradientColorStopPositions: [Ur, ee],
-      inset: X(),
-      margin: X(),
-      opacity: F(),
+      gradientColorStopPositions: [Or, ee],
+      inset: J(),
+      margin: J(),
+      opacity: E(),
       padding: w(),
-      saturate: F(),
-      scale: F(),
+      saturate: E(),
+      scale: E(),
       sepia: A(),
-      skew: F(),
+      skew: E(),
       space: w(),
       translate: w()
     },
@@ -523,7 +523,7 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/flex-basis
        */
       basis: [{
-        basis: X()
+        basis: J()
       }],
       /**
        * Flex Direction
@@ -588,14 +588,14 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/grid-column
        */
       "col-start": [{
-        "col-start": U()
+        "col-start": O()
       }],
       /**
        * Grid Column End
        * @see https://tailwindcss.com/docs/grid-column
        */
       "col-end": [{
-        "col-end": U()
+        "col-end": O()
       }],
       /**
        * Grid Template Rows
@@ -618,14 +618,14 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/grid-row
        */
       "row-start": [{
-        "row-start": U()
+        "row-start": O()
       }],
       /**
        * Grid Row End
        * @see https://tailwindcss.com/docs/grid-row
        */
       "row-end": [{
-        "row-end": U()
+        "row-end": O()
       }],
       /**
        * Grid Auto Flow
@@ -653,21 +653,21 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/gap
        */
       gap: [{
-        gap: [h]
+        gap: [m]
       }],
       /**
        * Gap X
        * @see https://tailwindcss.com/docs/gap
        */
       "gap-x": [{
-        "gap-x": [h]
+        "gap-x": [m]
       }],
       /**
        * Gap Y
        * @see https://tailwindcss.com/docs/gap
        */
       "gap-y": [{
-        "gap-y": [h]
+        "gap-y": [m]
       }],
       /**
        * Justify Content
@@ -1009,7 +1009,7 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/line-clamp
        */
       "line-clamp": [{
-        "line-clamp": ["none", me, De]
+        "line-clamp": ["none", he, De]
       }],
       /**
        * Line Height
@@ -1085,7 +1085,7 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/text-decoration-style
        */
       "text-decoration-style": [{
-        decoration: [...O(), "wavy"]
+        decoration: [...U(), "wavy"]
       }],
       /**
        * Text Decoration Thickness
@@ -1389,63 +1389,63 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w": [{
-        border: [u]
+        border: [l]
       }],
       /**
        * Border Width X
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-x": [{
-        "border-x": [u]
+        "border-x": [l]
       }],
       /**
        * Border Width Y
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-y": [{
-        "border-y": [u]
+        "border-y": [l]
       }],
       /**
        * Border Width Start
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-s": [{
-        "border-s": [u]
+        "border-s": [l]
       }],
       /**
        * Border Width End
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-e": [{
-        "border-e": [u]
+        "border-e": [l]
       }],
       /**
        * Border Width Top
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-t": [{
-        "border-t": [u]
+        "border-t": [l]
       }],
       /**
        * Border Width Right
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-r": [{
-        "border-r": [u]
+        "border-r": [l]
       }],
       /**
        * Border Width Bottom
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-b": [{
-        "border-b": [u]
+        "border-b": [l]
       }],
       /**
        * Border Width Left
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-l": [{
-        "border-l": [u]
+        "border-l": [l]
       }],
       /**
        * Border Opacity
@@ -1459,14 +1459,14 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/border-style
        */
       "border-style": [{
-        border: [...O(), "hidden"]
+        border: [...U(), "hidden"]
       }],
       /**
        * Divide Width X
        * @see https://tailwindcss.com/docs/divide-width
        */
       "divide-x": [{
-        "divide-x": [u]
+        "divide-x": [l]
       }],
       /**
        * Divide Width X Reverse
@@ -1478,7 +1478,7 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/divide-width
        */
       "divide-y": [{
-        "divide-y": [u]
+        "divide-y": [l]
       }],
       /**
        * Divide Width Y Reverse
@@ -1497,7 +1497,7 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/divide-style
        */
       "divide-style": [{
-        divide: O()
+        divide: U()
       }],
       /**
        * Border Color
@@ -1574,7 +1574,7 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/outline-style
        */
       "outline-style": [{
-        outline: ["", ...O()]
+        outline: ["", ...U()]
       }],
       /**
        * Outline Offset
@@ -1664,14 +1664,14 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/mix-blend-mode
        */
       "mix-blend": [{
-        "mix-blend": [...Y(), "plus-lighter", "plus-darker"]
+        "mix-blend": [...X(), "plus-lighter", "plus-darker"]
       }],
       /**
        * Background Blend Mode
        * @see https://tailwindcss.com/docs/background-blend-mode
        */
       "bg-blend": [{
-        "bg-blend": Y()
+        "bg-blend": X()
       }],
       // Filters
       /**
@@ -1715,7 +1715,7 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/grayscale
        */
       grayscale: [{
-        grayscale: [g]
+        grayscale: [b]
       }],
       /**
        * Hue Rotate
@@ -1779,7 +1779,7 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/backdrop-grayscale
        */
       "backdrop-grayscale": [{
-        "backdrop-grayscale": [g]
+        "backdrop-grayscale": [b]
       }],
       /**
        * Backdrop Hue Rotate
@@ -1829,21 +1829,21 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/border-spacing
        */
       "border-spacing": [{
-        "border-spacing": [l]
+        "border-spacing": [d]
       }],
       /**
        * Border Spacing X
        * @see https://tailwindcss.com/docs/border-spacing
        */
       "border-spacing-x": [{
-        "border-spacing-x": [l]
+        "border-spacing-x": [d]
       }],
       /**
        * Border Spacing Y
        * @see https://tailwindcss.com/docs/border-spacing
        */
       "border-spacing-y": [{
-        "border-spacing-y": [l]
+        "border-spacing-y": [d]
       }],
       /**
        * Table Layout
@@ -1872,7 +1872,7 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/transition-duration
        */
       duration: [{
-        duration: F()
+        duration: E()
       }],
       /**
        * Transition Timing Function
@@ -1886,7 +1886,7 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/transition-delay
        */
       delay: [{
-        delay: F()
+        delay: E()
       }],
       /**
        * Animation
@@ -1950,14 +1950,14 @@ const N = (e) => {
        * @see https://tailwindcss.com/docs/skew
        */
       "skew-x": [{
-        "skew-x": [Ee]
+        "skew-x": [Fe]
       }],
       /**
        * Skew Y
        * @see https://tailwindcss.com/docs/skew
        */
       "skew-y": [{
-        "skew-y": [Ee]
+        "skew-y": [Fe]
       }],
       /**
        * Transform Origin
@@ -2298,36 +2298,36 @@ const N = (e) => {
       "font-size": ["leading"]
     }
   };
-}, Xr = /* @__PURE__ */ Lr(Jr);
+}, Jr = /* @__PURE__ */ Lr(Yr);
 function D(...e) {
-  return Xr(yr(e));
+  return Jr(yr(e));
 }
-const Yr = "copanel_mobile_desktop_site";
+const Xr = "copanel_mobile_desktop_site";
 function Zr() {
   try {
-    return localStorage.getItem(Yr) === "1";
+    return localStorage.getItem(Xr) === "1";
   } catch {
     return !1;
   }
 }
-function Qe(e = window.innerWidth) {
+function Ye(e = window.innerWidth) {
   return Zr() || e >= 1024;
 }
 const Kr = Ct(null);
 function Rt() {
   return St(Kr);
 }
-function Ft() {
+function Et() {
   return Rt()?.isWindowed === !0;
 }
 function en({ children: e, className: t, constrained: n = !1 }) {
-  const { theme: r } = Ke(), i = Ft(), o = r === "dark", l = !i && !Qe();
+  const { theme: r } = et(), i = Et(), o = r === "dark", d = !i && !Ye();
   return /* @__PURE__ */ s(
     "div",
     {
       className: D(
         "flex flex-col transition-colors duration-200",
-        i ? "h-full min-h-0" : l ? "min-h-0" : "min-h-screen",
+        i ? "h-full min-h-0" : d ? "min-h-0" : "min-h-screen",
         o ? "bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-900",
         !i && n && "mx-auto max-w-7xl",
         t
@@ -2343,18 +2343,18 @@ function tn({
   mobileTitle: r,
   className: i
 }) {
-  const o = Ft(), [l, u] = b(!1), [c, g] = b(() => Qe());
-  J(() => {
-    const h = () => g(Qe());
-    return window.addEventListener("resize", h), () => window.removeEventListener("resize", h);
+  const o = Et(), [d, l] = g(!1), [c, b] = g(() => Ye());
+  Y(() => {
+    const m = () => b(Ye());
+    return window.addEventListener("resize", m), () => window.removeEventListener("resize", m);
   }, []);
   const f = !o && !c;
-  J(() => {
-    c && u(!1);
+  Y(() => {
+    c && l(!1);
   }, [c]);
-  const S = () => u(!1);
-  return f ? /* @__PURE__ */ d("div", { className: D("relative flex h-full min-h-0 flex-1 flex-col overflow-hidden", i), children: [
-    /* @__PURE__ */ d(
+  const S = () => l(!1);
+  return f ? /* @__PURE__ */ u("div", { className: D("relative flex h-full min-h-0 flex-1 flex-col overflow-hidden", i), children: [
+    /* @__PURE__ */ u(
       "div",
       {
         className: D(
@@ -2366,7 +2366,7 @@ function tn({
             "button",
             {
               type: "button",
-              onClick: () => u(!0),
+              onClick: () => l(!0),
               className: D(
                 "inline-flex items-center justify-center rounded-lg p-2",
                 e ? "text-slate-200 hover:bg-slate-800" : "text-slate-700 hover:bg-slate-100"
@@ -2379,7 +2379,7 @@ function tn({
         ]
       }
     ),
-    l ? /* @__PURE__ */ s(
+    d ? /* @__PURE__ */ s(
       "button",
       {
         type: "button",
@@ -2393,14 +2393,14 @@ function tn({
       {
         className: D(
           "fixed inset-y-0 left-0 z-[61] flex max-w-[min(85vw,280px)] transform shadow-xl transition-transform duration-200 ease-out",
-          l ? "translate-x-0" : "-translate-x-full pointer-events-none"
+          d ? "translate-x-0" : "-translate-x-full pointer-events-none"
         ),
         onClick: S,
         children: t
       }
     ),
     /* @__PURE__ */ s("div", { className: "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden", children: n })
-  ] }) : /* @__PURE__ */ d("div", { className: D("flex h-full min-h-0 flex-1 overflow-hidden", i), children: [
+  ] }) : /* @__PURE__ */ u("div", { className: D("flex h-full min-h-0 flex-1 overflow-hidden", i), children: [
     t,
     /* @__PURE__ */ s("div", { className: "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden", children: n })
   ] });
@@ -2421,25 +2421,25 @@ function We({
   title: r,
   className: i,
   maxWidth: o = "lg",
-  closeOnBackdropClick: l = !0
+  closeOnBackdropClick: d = !0
 }) {
-  const { theme: u } = Ke(), c = u === "dark", g = Rt(), f = Tt(null), [S, h] = b(null);
-  mr(() => {
-    if (g?.isWindowed) return;
+  const { theme: l } = et(), c = l === "dark", b = Rt(), f = Tt(null), [S, m] = g(null);
+  hr(() => {
+    if (b?.isWindowed) return;
     const C = f.current?.closest(".module-window-viewport");
-    h(C instanceof HTMLElement ? C : null);
-  }, [g?.isWindowed, e]);
+    m(C instanceof HTMLElement ? C : null);
+  }, [b?.isWindowed, e]);
   const P = /* @__PURE__ */ s("span", { ref: f, hidden: !0, "aria-hidden": "true" });
   if (!e) return P;
-  const L = !!(g?.isWindowed || S), T = /* @__PURE__ */ s(
+  const L = !!(b?.isWindowed || S), T = /* @__PURE__ */ s(
     "div",
     {
       className: D(
         "z-[80] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm",
         L ? "absolute inset-0" : "fixed inset-0"
       ),
-      onClick: l ? t : void 0,
-      children: /* @__PURE__ */ d(
+      onClick: d ? t : void 0,
+      children: /* @__PURE__ */ u(
         "div",
         {
           className: D(
@@ -2450,7 +2450,7 @@ function We({
           ),
           onClick: (C) => C.stopPropagation(),
           children: [
-            r && /* @__PURE__ */ d(
+            r && /* @__PURE__ */ u(
               "div",
               {
                 className: D(
@@ -2468,13 +2468,13 @@ function We({
         }
       )
     }
-  ), x = (g?.isWindowed ? g.viewportRef.current : null) || S || document.body, k = pr(T, x);
-  return /* @__PURE__ */ d(kt, { children: [
+  ), x = (b?.isWindowed ? b.viewportRef.current : null) || S || document.body, k = pr(T, x);
+  return /* @__PURE__ */ u(kt, { children: [
     P,
     k
   ] });
 }
-class yt extends Error {
+class Be extends Error {
   constructor(n, r, i, o) {
     super(r);
     M(this, "code");
@@ -2495,30 +2495,32 @@ async function $(e, t = {}) {
     signal: t.signal
   };
   t.body !== void 0 && (i.body = typeof t.body == "string" ? t.body : JSON.stringify(t.body));
-  const o = await fetch(e, i);
+  const o = await fetch(e, i), d = await o.text();
   let l = null;
-  const u = await o.text();
-  if (u)
-    try {
-      l = JSON.parse(u);
-    } catch {
-      l = u;
-    }
+  try {
+    l = d ? JSON.parse(d) : null;
+  } catch {
+    l = null;
+  }
+  if (!t.raw && (/^\s*</.test(d) || d && l === null && d.trim() !== "null")) {
+    const f = typeof localStorage < "u" && localStorage.getItem("copanel_lang") === "vi" ? `Máy chủ hoặc proxy trả về phản hồi không hợp lệ (HTTP ${o.status}). Yêu cầu có thể đã bị tường lửa chặn. Hãy thử tải lại trang.` : `The server or a proxy returned an unexpected response (HTTP ${o.status}). A firewall may have blocked the request. Try reloading the page.`;
+    throw new Be("INVALID_RESPONSE", f, o.status);
+  }
   if (t.raw)
     return l;
   if (!o.ok) {
     const c = l && typeof l == "object" && l.error ? l.error : { code: `HTTP_${o.status}`, message: typeof l == "string" ? l : l?.detail || o.statusText };
-    throw new yt(c.code || `HTTP_${o.status}`, c.message || "Request failed", o.status, c.details);
+    throw new Be(c.code || `HTTP_${o.status}`, c.message || "Request failed", o.status, c.details);
   }
   if (l && typeof l == "object" && "status" in l) {
     if (l.status === "success")
       return l.data !== void 0 ? l.data : l;
     if (l.status === "error" && l.error)
-      throw new yt(l.error.code, l.error.message, o.status, l.error.details);
+      throw new Be(l.error.code, l.error.message, o.status, l.error.details);
   }
   return l;
 }
-const Et = "copanel-session-expired", nn = /* @__PURE__ */ new Set([
+const Ft = "copanel-session-expired", nn = /* @__PURE__ */ new Set([
   "/api/auth/login",
   "/api/panel_settings/branding/public"
 ]);
@@ -2537,7 +2539,7 @@ function an(e) {
   return !1;
 }
 function on() {
-  typeof window > "u" || window.dispatchEvent(new CustomEvent(Et));
+  typeof window > "u" || window.dispatchEvent(new CustomEvent(Ft));
 }
 function re() {
   return typeof localStorage > "u" ? null : localStorage.getItem("copanel_token");
@@ -2565,13 +2567,13 @@ async function cn() {
     return null;
   }
 }
-const dn = "copanel-platform-sse-degraded", xe = 2e3, un = 6e4, mn = 3;
-async function hn(e, t, n) {
+const dn = "copanel-platform-sse-degraded", xe = 2e3, un = 6e4, hn = 3;
+async function mn(e, t, n) {
   const r = e.getReader(), i = new TextDecoder();
-  let o = "", l = "message", u = [];
+  let o = "", d = "message", l = [];
   const c = () => {
-    u.length && n(l, u.join(`
-`)), l = "message", u = [];
+    l.length && n(d, l.join(`
+`)), d = "message", l = [];
   };
   try {
     for (; ; ) {
@@ -2582,11 +2584,11 @@ async function hn(e, t, n) {
         }
         return;
       }
-      const { done: g, value: f } = await r.read();
-      if (g) {
+      const { done: b, value: f } = await r.read();
+      if (b) {
         if (o += i.decode(), o) {
-          const h = o;
-          o = "", h === "" ? c() : h.startsWith("event:") ? l = h.slice(6).trim() : h.startsWith("data:") && u.push(h.slice(5).replace(/^ /, ""));
+          const m = o;
+          o = "", m === "" ? c() : m.startsWith("event:") ? d = m.slice(6).trim() : m.startsWith("data:") && l.push(m.slice(5).replace(/^ /, ""));
         }
         c();
         return;
@@ -2594,17 +2596,17 @@ async function hn(e, t, n) {
       o += i.decode(f, { stream: !0 });
       const S = o.split(/\r?\n/);
       o = S.pop() ?? "";
-      for (const h of S) {
-        if (h === "") {
+      for (const m of S) {
+        if (m === "") {
           c();
           continue;
         }
-        if (!h.startsWith(":")) {
-          if (h.startsWith("event:")) {
-            l = h.slice(6).trim();
+        if (!m.startsWith(":")) {
+          if (m.startsWith("event:")) {
+            d = m.slice(6).trim();
             continue;
           }
-          h.startsWith("data:") && u.push(h.slice(5).replace(/^ /, ""));
+          m.startsWith("data:") && l.push(m.slice(5).replace(/^ /, ""));
         }
       }
     }
@@ -2697,7 +2699,7 @@ class pn {
         this.scheduleRetry();
         return;
       }
-      if (this.failureCount = 0, this.retryDelay = xe, await hn(r.body, n.signal, (i, o) => {
+      if (this.failureCount = 0, this.retryDelay = xe, await mn(r.body, n.signal, (i, o) => {
         this.onStreamMessage(), (i === "jobs" || i === "notifications") && this.parseAndEmit(i, o);
       }), this.streamOpen = !1, this.abort = null, n.signal.aborted || this.authFailed || this.gaveUp || this.handlers.size === 0) return;
       this.scheduleRetry();
@@ -2725,7 +2727,7 @@ class pn {
     this.stopForDegraded();
   }
   shouldGiveUp() {
-    return this.failureCount >= mn;
+    return this.failureCount >= hn;
   }
   onStreamMessage() {
     this.failureCount = 0, this.retryDelay = xe;
@@ -2771,15 +2773,15 @@ class pn {
     (this.authFailed || this.gaveUp) && !n || (this.authFailed = !1, this.gaveUp = !1, this.closeStream(), this.retryTimer && (clearTimeout(this.retryTimer), this.retryTimer = null), this.failureCount = 0, this.retryDelay = xe, this.handlers.size > 0 && re() && this.ensureConnected());
   }
 }
-const Fe = new pn();
+const Ee = new pn();
 function fn(e) {
-  Fe.reconnect(e);
+  Ee.reconnect(e);
 }
 typeof document < "u" && document.addEventListener("visibilitychange", () => {
   document.hidden || fn();
 });
-typeof window < "u" && window.addEventListener(Et, () => {
-  Fe.stop();
+typeof window < "u" && window.addEventListener(Ft, () => {
+  Ee.stop();
 });
 function It(e) {
   let t = e;
@@ -2790,12 +2792,12 @@ function It(e) {
       const i = typeof r == "function" ? r(t) : r;
       if (!i || Object.keys(i).length === 0) return;
       let o = !1;
-      for (const l of Object.keys(i))
-        if (t[l] !== i[l]) {
+      for (const d of Object.keys(i))
+        if (t[d] !== i[d]) {
           o = !0;
           break;
         }
-      o && (t = { ...t, ...i }, n.forEach((l) => l()));
+      o && (t = { ...t, ...i }, n.forEach((d) => d()));
     },
     subscribe: (r) => (n.add(r), () => n.delete(r))
   };
@@ -2818,10 +2820,10 @@ function ue(e, t, n) {
   if (i) return i;
   const o = e[`${t}_${n}`];
   if (typeof o == "string" && o) return o;
-  const l = e[`${t}_en`];
+  const d = e[`${t}_en`];
+  if (typeof d == "string" && d) return d;
+  const l = e[`${t}_vi`];
   if (typeof l == "string" && l) return l;
-  const u = e[`${t}_vi`];
-  if (typeof u == "string" && u) return u;
 }
 function gn(e) {
   const t = bn(), n = e?.payload && typeof e.payload == "object" ? e.payload : {};
@@ -2840,7 +2842,7 @@ function wt(e) {
     return i.includes(t.id) || (i = [t.id, ...i].slice(0, 200)), { jobs: r, order: i };
   });
 }
-Fe.on("jobs", (e) => {
+Ee.on("jobs", (e) => {
   if (e?.job) {
     wt(e.job);
     return;
@@ -2874,10 +2876,10 @@ function Pe(e, t, n) {
   if (i) return i;
   const o = e[`${t}_${n}`];
   if (typeof o == "string" && o) return o;
-  const l = e[`${t}_en`];
+  const d = e[`${t}_en`];
+  if (typeof d == "string" && d) return d;
+  const l = e[`${t}_vi`];
   if (typeof l == "string" && l) return l;
-  const u = e[`${t}_vi`];
-  if (typeof u == "string" && u) return u;
 }
 function wn(e) {
   const t = xn(), n = e?.payload && typeof e.payload == "object" ? e.payload : {}, r = Pe(e, "title", t) || Pe(n, "title", t) || e?.title || "", i = Pe(e, "body", t) || Pe(n, "body", t) || e?.body || null;
@@ -2892,7 +2894,7 @@ function vn(e) {
     Je.setState((t) => ({ toasts: t.toasts.filter((n) => n.id !== e.id) }));
   }, yn);
 }
-Fe.on("notifications", (e) => {
+Ee.on("notifications", (e) => {
   if (e?.event === "new" && e.notification) {
     const t = wn(e.notification);
     vn({ ...t, ephemeral: !0 }), Je.setState((n) => ({
@@ -2909,14 +2911,14 @@ function Nn(e) {
     n /= 1024, r += 1;
   return `${n.toFixed(r === 0 ? 0 : 1)} ${t[r]}`;
 }
-function Be(e) {
+function Ve(e) {
   if (!e || !Number.isFinite(e)) return "0:00";
   const t = Math.floor(e / 60), n = Math.floor(e % 60);
   return `${t}:${n.toString().padStart(2, "0")}`;
 }
-const Me = "/api/audio_station/stream", Re = "/api/audio_station/cover", tt = {}, Ve = {}, Xe = /* @__PURE__ */ new Set();
-function Ut(e) {
-  const t = Ve[e];
+const Me = "/api/audio_station/stream", Re = "/api/audio_station/cover", rt = {}, qe = {}, Xe = /* @__PURE__ */ new Set();
+function Ot(e) {
+  const t = qe[e];
   if (t) return t;
   const n = (async () => {
     try {
@@ -2926,32 +2928,32 @@ function Ut(e) {
         body: JSON.stringify({ scope: e })
       }), o = i.ok ? await i.json() : null;
       if (o && typeof o.token == "string") {
-        const l = Number(o.expires_in) || 3600;
-        return tt[e] = { token: o.token, exp: Date.now() + l * 1e3 }, Xe.forEach((u) => u()), o.token;
+        const d = Number(o.expires_in) || 3600;
+        return rt[e] = { token: o.token, exp: Date.now() + d * 1e3 }, Xe.forEach((l) => l()), o.token;
       }
     } catch {
     } finally {
-      Ve[e] = void 0;
+      qe[e] = void 0;
     }
     return "";
   })();
-  return Ve[e] = n, n;
+  return qe[e] = n, n;
 }
-function Ye(e) {
-  const t = tt[e];
-  return (!t || t.exp - Date.now() < 10 * 60 * 1e3) && Ut(e), t && t.exp > Date.now() ? t.token : "";
+function Ze(e) {
+  const t = rt[e];
+  return (!t || t.exp - Date.now() < 10 * 60 * 1e3) && Ot(e), t && t.exp > Date.now() ? t.token : "";
 }
-async function Ze(e) {
-  const t = tt[e];
-  return t && t.exp - Date.now() > 60 * 1e3 ? t.token : Ut(e);
+async function Ke(e) {
+  const t = rt[e];
+  return t && t.exp - Date.now() > 60 * 1e3 ? t.token : Ot(e);
 }
-function Ot() {
-  const [e, t] = b(0);
-  return J(() => {
+function Ut() {
+  const [e, t] = g(0);
+  return Y(() => {
     const n = () => t((i) => i + 1);
-    Xe.add(n), Ze(Re), Ze(Me);
+    Xe.add(n), Ke(Re), Ke(Me);
     const r = setInterval(() => {
-      Ye(Re), Ye(Me);
+      Ze(Re), Ze(Me);
     }, 5 * 60 * 1e3);
     return () => {
       Xe.delete(n), clearInterval(r);
@@ -2959,12 +2961,12 @@ function Ot() {
   }, []), e;
 }
 async function kn(e) {
-  const t = new URLSearchParams({ path: e, media_token: await Ze(Me) });
+  const t = new URLSearchParams({ path: e, media_token: await Ke(Me) });
   return `${Me}?${t.toString()}`;
 }
 function Le(e) {
   if (!e.hash && !e.id && !e.path) return null;
-  const t = Ye(Re);
+  const t = Ze(Re);
   if (!t) return null;
   const n = new URLSearchParams({ media_token: t });
   return e.hash ? n.set("hash", e.hash) : e.id ? n.set("id", e.id) : e.path && n.set("path", e.path), `${Re}?${n.toString()}`;
@@ -2984,18 +2986,18 @@ function Nt(e) {
     })
   );
 }
-function qe({
+function He({
   track: e,
   album: t,
   className: n = "w-10 h-10"
 }) {
-  Ot();
+  Ut();
   const r = Le({ hash: t?.cover_hash || e?.cover_hash || void 0 }) || (e?.path ? Le({ path: e.path }) : null) || (e?.id ? Le({ id: e.id }) : null);
   return r ? /* @__PURE__ */ s("img", { src: r, alt: "", className: `${n} rounded object-cover shrink-0 bg-slate-200` }) : /* @__PURE__ */ s("div", { className: `${n} rounded bg-teal-500/10 flex items-center justify-center shrink-0`, children: /* @__PURE__ */ s(y.Disc, { className: "w-5 h-5 text-teal-500/50" }) });
 }
 function An() {
-  const { theme: e, language: t } = Ke();
-  Ot();
+  const { theme: e, language: t } = et();
+  Ut();
   const n = e === "dark", r = Ge(
     () => t === "vi" ? {
       title: "Audio Player",
@@ -3105,12 +3107,12 @@ function An() {
       addToPlaylist: "Add to playlist"
     },
     [t]
-  ), i = n ? "bg-slate-900 border-slate-700 text-slate-100" : "bg-white border-slate-200 text-slate-900", o = n ? "text-slate-400" : "text-slate-500", l = n ? "hover:bg-slate-800" : "hover:bg-slate-50", u = n ? "bg-teal-900/40 text-teal-300" : "bg-teal-50 text-teal-700", [c, g] = b("folder"), [f, S] = b(null), [h, P] = b(null), [L, T] = b(!0), [x, k] = b(null), [C, ne] = b(""), [W, B] = b(!1), [Ee, pe] = b(null), [_, V] = b(null), [R, X] = b(null), [w, ae] = b(null), [U, we] = b([]), [O, Y] = b(0), [j, A] = b(!1), [fe, F] = b(0), [rt, Gt] = b(0), [nt, Dt] = b(!1), E = Tt(null), [q, se] = b([]), [st, Wt] = b([]), [at, Bt] = b([]), [ot, Vt] = b([]), [lt, qt] = b([]), [H, ve] = b(null), [Z, Ne] = b(null), [K, be] = b(null), [G, ke] = b(null), [it, Ht] = b([]), [ze, Qt] = b([]), [Jt, Ce] = b(!1), [ct, dt] = b(""), [Se, ut] = b(!1), z = U[O] || null, oe = de(async (a = "") => {
+  ), i = n ? "bg-slate-900 border-slate-700 text-slate-100" : "bg-white border-slate-200 text-slate-900", o = n ? "text-slate-400" : "text-slate-500", d = n ? "hover:bg-slate-800" : "hover:bg-slate-50", l = n ? "bg-teal-900/40 text-teal-300" : "bg-teal-50 text-teal-700", [c, b] = g("folder"), [f, S] = g(null), [m, P] = g(null), [L, T] = g(!0), [x, k] = g(null), [C, ne] = g(""), [W, B] = g(!1), [Fe, pe] = g(null), [_, V] = g(null), [R, J] = g(null), [w, ae] = g(null), [O, we] = g([]), [U, X] = g(0), [j, A] = g(!1), [fe, E] = g(0), [nt, Gt] = g(0), [st, Dt] = g(!1), F = Tt(null), [q, se] = g([]), [at, Wt] = g([]), [ot, Bt] = g([]), [lt, Vt] = g([]), [it, qt] = g([]), [H, ve] = g(null), [Z, Ne] = g(null), [K, be] = g(null), [G, ke] = g(null), [ct, Ht] = g([]), [ze, Qt] = g([]), [Yt, Ce] = g(!1), [dt, ut] = g(""), [Se, ht] = g(!1), z = O[U] || null, oe = de(async (a = "") => {
     try {
-      const m = await $(`/api/audio_station/browse?path=${encodeURIComponent(a)}`);
-      S(m), k(null);
-    } catch (m) {
-      k(m.message);
+      const h = await $(`/api/audio_station/browse?path=${encodeURIComponent(a)}`);
+      S(h), k(null);
+    } catch (h) {
+      k(h.message);
     }
   }, []), le = de(async () => {
     try {
@@ -3120,65 +3122,65 @@ function An() {
     }
   }, []), Te = de(async () => {
     if (c === "folder" || c === "home") return;
-    ut(!0), k(null);
+    ht(!0), k(null);
     const a = C.trim();
     try {
       if (c === "all") {
-        const m = await $(
+        const h = await $(
           `/api/audio_station/library/tracks?q=${encodeURIComponent(a)}&limit=1000`
         );
-        se(m.items || []);
+        se(h.items || []);
       } else if (c === "recent") {
-        const m = await $("/api/audio_station/library/recent?limit=100");
-        se(m.items || []);
+        const h = await $("/api/audio_station/library/recent?limit=100");
+        se(h.items || []);
       } else if (c === "random") {
-        const m = await $("/api/audio_station/library/random?limit=100");
-        se(m.items || []);
+        const h = await $("/api/audio_station/library/random?limit=100");
+        se(h.items || []);
       } else if (c === "playlist" && G) {
-        const m = await $(
+        const h = await $(
           `/api/audio_station/playlists/${encodeURIComponent(G.id)}/tracks`
         );
-        se(m.items || []);
+        se(h.items || []);
       } else if (c === "album")
         if (H) {
-          const m = await $(
+          const h = await $(
             `/api/audio_station/library/albums/${encodeURIComponent(H.key)}/tracks`
           );
-          se(m.items || []);
+          se(h.items || []);
         } else {
-          const m = await $(
+          const h = await $(
             `/api/audio_station/library/albums?q=${encodeURIComponent(a)}`
           );
-          Wt(m.items || []);
+          Wt(h.items || []);
         }
       else if (c === "artist")
         if (Z) {
-          const m = await $(
+          const h = await $(
             `/api/audio_station/library/artists/${encodeURIComponent(Z)}/tracks`
           );
-          se(m.items || []);
+          se(h.items || []);
         } else {
-          const m = await $(
+          const h = await $(
             `/api/audio_station/library/artists?q=${encodeURIComponent(a)}`
           );
-          Bt(m.items || []);
+          Bt(h.items || []);
         }
       else if (c === "genre")
         if (K) {
-          const m = await $(
+          const h = await $(
             `/api/audio_station/library/genres/${encodeURIComponent(K)}/tracks`
           );
-          se(m.items || []);
+          se(h.items || []);
         } else {
-          const m = await $(
+          const h = await $(
             `/api/audio_station/library/genres?q=${encodeURIComponent(a)}`
           );
-          Vt(m.items || []);
+          Vt(h.items || []);
         }
-    } catch (m) {
-      k(m.message);
+    } catch (h) {
+      k(h.message);
     } finally {
-      ut(!1);
+      ht(!1);
     }
   }, [c, C, H, Z, K, G]), ie = de(async () => {
     try {
@@ -3199,12 +3201,12 @@ function An() {
     } catch {
     }
   }, []);
-  J(() => {
+  Y(() => {
     (async () => (T(!0), await Promise.all([oe(""), le(), _e(), ie(), $e()]), T(!1)))();
-  }, [oe, le, _e, ie, $e]), J(() => {
+  }, [oe, le, _e, ie, $e]), Y(() => {
     Te();
-  }, [Te]), J(() => {
-    if (h?.scan.status !== "running") {
+  }, [Te]), Y(() => {
+    if (m?.scan.status !== "running") {
       c !== "folder" && c !== "home" && Te(), _e(), ie(), $e();
       return;
     }
@@ -3212,55 +3214,55 @@ function An() {
       le();
     }, 2e3);
     return () => clearInterval(a);
-  }, [h?.scan.status, c, le, Te, _e, ie, $e]), J(() => {
-    if (!E.current || !z) return;
-    let m = !1;
+  }, [m?.scan.status, c, le, Te, _e, ie, $e]), Y(() => {
+    if (!F.current || !z) return;
+    let h = !1;
     const v = z.path;
     return kn(v).then((I) => {
-      m || !E.current || (E.current.src = I, E.current.load(), j && E.current.play().catch(() => A(!1)));
+      h || !F.current || (F.current.src = I, F.current.load(), j && F.current.play().catch(() => A(!1)));
     }), () => {
-      m = !0;
+      h = !0;
     };
-  }, [z?.path]), J(() => {
-    const a = E.current;
+  }, [z?.path]), Y(() => {
+    const a = F.current;
     a && (j ? a.play().catch(() => A(!1)) : a.pause());
-  }, [j]), J(() => (Nt({ playing: j, currentTrack: z }), () => {
+  }, [j]), Y(() => (Nt({ playing: j, currentTrack: z }), () => {
     Nt({ playing: !1, currentTrack: null });
   }), [j, z?.path]);
-  function Ie(a, m = 0) {
-    a.length && (we(a), Y(m), A(!0));
+  function Ie(a, h = 0) {
+    a.length && (we(a), X(h), A(!0));
   }
-  function je(a, m = 0) {
+  function je(a, h = 0) {
     Ie(
       a.map((v) => ({ name: v.title || v.path, path: v.path })),
-      m
+      h
     );
   }
-  function Ue(a, m) {
-    const v = m.findIndex((I) => I.path === a.path);
-    je(m, v >= 0 ? v : 0);
+  function Oe(a, h) {
+    const v = h.findIndex((I) => I.path === a.path);
+    je(h, v >= 0 ? v : 0);
   }
   function mt(a) {
     if (!f) return;
-    const m = f.files.map((I) => ({ name: I.name, path: I.path })), v = m.findIndex((I) => I.path === a.path);
-    Ie(m, v >= 0 ? v : 0);
+    const h = f.files.map((I) => ({ name: I.name, path: I.path })), v = h.findIndex((I) => I.path === a.path);
+    Ie(h, v >= 0 ? v : 0);
   }
-  function Xt() {
+  function Jt() {
     f?.files.length && Ie(f.files.map((a) => ({ name: a.name, path: a.path })));
   }
-  function Yt() {
-    O < U.length - 1 ? (Y((a) => a + 1), A(!0)) : A(!1);
+  function Xt() {
+    U < O.length - 1 ? (X((a) => a + 1), A(!0)) : A(!1);
   }
   function Zt() {
-    O < U.length - 1 && (Y((a) => a + 1), A(!0));
+    U < O.length - 1 && (X((a) => a + 1), A(!0));
   }
   function Kt() {
-    const a = E.current;
+    const a = F.current;
     if (a && a.currentTime > 3) {
       a.currentTime = 0;
       return;
     }
-    O > 0 && (Y((m) => m - 1), A(!0));
+    U > 0 && (X((h) => h - 1), A(!0));
   }
   async function er() {
     const a = await $("/api/audio_station/settings");
@@ -3275,106 +3277,106 @@ function An() {
     pe(a), V({ ...a, library_roots: [...a.library_roots] }), B(!1), await Promise.all([oe(""), le()]);
   }
   async function rr() {
-    const a = ct.trim();
+    const a = dt.trim();
     if (!a) return;
-    const m = await $("/api/audio_station/playlists", {
+    const h = await $("/api/audio_station/playlists", {
       method: "POST",
       body: { name: a }
     });
-    dt(""), Ce(!1), await ie(), ke(m), g("playlist");
+    ut(""), Ce(!1), await ie(), ke(h), b("playlist");
   }
   async function nr() {
-    !G || G.kind === "system" || (await $(`/api/audio_station/playlists/${encodeURIComponent(G.id)}`, { method: "DELETE" }), ke(null), g("home"), await ie());
+    !G || G.kind === "system" || (await $(`/api/audio_station/playlists/${encodeURIComponent(G.id)}`, { method: "DELETE" }), ke(null), b("home"), await ie());
   }
-  function ht(a) {
-    ve(null), Ne(null), be(null), ke(a), g("playlist");
+  function pt(a) {
+    ve(null), Ne(null), be(null), ke(a), b("playlist");
   }
   function sr(a) {
-    const m = it.find((v) => v.id === "__recent__");
-    m ? ht(m) : g(a);
+    const h = ct.find((v) => v.id === "__recent__");
+    h ? pt(h) : b(a);
   }
-  async function pt() {
+  async function ft() {
     await $("/api/audio_station/library/scan", { method: "POST" }), await le();
   }
   async function ar() {
     ae("add");
     const a = await $("/api/audio_station/folders/browse");
-    X(a);
+    J(a);
   }
-  async function Oe(a) {
-    const m = await $(`/api/audio_station/folders/browse?path=${encodeURIComponent(a)}`);
-    X(m);
+  async function Ue(a) {
+    const h = await $(`/api/audio_station/folders/browse?path=${encodeURIComponent(a)}`);
+    J(h);
   }
   function or(a) {
     !_ || w !== "add" || (_.library_roots.includes(a) || V({
       ..._,
       library_roots: [..._.library_roots, a]
-    }), X(null), ae(null));
+    }), J(null), ae(null));
   }
   function lr(a) {
     !_ || _.library_roots.length <= 1 || V({
       ..._,
-      library_roots: _.library_roots.filter((m) => m !== a)
+      library_roots: _.library_roots.filter((h) => h !== a)
     });
   }
-  const ft = Ge(() => {
+  const bt = Ge(() => {
     if (!f) return [];
     const a = C.trim().toLowerCase();
-    return a ? f.files.filter((m) => m.name.toLowerCase().includes(a)) : f.files;
-  }, [f, C]), ce = (a, m, v, I = !1) => {
+    return a ? f.files.filter((h) => h.name.toLowerCase().includes(a)) : f.files;
+  }, [f, C]), ce = (a, h, v, I = !1) => {
     const cr = y[v];
-    return /* @__PURE__ */ d(
+    return /* @__PURE__ */ u(
       "button",
       {
         type: "button",
         disabled: I,
         onClick: () => {
-          I || (ve(null), Ne(null), be(null), ke(null), g(a));
+          I || (ve(null), Ne(null), be(null), ke(null), b(a));
         },
-        className: `w-full text-left px-3 py-2 rounded-md text-sm flex items-center gap-2 ${c === a ? u : `${o} ${I ? "opacity-40 cursor-not-allowed" : l}`}`,
+        className: `w-full text-left px-3 py-2 rounded-md text-sm flex items-center gap-2 ${c === a ? l : `${o} ${I ? "opacity-40 cursor-not-allowed" : d}`}`,
         children: [
           /* @__PURE__ */ s(cr, { className: "w-4 h-4 shrink-0" }),
-          m
+          h
         ]
       }
     );
   }, ir = Ge(() => c === "folder" ? r.byFolder : c === "all" ? r.allMusic : c === "recent" ? r.recentlyAdded : c === "random" ? r.random100 : c === "playlist" ? G?.name || r.playlists : c === "album" ? H ? H.album : r.byAlbum : c === "artist" ? Z || r.byArtist : c === "genre" ? K || r.byGenre : r.home, [c, H, Z, K, G, r]);
-  function Ae(a, m) {
-    return Se ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center ${o}`, children: /* @__PURE__ */ s(y.Loader2, { className: "w-8 h-8 animate-spin" }) }) : a.length ? /* @__PURE__ */ s("div", { className: "flex-1 overflow-y-auto", children: /* @__PURE__ */ d("table", { className: "w-full text-sm", children: [
-      /* @__PURE__ */ s("thead", { className: `sticky top-0 z-10 ${n ? "bg-slate-900" : "bg-white"}`, children: /* @__PURE__ */ d("tr", { className: `border-b text-left ${n ? "border-slate-700 text-slate-400" : "border-slate-200 text-slate-500"}`, children: [
+  function Ae(a, h) {
+    return Se ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center ${o}`, children: /* @__PURE__ */ s(y.Loader2, { className: "w-8 h-8 animate-spin" }) }) : a.length ? /* @__PURE__ */ s("div", { className: "flex-1 overflow-y-auto", children: /* @__PURE__ */ u("table", { className: "w-full text-sm", children: [
+      /* @__PURE__ */ s("thead", { className: `sticky top-0 z-10 ${n ? "bg-slate-900" : "bg-white"}`, children: /* @__PURE__ */ u("tr", { className: `border-b text-left ${n ? "border-slate-700 text-slate-400" : "border-slate-200 text-slate-500"}`, children: [
         /* @__PURE__ */ s("th", { className: "px-4 py-2 font-medium", children: r.colTitle }),
         /* @__PURE__ */ s("th", { className: "px-4 py-2 font-medium hidden md:table-cell", children: r.colAlbum }),
         /* @__PURE__ */ s("th", { className: "px-4 py-2 font-medium hidden lg:table-cell", children: r.colArtist }),
         /* @__PURE__ */ s("th", { className: "px-4 py-2 font-medium w-24 text-right", children: r.colDuration })
       ] }) }),
-      /* @__PURE__ */ s("tbody", { children: a.map((v) => /* @__PURE__ */ d(
+      /* @__PURE__ */ s("tbody", { children: a.map((v) => /* @__PURE__ */ u(
         "tr",
         {
-          className: `border-b cursor-pointer ${z?.path === v.path ? n ? "bg-teal-900/30" : "bg-teal-50" : l} ${n ? "border-slate-800" : "border-slate-100"}`,
-          onClick: () => Ue(v, a),
-          onDoubleClick: () => Ue(v, a),
+          className: `border-b cursor-pointer ${z?.path === v.path ? n ? "bg-teal-900/30" : "bg-teal-50" : d} ${n ? "border-slate-800" : "border-slate-100"}`,
+          onClick: () => Oe(v, a),
+          onDoubleClick: () => Oe(v, a),
           children: [
-            /* @__PURE__ */ s("td", { className: "px-4 py-2", children: /* @__PURE__ */ d("div", { className: "flex items-center gap-2", children: [
-              /* @__PURE__ */ s(qe, { track: v, className: "w-8 h-8" }),
+            /* @__PURE__ */ s("td", { className: "px-4 py-2", children: /* @__PURE__ */ u("div", { className: "flex items-center gap-2", children: [
+              /* @__PURE__ */ s(He, { track: v, className: "w-8 h-8" }),
               /* @__PURE__ */ s("span", { className: "truncate", children: v.title })
             ] }) }),
             /* @__PURE__ */ s("td", { className: `px-4 py-2 hidden md:table-cell truncate ${o}`, children: v.album || "—" }),
             /* @__PURE__ */ s("td", { className: `px-4 py-2 hidden lg:table-cell truncate ${o}`, children: v.artist || "—" }),
-            /* @__PURE__ */ s("td", { className: `px-4 py-2 text-right ${o}`, children: v.duration_sec ? Be(v.duration_sec) : "—" })
+            /* @__PURE__ */ s("td", { className: `px-4 py-2 text-right ${o}`, children: v.duration_sec ? Ve(v.duration_sec) : "—" })
           ]
         },
         v.path
       )) })
-    ] }) }) : /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center p-8 ${o}`, children: m });
+    ] }) }) : /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center p-8 ${o}`, children: h });
   }
-  return /* @__PURE__ */ s(en, { constrained: !0, children: /* @__PURE__ */ d("div", { className: `flex flex-col h-full min-h-[32rem] border rounded-lg overflow-hidden ${i}`, children: [
-    /* @__PURE__ */ d("div", { className: `flex items-center gap-3 px-4 py-3 border-b shrink-0 ${n ? "border-slate-700" : "border-slate-200"}`, children: [
+  return /* @__PURE__ */ s(en, { constrained: !0, children: /* @__PURE__ */ u("div", { className: `flex flex-col h-full min-h-[32rem] border rounded-lg overflow-hidden ${i}`, children: [
+    /* @__PURE__ */ u("div", { className: `flex items-center gap-3 px-4 py-3 border-b shrink-0 ${n ? "border-slate-700" : "border-slate-200"}`, children: [
       /* @__PURE__ */ s(y.Music, { className: "w-6 h-6 text-teal-500" }),
-      /* @__PURE__ */ d("div", { className: "flex-1 min-w-0", children: [
+      /* @__PURE__ */ u("div", { className: "flex-1 min-w-0", children: [
         /* @__PURE__ */ s("h1", { className: "font-semibold text-lg leading-tight", children: r.title }),
         /* @__PURE__ */ s("p", { className: `text-xs ${o}`, children: r.subtitle })
       ] }),
-      /* @__PURE__ */ d("div", { className: "relative hidden sm:block", children: [
+      /* @__PURE__ */ u("div", { className: "relative hidden sm:block", children: [
         /* @__PURE__ */ s(y.Search, { className: `absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 ${o}` }),
         /* @__PURE__ */ s(
           "input",
@@ -3386,7 +3388,7 @@ function An() {
           }
         )
       ] }),
-      /* @__PURE__ */ d(
+      /* @__PURE__ */ u(
         "button",
         {
           type: "button",
@@ -3404,13 +3406,13 @@ function An() {
       {
         isDark: n,
         mobileTitle: r.title,
-        sidebar: /* @__PURE__ */ d(
+        sidebar: /* @__PURE__ */ u(
           "aside",
           {
             className: `h-full w-52 shrink-0 border-r overflow-y-auto p-3 space-y-4 ${n ? "border-slate-700 bg-slate-900/50" : "border-slate-200 bg-slate-50/80"}`,
             children: [
               ce("home", r.home, "Home"),
-              /* @__PURE__ */ d("div", { children: [
+              /* @__PURE__ */ u("div", { children: [
                 /* @__PURE__ */ s("div", { className: `text-[10px] font-bold tracking-wider px-3 mb-1 ${o}`, children: r.myMusic }),
                 ce("all", r.allMusic, "ListMusic"),
                 ce("folder", r.byFolder, "FolderOpen"),
@@ -3418,8 +3420,8 @@ function An() {
                 ce("artist", r.byArtist, "Mic2"),
                 ce("genre", r.byGenre, "Tags")
               ] }),
-              /* @__PURE__ */ d("div", { children: [
-                /* @__PURE__ */ d("div", { className: "flex items-center justify-between px-3 mb-1", children: [
+              /* @__PURE__ */ u("div", { children: [
+                /* @__PURE__ */ u("div", { className: "flex items-center justify-between px-3 mb-1", children: [
                   /* @__PURE__ */ s("div", { className: `text-[10px] font-bold tracking-wider ${o}`, children: r.playlists }),
                   /* @__PURE__ */ s(
                     "button",
@@ -3432,12 +3434,12 @@ function An() {
                     }
                   )
                 ] }),
-                it.map((a) => /* @__PURE__ */ d(
+                ct.map((a) => /* @__PURE__ */ u(
                   "button",
                   {
                     type: "button",
-                    onClick: () => ht(a),
-                    className: `w-full text-left px-3 py-2 rounded-md text-sm flex items-center gap-2 ${c === "playlist" && G?.id === a.id ? u : `${o} ${l}`}`,
+                    onClick: () => pt(a),
+                    className: `w-full text-left px-3 py-2 rounded-md text-sm flex items-center gap-2 ${c === "playlist" && G?.id === a.id ? l : `${o} ${d}`}`,
                     children: [
                       a.kind === "system" ? /* @__PURE__ */ s(y.Clock, { className: "w-4 h-4 shrink-0" }) : /* @__PURE__ */ s(y.ListMusic, { className: "w-4 h-4 shrink-0" }),
                       /* @__PURE__ */ s("span", { className: "truncate", children: a.name })
@@ -3449,27 +3451,27 @@ function An() {
             ]
           }
         ),
-        children: /* @__PURE__ */ d("main", { className: "flex-1 flex flex-col min-w-0 min-h-0", children: [
+        children: /* @__PURE__ */ u("main", { className: "flex-1 flex flex-col min-w-0 min-h-0", children: [
           x && /* @__PURE__ */ s("div", { className: "mx-4 mt-3 px-3 py-2 text-sm rounded bg-red-500/10 text-red-500 border border-red-500/30", children: x }),
-          c === "home" && /* @__PURE__ */ d("div", { className: "p-6 space-y-6 overflow-y-auto", children: [
+          c === "home" && /* @__PURE__ */ u("div", { className: "p-6 space-y-6 overflow-y-auto", children: [
             /* @__PURE__ */ s("h2", { className: "text-xl font-semibold", children: r.home }),
-            h && /* @__PURE__ */ d("div", { className: "grid grid-cols-3 gap-4 max-w-lg", children: [
-              /* @__PURE__ */ d("div", { className: `p-4 rounded-lg border ${n ? "border-slate-700" : "border-slate-200"}`, children: [
-                /* @__PURE__ */ s("div", { className: "text-2xl font-bold text-teal-500", children: h.tracks }),
+            m && /* @__PURE__ */ u("div", { className: "grid grid-cols-3 gap-4 max-w-lg", children: [
+              /* @__PURE__ */ u("div", { className: `p-4 rounded-lg border ${n ? "border-slate-700" : "border-slate-200"}`, children: [
+                /* @__PURE__ */ s("div", { className: "text-2xl font-bold text-teal-500", children: m.tracks }),
                 /* @__PURE__ */ s("div", { className: `text-sm ${o}`, children: r.tracks })
               ] }),
-              /* @__PURE__ */ d("div", { className: `p-4 rounded-lg border ${n ? "border-slate-700" : "border-slate-200"}`, children: [
-                /* @__PURE__ */ s("div", { className: "text-2xl font-bold text-teal-500", children: h.albums }),
+              /* @__PURE__ */ u("div", { className: `p-4 rounded-lg border ${n ? "border-slate-700" : "border-slate-200"}`, children: [
+                /* @__PURE__ */ s("div", { className: "text-2xl font-bold text-teal-500", children: m.albums }),
                 /* @__PURE__ */ s("div", { className: `text-sm ${o}`, children: r.albums })
               ] }),
-              /* @__PURE__ */ d("div", { className: `p-4 rounded-lg border ${n ? "border-slate-700" : "border-slate-200"}`, children: [
-                /* @__PURE__ */ s("div", { className: "text-2xl font-bold text-teal-500", children: h.artists }),
+              /* @__PURE__ */ u("div", { className: `p-4 rounded-lg border ${n ? "border-slate-700" : "border-slate-200"}`, children: [
+                /* @__PURE__ */ s("div", { className: "text-2xl font-bold text-teal-500", children: m.artists }),
                 /* @__PURE__ */ s("div", { className: `text-sm ${o}`, children: r.artists })
               ] })
             ] }),
             /* @__PURE__ */ s("p", { className: `text-sm ${o}`, children: r.statsHint }),
-            ze.length > 0 && /* @__PURE__ */ d("div", { children: [
-              /* @__PURE__ */ d("div", { className: "flex items-center justify-between mb-2", children: [
+            ze.length > 0 && /* @__PURE__ */ u("div", { children: [
+              /* @__PURE__ */ u("div", { className: "flex items-center justify-between mb-2", children: [
                 /* @__PURE__ */ s("h3", { className: "text-sm font-semibold", children: r.recentlyAdded }),
                 /* @__PURE__ */ s(
                   "button",
@@ -3481,15 +3483,15 @@ function An() {
                   }
                 )
               ] }),
-              /* @__PURE__ */ s("div", { className: "space-y-1 max-w-xl", children: ze.slice(0, 5).map((a) => /* @__PURE__ */ d(
+              /* @__PURE__ */ s("div", { className: "space-y-1 max-w-xl", children: ze.slice(0, 5).map((a) => /* @__PURE__ */ u(
                 "button",
                 {
                   type: "button",
-                  onClick: () => Ue(a, ze),
-                  className: `w-full flex items-center gap-3 p-2 rounded-lg text-left ${l}`,
+                  onClick: () => Oe(a, ze),
+                  className: `w-full flex items-center gap-3 p-2 rounded-lg text-left ${d}`,
                   children: [
-                    /* @__PURE__ */ s(qe, { track: a, className: "w-10 h-10" }),
-                    /* @__PURE__ */ d("div", { className: "min-w-0 flex-1", children: [
+                    /* @__PURE__ */ s(He, { track: a, className: "w-10 h-10" }),
+                    /* @__PURE__ */ u("div", { className: "min-w-0 flex-1", children: [
                       /* @__PURE__ */ s("div", { className: "text-sm font-medium truncate", children: a.title }),
                       /* @__PURE__ */ s("div", { className: `text-xs truncate ${o}`, children: a.artist || a.album })
                     ] })
@@ -3498,19 +3500,19 @@ function An() {
                 a.path
               )) })
             ] }),
-            lt.length > 0 && /* @__PURE__ */ d("div", { children: [
+            it.length > 0 && /* @__PURE__ */ u("div", { children: [
               /* @__PURE__ */ s("h3", { className: "text-sm font-semibold mb-2", children: r.byGenre }),
-              /* @__PURE__ */ s("div", { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 max-w-3xl", children: lt.map((a) => /* @__PURE__ */ d(
+              /* @__PURE__ */ s("div", { className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 max-w-3xl", children: it.map((a) => /* @__PURE__ */ u(
                 "button",
                 {
                   type: "button",
                   onClick: () => {
-                    be(a.name), g("genre");
+                    be(a.name), b("genre");
                   },
                   className: `p-3 rounded-lg border text-left text-sm hover:border-teal-500 ${n ? "border-slate-700 hover:bg-slate-800" : "border-slate-200 hover:bg-slate-50"}`,
                   children: [
                     /* @__PURE__ */ s("div", { className: "font-medium truncate", children: a.name }),
-                    /* @__PURE__ */ d("div", { className: `text-xs ${o}`, children: [
+                    /* @__PURE__ */ u("div", { className: `text-xs ${o}`, children: [
                       a.track_count,
                       " ",
                       r.tracks
@@ -3520,12 +3522,12 @@ function An() {
                 a.name
               )) })
             ] }),
-            /* @__PURE__ */ d("div", { className: "flex gap-2", children: [
+            /* @__PURE__ */ u("div", { className: "flex gap-2", children: [
               /* @__PURE__ */ s(
                 "button",
                 {
                   type: "button",
-                  onClick: () => g("folder"),
+                  onClick: () => b("folder"),
                   className: "px-4 py-2 text-sm rounded-md bg-teal-600 text-white hover:bg-teal-500",
                   children: r.byFolder
                 }
@@ -3534,22 +3536,22 @@ function An() {
                 "button",
                 {
                   type: "button",
-                  onClick: pt,
-                  disabled: h?.scan.status === "running",
+                  onClick: ft,
+                  disabled: m?.scan.status === "running",
                   className: "px-4 py-2 text-sm rounded-md border border-teal-600 text-teal-600 hover:bg-teal-500/10 disabled:opacity-50",
-                  children: h?.scan.status === "running" ? r.scanning : r.scanNow
+                  children: m?.scan.status === "running" ? r.scanning : r.scanNow
                 }
               )
             ] })
           ] }),
-          (c === "folder" || c === "all" || c === "album" || c === "artist" || c === "genre" || c === "recent" || c === "random" || c === "playlist") && /* @__PURE__ */ d(kt, { children: [
-            /* @__PURE__ */ d(
+          (c === "folder" || c === "all" || c === "album" || c === "artist" || c === "genre" || c === "recent" || c === "random" || c === "playlist") && /* @__PURE__ */ u(kt, { children: [
+            /* @__PURE__ */ u(
               "div",
               {
                 className: `flex items-center justify-between px-4 py-2 border-b shrink-0 ${n ? "border-slate-700" : "border-slate-200"}`,
                 children: [
-                  /* @__PURE__ */ d("div", { className: "flex items-center gap-2 min-w-0 flex-wrap", children: [
-                    (H || Z || K) && /* @__PURE__ */ d(
+                  /* @__PURE__ */ u("div", { className: "flex items-center gap-2 min-w-0 flex-wrap", children: [
+                    (H || Z || K) && /* @__PURE__ */ u(
                       "button",
                       {
                         type: "button",
@@ -3564,8 +3566,8 @@ function An() {
                       }
                     ),
                     /* @__PURE__ */ s("h2", { className: "font-semibold", children: ir }),
-                    c === "folder" && f?.breadcrumbs.map((a, m) => /* @__PURE__ */ d("span", { className: "flex items-center gap-1 text-sm", children: [
-                      m > 0 && /* @__PURE__ */ s("span", { className: o, children: "/" }),
+                    c === "folder" && f?.breadcrumbs.map((a, h) => /* @__PURE__ */ u("span", { className: "flex items-center gap-1 text-sm", children: [
+                      h > 0 && /* @__PURE__ */ s("span", { className: o, children: "/" }),
                       /* @__PURE__ */ s(
                         "button",
                         {
@@ -3577,11 +3579,11 @@ function An() {
                       )
                     ] }, a.path))
                   ] }),
-                  c === "folder" && f && f.files.length > 0 && /* @__PURE__ */ d(
+                  c === "folder" && f && f.files.length > 0 && /* @__PURE__ */ u(
                     "button",
                     {
                       type: "button",
-                      onClick: Xt,
+                      onClick: Jt,
                       className: "flex items-center gap-1 text-sm text-teal-600 hover:underline shrink-0",
                       children: [
                         /* @__PURE__ */ s(y.Play, { className: "w-4 h-4" }),
@@ -3589,19 +3591,7 @@ function An() {
                       ]
                     }
                   ),
-                  c === "all" && q.length > 0 && /* @__PURE__ */ d(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => je(q),
-                      className: "flex items-center gap-1 text-sm text-teal-600 hover:underline shrink-0",
-                      children: [
-                        /* @__PURE__ */ s(y.Play, { className: "w-4 h-4" }),
-                        r.play
-                      ]
-                    }
-                  ),
-                  (c === "recent" || c === "random" || c === "playlist") && q.length > 0 && /* @__PURE__ */ d(
+                  c === "all" && q.length > 0 && /* @__PURE__ */ u(
                     "button",
                     {
                       type: "button",
@@ -3613,7 +3603,19 @@ function An() {
                       ]
                     }
                   ),
-                  c === "playlist" && G?.kind === "user" && /* @__PURE__ */ d(
+                  (c === "recent" || c === "random" || c === "playlist") && q.length > 0 && /* @__PURE__ */ u(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: () => je(q),
+                      className: "flex items-center gap-1 text-sm text-teal-600 hover:underline shrink-0",
+                      children: [
+                        /* @__PURE__ */ s(y.Play, { className: "w-4 h-4" }),
+                        r.play
+                      ]
+                    }
+                  ),
+                  c === "playlist" && G?.kind === "user" && /* @__PURE__ */ u(
                     "button",
                     {
                       type: "button",
@@ -3629,7 +3631,7 @@ function An() {
               }
             ),
             (c === "all" || c === "recent" || c === "random" || c === "playlist") && Ae(q, r.noLibrary),
-            c === "album" && !H && (Se ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center ${o}`, children: /* @__PURE__ */ s(y.Loader2, { className: "w-8 h-8 animate-spin" }) }) : st.length === 0 ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center p-8 ${o}`, children: r.noLibrary }) : /* @__PURE__ */ s("div", { className: "flex-1 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3", children: st.map((a) => /* @__PURE__ */ d(
+            c === "album" && !H && (Se ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center ${o}`, children: /* @__PURE__ */ s(y.Loader2, { className: "w-8 h-8 animate-spin" }) }) : at.length === 0 ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center p-8 ${o}`, children: r.noLibrary }) : /* @__PURE__ */ s("div", { className: "flex-1 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3", children: at.map((a) => /* @__PURE__ */ u(
               "button",
               {
                 type: "button",
@@ -3646,7 +3648,7 @@ function An() {
                   ) : /* @__PURE__ */ s("div", { className: "w-full h-full flex items-center justify-center", children: /* @__PURE__ */ s(y.Disc, { className: "w-10 h-10 text-teal-500/60" }) }) }),
                   /* @__PURE__ */ s("div", { className: "font-medium text-sm truncate", children: a.album }),
                   /* @__PURE__ */ s("div", { className: `text-xs truncate ${o}`, children: a.album_artist || a.artist }),
-                  /* @__PURE__ */ d("div", { className: `text-xs ${o}`, children: [
+                  /* @__PURE__ */ u("div", { className: `text-xs ${o}`, children: [
                     a.track_count,
                     " ",
                     r.songs
@@ -3656,13 +3658,13 @@ function An() {
               a.key
             )) })),
             c === "album" && H && Ae(q, r.noFiles),
-            c === "artist" && !Z && (Se ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center ${o}`, children: /* @__PURE__ */ s(y.Loader2, { className: "w-8 h-8 animate-spin" }) }) : at.length === 0 ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center p-8 ${o}`, children: r.noLibrary }) : /* @__PURE__ */ s("div", { className: "flex-1 overflow-y-auto", children: /* @__PURE__ */ s("table", { className: "w-full text-sm", children: /* @__PURE__ */ s("tbody", { children: at.map((a) => /* @__PURE__ */ d(
+            c === "artist" && !Z && (Se ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center ${o}`, children: /* @__PURE__ */ s(y.Loader2, { className: "w-8 h-8 animate-spin" }) }) : ot.length === 0 ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center p-8 ${o}`, children: r.noLibrary }) : /* @__PURE__ */ s("div", { className: "flex-1 overflow-y-auto", children: /* @__PURE__ */ s("table", { className: "w-full text-sm", children: /* @__PURE__ */ s("tbody", { children: ot.map((a) => /* @__PURE__ */ u(
               "tr",
               {
-                className: `border-b cursor-pointer ${l} ${n ? "border-slate-800" : "border-slate-100"}`,
+                className: `border-b cursor-pointer ${d} ${n ? "border-slate-800" : "border-slate-100"}`,
                 onClick: () => Ne(a.name),
                 children: [
-                  /* @__PURE__ */ s("td", { className: "px-4 py-2", children: /* @__PURE__ */ d("div", { className: "flex items-center gap-2", children: [
+                  /* @__PURE__ */ s("td", { className: "px-4 py-2", children: /* @__PURE__ */ u("div", { className: "flex items-center gap-2", children: [
                     /* @__PURE__ */ s(y.Mic2, { className: "w-4 h-4 text-teal-500" }),
                     a.name
                   ] }) }),
@@ -3672,7 +3674,7 @@ function An() {
               a.name
             )) }) }) })),
             c === "artist" && Z && Ae(q, r.noFiles),
-            c === "genre" && !K && (Se ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center ${o}`, children: /* @__PURE__ */ s(y.Loader2, { className: "w-8 h-8 animate-spin" }) }) : ot.length === 0 ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center p-8 ${o}`, children: r.noLibrary }) : /* @__PURE__ */ s("div", { className: "flex-1 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2", children: ot.map((a) => /* @__PURE__ */ d(
+            c === "genre" && !K && (Se ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center ${o}`, children: /* @__PURE__ */ s(y.Loader2, { className: "w-8 h-8 animate-spin" }) }) : lt.length === 0 ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center p-8 ${o}`, children: r.noLibrary }) : /* @__PURE__ */ s("div", { className: "flex-1 overflow-y-auto p-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2", children: lt.map((a) => /* @__PURE__ */ u(
               "button",
               {
                 type: "button",
@@ -3680,7 +3682,7 @@ function An() {
                 className: `p-3 rounded-lg border text-left hover:border-teal-500 ${n ? "border-slate-700 hover:bg-slate-800" : "border-slate-200 hover:bg-slate-50"}`,
                 children: [
                   /* @__PURE__ */ s("div", { className: "font-medium truncate", children: a.name }),
-                  /* @__PURE__ */ d("div", { className: `text-xs ${o}`, children: [
+                  /* @__PURE__ */ u("div", { className: `text-xs ${o}`, children: [
                     a.track_count,
                     " ",
                     r.tracks
@@ -3690,29 +3692,29 @@ function An() {
               a.name
             )) })),
             c === "genre" && K && Ae(q, r.noFiles),
-            c === "folder" && (L && !f ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center ${o}`, children: /* @__PURE__ */ s(y.Loader2, { className: "w-8 h-8 animate-spin" }) }) : /* @__PURE__ */ d("div", { className: "flex-1 overflow-y-auto", children: [
-              /* @__PURE__ */ d("table", { className: "w-full text-sm", children: [
-                /* @__PURE__ */ s("thead", { className: `sticky top-0 z-10 ${n ? "bg-slate-900" : "bg-white"}`, children: /* @__PURE__ */ d("tr", { className: `border-b text-left ${n ? "border-slate-700 text-slate-400" : "border-slate-200 text-slate-500"}`, children: [
+            c === "folder" && (L && !f ? /* @__PURE__ */ s("div", { className: `flex-1 flex items-center justify-center ${o}`, children: /* @__PURE__ */ s(y.Loader2, { className: "w-8 h-8 animate-spin" }) }) : /* @__PURE__ */ u("div", { className: "flex-1 overflow-y-auto", children: [
+              /* @__PURE__ */ u("table", { className: "w-full text-sm", children: [
+                /* @__PURE__ */ s("thead", { className: `sticky top-0 z-10 ${n ? "bg-slate-900" : "bg-white"}`, children: /* @__PURE__ */ u("tr", { className: `border-b text-left ${n ? "border-slate-700 text-slate-400" : "border-slate-200 text-slate-500"}`, children: [
                   /* @__PURE__ */ s("th", { className: "px-4 py-2 font-medium", children: r.colTitle }),
                   /* @__PURE__ */ s("th", { className: "px-4 py-2 font-medium hidden md:table-cell", children: r.colAlbum }),
                   /* @__PURE__ */ s("th", { className: "px-4 py-2 font-medium hidden lg:table-cell", children: r.colArtist }),
                   /* @__PURE__ */ s("th", { className: "px-4 py-2 font-medium w-24 text-right", children: r.colDuration })
                 ] }) }),
-                /* @__PURE__ */ d("tbody", { children: [
+                /* @__PURE__ */ u("tbody", { children: [
                   f?.dirs.map((a) => /* @__PURE__ */ s(
                     "tr",
                     {
-                      className: `border-b cursor-pointer ${l} ${n ? "border-slate-800" : "border-slate-100"}`,
+                      className: `border-b cursor-pointer ${d} ${n ? "border-slate-800" : "border-slate-100"}`,
                       onDoubleClick: () => oe(a.path),
-                      children: /* @__PURE__ */ s("td", { className: "px-4 py-2", colSpan: 4, children: /* @__PURE__ */ d("div", { className: "flex items-center gap-2", children: [
+                      children: /* @__PURE__ */ s("td", { className: "px-4 py-2", colSpan: 4, children: /* @__PURE__ */ u("div", { className: "flex items-center gap-2", children: [
                         /* @__PURE__ */ s(y.Folder, { className: "w-4 h-4 text-amber-500 shrink-0" }),
                         /* @__PURE__ */ s("span", { children: a.name }),
                         /* @__PURE__ */ s(
                           "button",
                           {
                             type: "button",
-                            onClick: (m) => {
-                              m.stopPropagation(), oe(a.path);
+                            onClick: (h) => {
+                              h.stopPropagation(), oe(a.path);
                             },
                             className: `ml-auto text-xs ${o} hover:text-teal-500`,
                             children: r.openFolder
@@ -3722,14 +3724,14 @@ function An() {
                     },
                     a.path
                   )),
-                  ft.map((a) => /* @__PURE__ */ d(
+                  bt.map((a) => /* @__PURE__ */ u(
                     "tr",
                     {
-                      className: `border-b cursor-pointer ${z?.path === a.path ? n ? "bg-teal-900/30" : "bg-teal-50" : l} ${n ? "border-slate-800" : "border-slate-100"}`,
+                      className: `border-b cursor-pointer ${z?.path === a.path ? n ? "bg-teal-900/30" : "bg-teal-50" : d} ${n ? "border-slate-800" : "border-slate-100"}`,
                       onDoubleClick: () => mt(a),
                       onClick: () => mt(a),
                       children: [
-                        /* @__PURE__ */ s("td", { className: "px-4 py-2", children: /* @__PURE__ */ d("div", { className: "flex items-center gap-2", children: [
+                        /* @__PURE__ */ s("td", { className: "px-4 py-2", children: /* @__PURE__ */ u("div", { className: "flex items-center gap-2", children: [
                           /* @__PURE__ */ s(y.Music2, { className: "w-4 h-4 text-teal-500 shrink-0" }),
                           /* @__PURE__ */ s("span", { className: "truncate", children: a.name })
                         ] }) }),
@@ -3742,26 +3744,26 @@ function An() {
                   ))
                 ] })
               ] }),
-              f && !f.dirs.length && !ft.length && /* @__PURE__ */ s("div", { className: `p-8 text-center ${o}`, children: r.noFiles })
+              f && !f.dirs.length && !bt.length && /* @__PURE__ */ s("div", { className: `p-8 text-center ${o}`, children: r.noFiles })
             ] }))
           ] })
         ] })
       }
     ),
-    /* @__PURE__ */ d("div", { className: `border-t px-4 py-2 shrink-0 ${n ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-slate-50"}`, children: [
+    /* @__PURE__ */ u("div", { className: `border-t px-4 py-2 shrink-0 ${n ? "border-slate-700 bg-slate-900" : "border-slate-200 bg-slate-50"}`, children: [
       /* @__PURE__ */ s(
         "audio",
         {
-          ref: E,
-          onTimeUpdate: () => F(E.current?.currentTime || 0),
-          onLoadedMetadata: () => Gt(E.current?.duration || 0),
-          onEnded: Yt,
+          ref: F,
+          onTimeUpdate: () => E(F.current?.currentTime || 0),
+          onLoadedMetadata: () => Gt(F.current?.duration || 0),
+          onEnded: Xt,
           onPlay: () => A(!0),
           onPause: () => A(!1)
         }
       ),
-      /* @__PURE__ */ d("div", { className: "flex items-center gap-4", children: [
-        /* @__PURE__ */ d("div", { className: "flex items-center gap-1 shrink-0", children: [
+      /* @__PURE__ */ u("div", { className: "flex items-center gap-4", children: [
+        /* @__PURE__ */ u("div", { className: "flex items-center gap-1 shrink-0", children: [
           /* @__PURE__ */ s("button", { type: "button", onClick: Kt, className: "p-2 rounded-full hover:bg-black/10", title: r.prev, children: /* @__PURE__ */ s(y.SkipBack, { className: "w-5 h-5" }) }),
           /* @__PURE__ */ s(
             "button",
@@ -3775,33 +3777,33 @@ function An() {
           ),
           /* @__PURE__ */ s("button", { type: "button", onClick: Zt, className: "p-2 rounded-full hover:bg-black/10", title: r.next, children: /* @__PURE__ */ s(y.SkipForward, { className: "w-5 h-5" }) })
         ] }),
-        /* @__PURE__ */ d("div", { className: "flex-1 min-w-0 flex items-center gap-3", children: [
+        /* @__PURE__ */ u("div", { className: "flex-1 min-w-0 flex items-center gap-3", children: [
           z && /* @__PURE__ */ s(
-            qe,
+            He,
             {
               track: q.find((a) => a.path === z.path) || { id: "", path: z.path, title: z.name, artist: "", album: "", genre: "" },
               className: "w-10 h-10 hidden sm:block"
             }
           ),
-          /* @__PURE__ */ d("div", { className: "flex-1 min-w-0", children: [
+          /* @__PURE__ */ u("div", { className: "flex-1 min-w-0", children: [
             /* @__PURE__ */ s("div", { className: "text-sm font-medium truncate", children: z?.name || "—" }),
-            /* @__PURE__ */ d("div", { className: "flex items-center gap-2 mt-1", children: [
-              /* @__PURE__ */ s("span", { className: `text-xs tabular-nums ${o}`, children: Be(fe) }),
+            /* @__PURE__ */ u("div", { className: "flex items-center gap-2 mt-1", children: [
+              /* @__PURE__ */ s("span", { className: `text-xs tabular-nums ${o}`, children: Ve(fe) }),
               /* @__PURE__ */ s(
                 "input",
                 {
                   type: "range",
                   min: 0,
-                  max: rt || 0,
+                  max: nt || 0,
                   value: fe,
                   onChange: (a) => {
-                    const m = Number(a.target.value);
-                    E.current && (E.current.currentTime = m), F(m);
+                    const h = Number(a.target.value);
+                    F.current && (F.current.currentTime = h), E(h);
                   },
                   className: "flex-1 h-1 accent-teal-600"
                 }
               ),
-              /* @__PURE__ */ s("span", { className: `text-xs tabular-nums ${o}`, children: Be(rt) })
+              /* @__PURE__ */ s("span", { className: `text-xs tabular-nums ${o}`, children: Ve(nt) })
             ] })
           ] })
         ] }),
@@ -3810,47 +3812,47 @@ function An() {
           {
             type: "button",
             onClick: () => Dt((a) => !a),
-            className: `p-2 rounded-md ${nt ? "bg-teal-600/20 text-teal-500" : l}`,
+            className: `p-2 rounded-md ${st ? "bg-teal-600/20 text-teal-500" : d}`,
             title: r.queue,
             children: /* @__PURE__ */ s(y.ListMusic, { className: "w-5 h-5" })
           }
         )
       ] }),
-      nt && /* @__PURE__ */ s("div", { className: `mt-2 max-h-32 overflow-y-auto rounded border text-sm ${n ? "border-slate-700" : "border-slate-200"}`, children: U.length === 0 ? /* @__PURE__ */ s("div", { className: `p-3 ${o}`, children: r.emptyQueue }) : U.map((a, m) => /* @__PURE__ */ d(
+      st && /* @__PURE__ */ s("div", { className: `mt-2 max-h-32 overflow-y-auto rounded border text-sm ${n ? "border-slate-700" : "border-slate-200"}`, children: O.length === 0 ? /* @__PURE__ */ s("div", { className: `p-3 ${o}`, children: r.emptyQueue }) : O.map((a, h) => /* @__PURE__ */ u(
         "button",
         {
           type: "button",
           onClick: () => {
-            Y(m), A(!0);
+            X(h), A(!0);
           },
-          className: `w-full text-left px-3 py-1.5 flex items-center gap-2 ${m === O ? n ? "bg-teal-900/40" : "bg-teal-50" : l}`,
+          className: `w-full text-left px-3 py-1.5 flex items-center gap-2 ${h === U ? n ? "bg-teal-900/40" : "bg-teal-50" : d}`,
           children: [
-            /* @__PURE__ */ s("span", { className: `w-5 text-xs ${o}`, children: m + 1 }),
+            /* @__PURE__ */ s("span", { className: `w-5 text-xs ${o}`, children: h + 1 }),
             /* @__PURE__ */ s("span", { className: "truncate", children: a.name })
           ]
         },
         a.path
       )) })
     ] }),
-    /* @__PURE__ */ s(We, { open: Jt, onClose: () => Ce(!1), title: r.newPlaylist, children: /* @__PURE__ */ d("div", { className: "p-4", children: [
+    /* @__PURE__ */ s(We, { open: Yt, onClose: () => Ce(!1), title: r.newPlaylist, children: /* @__PURE__ */ u("div", { className: "p-4", children: [
       /* @__PURE__ */ s(
         "input",
         {
-          value: ct,
-          onChange: (a) => dt(a.target.value),
+          value: dt,
+          onChange: (a) => ut(a.target.value),
           placeholder: r.playlistName,
           className: `w-full px-3 py-2 text-sm rounded border mb-3 ${n ? "bg-slate-800 border-slate-600" : "bg-white border-slate-300"}`
         }
       ),
-      /* @__PURE__ */ d("div", { className: "flex gap-2 justify-end", children: [
+      /* @__PURE__ */ u("div", { className: "flex gap-2 justify-end", children: [
         /* @__PURE__ */ s("button", { type: "button", onClick: () => Ce(!1), className: `px-3 py-1.5 text-sm rounded border ${n ? "border-slate-600" : "border-slate-300"}`, children: r.cancel }),
         /* @__PURE__ */ s("button", { type: "button", onClick: rr, className: "px-3 py-1.5 text-sm rounded bg-teal-600 text-white hover:bg-teal-500", children: r.save })
       ] })
     ] }) }),
-    /* @__PURE__ */ s(We, { open: W && !!_, onClose: () => B(!1), title: r.settings, maxWidth: "2xl", className: "max-w-2xl", children: _ && /* @__PURE__ */ d("div", { className: "p-4 space-y-4", children: [
-      /* @__PURE__ */ d("div", { children: [
+    /* @__PURE__ */ s(We, { open: W && !!_, onClose: () => B(!1), title: r.settings, maxWidth: "2xl", className: "max-w-2xl", children: _ && /* @__PURE__ */ u("div", { className: "p-4 space-y-4", children: [
+      /* @__PURE__ */ u("div", { children: [
         /* @__PURE__ */ s("label", { className: `block text-sm font-medium mb-2 ${o}`, children: r.libraryRoots }),
-        /* @__PURE__ */ s("div", { className: "space-y-2", children: _.library_roots.map((a) => /* @__PURE__ */ d("div", { className: "flex items-center gap-2", children: [
+        /* @__PURE__ */ s("div", { className: "space-y-2", children: _.library_roots.map((a) => /* @__PURE__ */ u("div", { className: "flex items-center gap-2", children: [
           /* @__PURE__ */ s("code", { className: `flex-1 text-xs px-2 py-1.5 rounded border truncate ${n ? "bg-slate-800 border-slate-600" : "bg-slate-50 border-slate-300"}`, children: a }),
           /* @__PURE__ */ s(
             "button",
@@ -3863,7 +3865,7 @@ function An() {
             }
           )
         ] }, a)) }),
-        /* @__PURE__ */ d(
+        /* @__PURE__ */ u(
           "button",
           {
             type: "button",
@@ -3876,35 +3878,35 @@ function An() {
           }
         )
       ] }),
-      /* @__PURE__ */ d("label", { className: "flex items-center gap-2 text-sm cursor-pointer", children: [
+      /* @__PURE__ */ u("label", { className: "flex items-center gap-2 text-sm cursor-pointer", children: [
         /* @__PURE__ */ s(
           "input",
           {
             type: "checkbox",
             checked: _.scan_on_startup,
-            onChange: (a) => V((m) => m && { ...m, scan_on_startup: a.target.checked })
+            onChange: (a) => V((h) => h && { ...h, scan_on_startup: a.target.checked })
           }
         ),
         r.scanOnStartup
       ] }),
-      h?.scan.status === "running" && /* @__PURE__ */ d("div", { className: `text-sm ${o} flex items-center gap-2`, children: [
+      m?.scan.status === "running" && /* @__PURE__ */ u("div", { className: `text-sm ${o} flex items-center gap-2`, children: [
         /* @__PURE__ */ s(y.Loader2, { className: "w-4 h-4 animate-spin" }),
         r.scanning,
         " (",
-        h.scan.files_indexed,
+        m.scan.files_indexed,
         "/",
-        h.scan.files_found,
+        m.scan.files_found,
         " ",
         r.indexed,
         ")"
       ] }),
-      /* @__PURE__ */ d("div", { className: "flex gap-2 pt-2", children: [
+      /* @__PURE__ */ u("div", { className: "flex gap-2 pt-2", children: [
         /* @__PURE__ */ s(
           "button",
           {
             type: "button",
-            onClick: pt,
-            disabled: h?.scan.status === "running",
+            onClick: ft,
+            disabled: m?.scan.status === "running",
             className: "px-3 py-1.5 text-sm rounded border border-teal-600 text-teal-600 hover:bg-teal-500/10 disabled:opacity-50",
             children: r.scanNow
           }
@@ -3919,22 +3921,22 @@ function An() {
       {
         open: !!R,
         onClose: () => {
-          X(null), ae(null);
+          J(null), ae(null);
         },
         title: r.selectFolder,
-        children: R && /* @__PURE__ */ d("div", { className: "p-4", children: [
+        children: R && /* @__PURE__ */ u("div", { className: "p-4", children: [
           /* @__PURE__ */ s("div", { className: `text-xs mb-2 font-mono truncate ${o}`, children: R.current }),
-          /* @__PURE__ */ s("div", { className: "flex flex-wrap gap-1 mb-2", children: R.volumes.map((a) => /* @__PURE__ */ s("button", { type: "button", onClick: () => Oe(a.path), className: "text-xs px-2 py-0.5 rounded bg-teal-600/20 text-teal-600", children: a.label }, a.path)) }),
-          R.parent && /* @__PURE__ */ d("button", { type: "button", onClick: () => Oe(R.parent), className: "text-sm text-teal-500 mb-2 flex items-center gap-1", children: [
+          /* @__PURE__ */ s("div", { className: "flex flex-wrap gap-1 mb-2", children: R.volumes.map((a) => /* @__PURE__ */ s("button", { type: "button", onClick: () => Ue(a.path), className: "text-xs px-2 py-0.5 rounded bg-teal-600/20 text-teal-600", children: a.label }, a.path)) }),
+          R.parent && /* @__PURE__ */ u("button", { type: "button", onClick: () => Ue(R.parent), className: "text-sm text-teal-500 mb-2 flex items-center gap-1", children: [
             /* @__PURE__ */ s(y.ArrowUp, { className: "w-4 h-4" }),
             " .."
           ] }),
-          /* @__PURE__ */ s("div", { className: `max-h-48 overflow-y-auto border rounded mb-3 ${n ? "border-slate-700" : "border-slate-200"}`, children: R.entries.map((a) => /* @__PURE__ */ d(
+          /* @__PURE__ */ s("div", { className: `max-h-48 overflow-y-auto border rounded mb-3 ${n ? "border-slate-700" : "border-slate-200"}`, children: R.entries.map((a) => /* @__PURE__ */ u(
             "button",
             {
               type: "button",
-              onClick: () => Oe(a.path),
-              className: `w-full text-left px-3 py-1.5 text-sm flex items-center gap-2 ${l}`,
+              onClick: () => Ue(a.path),
+              className: `w-full text-left px-3 py-1.5 text-sm flex items-center gap-2 ${d}`,
               children: [
                 /* @__PURE__ */ s(y.Folder, { className: "w-4 h-4 text-amber-500" }),
                 a.name

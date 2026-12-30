@@ -1,8 +1,8 @@
 var Ot = Object.defineProperty;
 var Ft = (e, t, r) => t in e ? Ot(e, t, { enumerable: !0, configurable: !0, writable: !0, value: r }) : e[t] = r;
 var D = (e, t, r) => Ft(e, typeof t != "symbol" ? t + "" : t, r);
-import { jsx as o, jsxs as h, Fragment as Bt } from "react/jsx-runtime";
-import { createContext as ct, useContext as dt, useState as x, useEffect as J, useRef as Ht, useLayoutEffect as Wt, useMemo as Gt, useCallback as $t } from "react";
+import { jsx as o, jsxs as h, Fragment as Ht } from "react/jsx-runtime";
+import { createContext as ct, useContext as dt, useState as x, useEffect as J, useRef as Bt, useLayoutEffect as Wt, useMemo as $t, useCallback as Gt } from "react";
 import { useOutletContext as Ut, useSearchParams as Vt } from "react-router-dom";
 import * as _ from "lucide-react";
 import { createPortal as qt } from "react-dom";
@@ -29,11 +29,11 @@ function Le() {
     })
   } : Qt);
 }
-const Kt = ct(null);
+const Yt = ct(null);
 function ut() {
-  return dt(Kt);
+  return dt(Yt);
 }
-function Ie() {
+function je() {
   return ut()?.isWindowed === !0;
 }
 function ht(e) {
@@ -45,23 +45,23 @@ function ht(e) {
   } else for (r in e) e[r] && (n && (n += " "), n += r);
   return n;
 }
-function Yt() {
+function Kt() {
   for (var e, t, r = 0, n = "", i = arguments.length; r < i; r++) (e = arguments[r]) && (t = ht(e)) && (n && (n += " "), n += t);
   return n;
 }
-const je = "-", Zt = (e) => {
+const Oe = "-", Zt = (e) => {
   const t = tr(e), {
     conflictingClassGroups: r,
     conflictingClassGroupModifiers: n
   } = e;
   return {
-    getClassGroupId: (l) => {
-      const c = l.split(je);
-      return c[0] === "" && c.length !== 1 && c.shift(), pt(c, t) || er(l);
+    getClassGroupId: (d) => {
+      const s = d.split(Oe);
+      return s[0] === "" && s.length !== 1 && s.shift(), pt(s, t) || er(d);
     },
-    getConflictingClassGroupIds: (l, c) => {
-      const p = r[l] || [];
-      return c && n[l] ? [...p, ...n[l]] : p;
+    getConflictingClassGroupIds: (d, s) => {
+      const p = r[d] || [];
+      return s && n[d] ? [...p, ...n[d]] : p;
     }
   };
 }, pt = (e, t) => {
@@ -72,13 +72,13 @@ const je = "-", Zt = (e) => {
     return i;
   if (t.validators.length === 0)
     return;
-  const a = e.join(je);
+  const l = e.join(Oe);
   return t.validators.find(({
-    validator: l
-  }) => l(a))?.classGroupId;
-}, nt = /^\[(.+)\]$/, er = (e) => {
-  if (nt.test(e)) {
-    const t = nt.exec(e)[1], r = t?.substring(0, t.indexOf(":"));
+    validator: d
+  }) => d(l))?.classGroupId;
+}, ot = /^\[(.+)\]$/, er = (e) => {
+  if (ot.test(e)) {
+    const t = ot.exec(e)[1], r = t?.substring(0, t.indexOf(":"));
     if (r)
       return "arbitrary.." + r;
   }
@@ -90,19 +90,19 @@ const je = "-", Zt = (e) => {
     nextPart: /* @__PURE__ */ new Map(),
     validators: []
   };
-  return nr(Object.entries(e.classGroups), r).forEach(([a, l]) => {
-    Ee(l, n, a, t);
+  return nr(Object.entries(e.classGroups), r).forEach(([l, d]) => {
+    Me(d, n, l, t);
   }), n;
-}, Ee = (e, t, r, n) => {
+}, Me = (e, t, r, n) => {
   e.forEach((i) => {
     if (typeof i == "string") {
-      const a = i === "" ? t : ot(t, i);
-      a.classGroupId = r;
+      const l = i === "" ? t : st(t, i);
+      l.classGroupId = r;
       return;
     }
     if (typeof i == "function") {
       if (rr(i)) {
-        Ee(i(n), t, r, n);
+        Me(i(n), t, r, n);
         return;
       }
       t.validators.push({
@@ -111,20 +111,20 @@ const je = "-", Zt = (e) => {
       });
       return;
     }
-    Object.entries(i).forEach(([a, l]) => {
-      Ee(l, ot(t, a), r, n);
+    Object.entries(i).forEach(([l, d]) => {
+      Me(d, st(t, l), r, n);
     });
   });
-}, ot = (e, t) => {
+}, st = (e, t) => {
   let r = e;
-  return t.split(je).forEach((n) => {
+  return t.split(Oe).forEach((n) => {
     r.nextPart.has(n) || r.nextPart.set(n, {
       nextPart: /* @__PURE__ */ new Map(),
       validators: []
     }), r = r.nextPart.get(n);
   }), r;
 }, rr = (e) => e.isThemeGetter, nr = (e, t) => t ? e.map(([r, n]) => {
-  const i = n.map((a) => typeof a == "string" ? t + a : typeof a == "object" ? Object.fromEntries(Object.entries(a).map(([l, c]) => [t + l, c])) : a);
+  const i = n.map((l) => typeof l == "string" ? t + l : typeof l == "object" ? Object.fromEntries(Object.entries(l).map(([d, s]) => [t + d, s])) : l);
   return [r, i];
 }) : e, or = (e) => {
   if (e < 1)
@@ -135,43 +135,43 @@ const je = "-", Zt = (e) => {
       }
     };
   let t = 0, r = /* @__PURE__ */ new Map(), n = /* @__PURE__ */ new Map();
-  const i = (a, l) => {
-    r.set(a, l), t++, t > e && (t = 0, n = r, r = /* @__PURE__ */ new Map());
+  const i = (l, d) => {
+    r.set(l, d), t++, t > e && (t = 0, n = r, r = /* @__PURE__ */ new Map());
   };
   return {
-    get(a) {
-      let l = r.get(a);
-      if (l !== void 0)
-        return l;
-      if ((l = n.get(a)) !== void 0)
-        return i(a, l), l;
+    get(l) {
+      let d = r.get(l);
+      if (d !== void 0)
+        return d;
+      if ((d = n.get(l)) !== void 0)
+        return i(l, d), d;
     },
-    set(a, l) {
-      r.has(a) ? r.set(a, l) : i(a, l);
+    set(l, d) {
+      r.has(l) ? r.set(l, d) : i(l, d);
     }
   };
 }, mt = "!", sr = (e) => {
   const {
     separator: t,
     experimentalParseClassName: r
-  } = e, n = t.length === 1, i = t[0], a = t.length, l = (c) => {
+  } = e, n = t.length === 1, i = t[0], l = t.length, d = (s) => {
     const p = [];
-    let f = 0, w = 0, v;
-    for (let C = 0; C < c.length; C++) {
-      let P = c[C];
-      if (f === 0) {
-        if (P === i && (n || c.slice(C, C + a) === t)) {
-          p.push(c.slice(w, C)), w = C + a;
+    let m = 0, v = 0, w;
+    for (let S = 0; S < s.length; S++) {
+      let P = s[S];
+      if (m === 0) {
+        if (P === i && (n || s.slice(S, S + l) === t)) {
+          p.push(s.slice(v, S)), v = S + l;
           continue;
         }
         if (P === "/") {
-          v = C;
+          w = S;
           continue;
         }
       }
-      P === "[" ? f++ : P === "]" && f--;
+      P === "[" ? m++ : P === "]" && m--;
     }
-    const b = p.length === 0 ? c : c.substring(w), E = b.startsWith(mt), M = E ? b.substring(1) : b, N = v && v > w ? v - w : void 0;
+    const b = p.length === 0 ? s : s.substring(v), E = b.startsWith(mt), M = E ? b.substring(1) : b, N = w && w > v ? w - v : void 0;
     return {
       modifiers: p,
       hasImportantModifier: E,
@@ -179,10 +179,10 @@ const je = "-", Zt = (e) => {
       maybePostfixModifierPosition: N
     };
   };
-  return r ? (c) => r({
-    className: c,
-    parseClassName: l
-  }) : l;
+  return r ? (s) => r({
+    className: s,
+    parseClassName: d
+  }) : d;
 }, ar = (e) => {
   if (e.length <= 1)
     return e;
@@ -200,39 +200,39 @@ const je = "-", Zt = (e) => {
     parseClassName: r,
     getClassGroupId: n,
     getConflictingClassGroupIds: i
-  } = t, a = [], l = e.trim().split(ir);
-  let c = "";
-  for (let p = l.length - 1; p >= 0; p -= 1) {
-    const f = l[p], {
-      modifiers: w,
-      hasImportantModifier: v,
+  } = t, l = [], d = e.trim().split(ir);
+  let s = "";
+  for (let p = d.length - 1; p >= 0; p -= 1) {
+    const m = d[p], {
+      modifiers: v,
+      hasImportantModifier: w,
       baseClassName: b,
       maybePostfixModifierPosition: E
-    } = r(f);
+    } = r(m);
     let M = !!E, N = n(M ? b.substring(0, E) : b);
     if (!N) {
       if (!M) {
-        c = f + (c.length > 0 ? " " + c : c);
+        s = m + (s.length > 0 ? " " + s : s);
         continue;
       }
       if (N = n(b), !N) {
-        c = f + (c.length > 0 ? " " + c : c);
+        s = m + (s.length > 0 ? " " + s : s);
         continue;
       }
       M = !1;
     }
-    const C = ar(w).join(":"), P = v ? C + mt : C, R = P + N;
-    if (a.includes(R))
+    const S = ar(v).join(":"), P = w ? S + mt : S, R = P + N;
+    if (l.includes(R))
       continue;
-    a.push(R);
-    const H = i(N, M);
-    for (let L = 0; L < H.length; ++L) {
-      const X = H[L];
-      a.push(P + X);
+    l.push(R);
+    const B = i(N, M);
+    for (let z = 0; z < B.length; ++z) {
+      const X = B[z];
+      l.push(P + X);
     }
-    c = f + (c.length > 0 ? " " + c : c);
+    s = m + (s.length > 0 ? " " + s : s);
   }
-  return c;
+  return s;
 };
 function dr() {
   let e = 0, t, r, n = "";
@@ -249,26 +249,26 @@ const ft = (e) => {
   return r;
 };
 function ur(e, ...t) {
-  let r, n, i, a = l;
-  function l(p) {
-    const f = t.reduce((w, v) => v(w), e());
-    return r = lr(f), n = r.cache.get, i = r.cache.set, a = c, c(p);
+  let r, n, i, l = d;
+  function d(p) {
+    const m = t.reduce((v, w) => w(v), e());
+    return r = lr(m), n = r.cache.get, i = r.cache.set, l = s, s(p);
   }
-  function c(p) {
-    const f = n(p);
-    if (f)
-      return f;
-    const w = cr(p, r);
-    return i(p, w), w;
+  function s(p) {
+    const m = n(p);
+    if (m)
+      return m;
+    const v = cr(p, r);
+    return i(p, v), v;
   }
   return function() {
-    return a(dr.apply(null, arguments));
+    return l(dr.apply(null, arguments));
   };
 }
-const S = (e) => {
+const C = (e) => {
   const t = (r) => r[e] || [];
   return t.isThemeGetter = !0, t;
-}, bt = /^\[(?:([a-z-]+):)?(.+)\]$/i, hr = /^\d+\/\d+$/, pr = /* @__PURE__ */ new Set(["px", "full", "screen"]), mr = /^(\d+(\.\d+)?)?(xs|sm|md|lg|xl)$/, fr = /\d+(%|px|r?em|[sdl]?v([hwib]|min|max)|pt|pc|in|cm|mm|cap|ch|ex|r?lh|cq(w|h|i|b|min|max))|\b(calc|min|max|clamp)\(.+\)|^0$/, br = /^(rgba?|hsla?|hwb|(ok)?(lab|lch)|color-mix)\(.+\)$/, gr = /^(inset_)?-?((\d+)?\.?(\d+)[a-z]+|0)_-?((\d+)?\.?(\d+)[a-z]+|0)/, yr = /^(url|image|image-set|cross-fade|element|(repeating-)?(linear|radial|conic)-gradient)\(.+\)$/, B = (e) => se(e) || pr.has(e) || hr.test(e), U = (e) => ae(e, "length", Tr), se = (e) => !!e && !Number.isNaN(Number(e)), _e = (e) => ae(e, "number", se), ce = (e) => !!e && Number.isInteger(Number(e)), xr = (e) => e.endsWith("%") && se(e.slice(0, -1)), m = (e) => bt.test(e), V = (e) => mr.test(e), vr = /* @__PURE__ */ new Set(["length", "size", "percentage"]), wr = (e) => ae(e, vr, gt), kr = (e) => ae(e, "position", gt), Nr = /* @__PURE__ */ new Set(["image", "url"]), Cr = (e) => ae(e, Nr, _r), Sr = (e) => ae(e, "", Pr), de = () => !0, ae = (e, t, r) => {
+}, bt = /^\[(?:([a-z-]+):)?(.+)\]$/i, hr = /^\d+\/\d+$/, pr = /* @__PURE__ */ new Set(["px", "full", "screen"]), mr = /^(\d+(\.\d+)?)?(xs|sm|md|lg|xl)$/, fr = /\d+(%|px|r?em|[sdl]?v([hwib]|min|max)|pt|pc|in|cm|mm|cap|ch|ex|r?lh|cq(w|h|i|b|min|max))|\b(calc|min|max|clamp)\(.+\)|^0$/, br = /^(rgba?|hsla?|hwb|(ok)?(lab|lch)|color-mix)\(.+\)$/, gr = /^(inset_)?-?((\d+)?\.?(\d+)[a-z]+|0)_-?((\d+)?\.?(\d+)[a-z]+|0)/, yr = /^(url|image|image-set|cross-fade|element|(repeating-)?(linear|radial|conic)-gradient)\(.+\)$/, H = (e) => se(e) || pr.has(e) || hr.test(e), U = (e) => ae(e, "length", Tr), se = (e) => !!e && !Number.isNaN(Number(e)), _e = (e) => ae(e, "number", se), ce = (e) => !!e && Number.isInteger(Number(e)), xr = (e) => e.endsWith("%") && se(e.slice(0, -1)), f = (e) => bt.test(e), V = (e) => mr.test(e), vr = /* @__PURE__ */ new Set(["length", "size", "percentage"]), wr = (e) => ae(e, vr, gt), kr = (e) => ae(e, "position", gt), Nr = /* @__PURE__ */ new Set(["image", "url"]), Sr = (e) => ae(e, Nr, _r), Cr = (e) => ae(e, "", Pr), de = () => !0, ae = (e, t, r) => {
   const n = bt.exec(e);
   return n ? n[1] ? typeof t == "string" ? n[1] === t : t.has(n[1]) : r(n[2]) : !1;
 }, Tr = (e) => (
@@ -277,17 +277,17 @@ const S = (e) => {
   // I could also use lookbehind assertion in `lengthUnitRegex` but that isn't supported widely enough.
   fr.test(e) && !br.test(e)
 ), gt = () => !1, Pr = (e) => gr.test(e), _r = (e) => yr.test(e), Rr = () => {
-  const e = S("colors"), t = S("spacing"), r = S("blur"), n = S("brightness"), i = S("borderColor"), a = S("borderRadius"), l = S("borderSpacing"), c = S("borderWidth"), p = S("contrast"), f = S("grayscale"), w = S("hueRotate"), v = S("invert"), b = S("gap"), E = S("gradientColorStops"), M = S("gradientColorStopPositions"), N = S("inset"), C = S("margin"), P = S("opacity"), R = S("padding"), H = S("saturate"), L = S("scale"), X = S("sepia"), he = S("skew"), pe = S("space"), me = S("translate"), j = () => ["auto", "contain", "none"], Z = () => ["auto", "hidden", "clip", "visible", "scroll"], O = () => ["auto", m, t], k = () => [m, t], ee = () => ["", B, U], te = () => ["auto", se, m], re = () => ["bottom", "center", "left", "left-bottom", "left-top", "right", "right-bottom", "right-top", "top"], W = () => ["solid", "dashed", "dotted", "double", "none"], Q = () => ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"], K = () => ["start", "end", "center", "between", "around", "evenly", "stretch"], F = () => ["", "0", m], le = () => ["auto", "avoid", "all", "avoid-page", "page", "left", "right", "column"], g = () => [se, m];
+  const e = C("colors"), t = C("spacing"), r = C("blur"), n = C("brightness"), i = C("borderColor"), l = C("borderRadius"), d = C("borderSpacing"), s = C("borderWidth"), p = C("contrast"), m = C("grayscale"), v = C("hueRotate"), w = C("invert"), b = C("gap"), E = C("gradientColorStops"), M = C("gradientColorStopPositions"), N = C("inset"), S = C("margin"), P = C("opacity"), R = C("padding"), B = C("saturate"), z = C("scale"), X = C("sepia"), he = C("skew"), pe = C("space"), me = C("translate"), j = () => ["auto", "contain", "none"], Z = () => ["auto", "hidden", "clip", "visible", "scroll"], O = () => ["auto", f, t], k = () => [f, t], ee = () => ["", H, U], te = () => ["auto", se, f], re = () => ["bottom", "center", "left", "left-bottom", "left-top", "right", "right-bottom", "right-top", "top"], W = () => ["solid", "dashed", "dotted", "double", "none"], Q = () => ["normal", "multiply", "screen", "overlay", "darken", "lighten", "color-dodge", "color-burn", "hard-light", "soft-light", "difference", "exclusion", "hue", "saturation", "color", "luminosity"], Y = () => ["start", "end", "center", "between", "around", "evenly", "stretch"], F = () => ["", "0", f], le = () => ["auto", "avoid", "all", "avoid-page", "page", "left", "right", "column"], g = () => [se, f];
   return {
     cacheSize: 500,
     separator: ":",
     theme: {
       colors: [de],
-      spacing: [B, U],
-      blur: ["none", "", V, m],
+      spacing: [H, U],
+      blur: ["none", "", V, f],
       brightness: g(),
       borderColor: [e],
-      borderRadius: ["none", "", "full", V, m],
+      borderRadius: ["none", "", "full", V, f],
       borderSpacing: k(),
       borderWidth: ee(),
       contrast: g(),
@@ -315,7 +315,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/aspect-ratio
        */
       aspect: [{
-        aspect: ["auto", "square", "video", m]
+        aspect: ["auto", "square", "video", f]
       }],
       /**
        * Container
@@ -400,7 +400,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/object-position
        */
       "object-position": [{
-        object: [...re(), m]
+        object: [...re(), f]
       }],
       /**
        * Overflow
@@ -522,7 +522,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/z-index
        */
       z: [{
-        z: ["auto", ce, m]
+        z: ["auto", ce, f]
       }],
       // Flexbox and Grid
       /**
@@ -551,7 +551,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/flex
        */
       flex: [{
-        flex: ["1", "auto", "initial", "none", m]
+        flex: ["1", "auto", "initial", "none", f]
       }],
       /**
        * Flex Grow
@@ -572,7 +572,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/order
        */
       order: [{
-        order: ["first", "last", "none", ce, m]
+        order: ["first", "last", "none", ce, f]
       }],
       /**
        * Grid Template Columns
@@ -587,8 +587,8 @@ const S = (e) => {
        */
       "col-start-end": [{
         col: ["auto", {
-          span: ["full", ce, m]
-        }, m]
+          span: ["full", ce, f]
+        }, f]
       }],
       /**
        * Grid Column Start
@@ -617,8 +617,8 @@ const S = (e) => {
        */
       "row-start-end": [{
         row: ["auto", {
-          span: [ce, m]
-        }, m]
+          span: [ce, f]
+        }, f]
       }],
       /**
        * Grid Row Start
@@ -646,14 +646,14 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/grid-auto-columns
        */
       "auto-cols": [{
-        "auto-cols": ["auto", "min", "max", "fr", m]
+        "auto-cols": ["auto", "min", "max", "fr", f]
       }],
       /**
        * Grid Auto Rows
        * @see https://tailwindcss.com/docs/grid-auto-rows
        */
       "auto-rows": [{
-        "auto-rows": ["auto", "min", "max", "fr", m]
+        "auto-rows": ["auto", "min", "max", "fr", f]
       }],
       /**
        * Gap
@@ -681,7 +681,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/justify-content
        */
       "justify-content": [{
-        justify: ["normal", ...K()]
+        justify: ["normal", ...Y()]
       }],
       /**
        * Justify Items
@@ -702,7 +702,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/align-content
        */
       "align-content": [{
-        content: ["normal", ...K(), "baseline"]
+        content: ["normal", ...Y(), "baseline"]
       }],
       /**
        * Align Items
@@ -723,7 +723,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/place-content
        */
       "place-content": [{
-        "place-content": [...K(), "baseline"]
+        "place-content": [...Y(), "baseline"]
       }],
       /**
        * Place Items
@@ -808,63 +808,63 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/margin
        */
       m: [{
-        m: [C]
+        m: [S]
       }],
       /**
        * Margin X
        * @see https://tailwindcss.com/docs/margin
        */
       mx: [{
-        mx: [C]
+        mx: [S]
       }],
       /**
        * Margin Y
        * @see https://tailwindcss.com/docs/margin
        */
       my: [{
-        my: [C]
+        my: [S]
       }],
       /**
        * Margin Start
        * @see https://tailwindcss.com/docs/margin
        */
       ms: [{
-        ms: [C]
+        ms: [S]
       }],
       /**
        * Margin End
        * @see https://tailwindcss.com/docs/margin
        */
       me: [{
-        me: [C]
+        me: [S]
       }],
       /**
        * Margin Top
        * @see https://tailwindcss.com/docs/margin
        */
       mt: [{
-        mt: [C]
+        mt: [S]
       }],
       /**
        * Margin Right
        * @see https://tailwindcss.com/docs/margin
        */
       mr: [{
-        mr: [C]
+        mr: [S]
       }],
       /**
        * Margin Bottom
        * @see https://tailwindcss.com/docs/margin
        */
       mb: [{
-        mb: [C]
+        mb: [S]
       }],
       /**
        * Margin Left
        * @see https://tailwindcss.com/docs/margin
        */
       ml: [{
-        ml: [C]
+        ml: [S]
       }],
       /**
        * Space Between X
@@ -896,21 +896,21 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/width
        */
       w: [{
-        w: ["auto", "min", "max", "fit", "svw", "lvw", "dvw", m, t]
+        w: ["auto", "min", "max", "fit", "svw", "lvw", "dvw", f, t]
       }],
       /**
        * Min-Width
        * @see https://tailwindcss.com/docs/min-width
        */
       "min-w": [{
-        "min-w": [m, t, "min", "max", "fit"]
+        "min-w": [f, t, "min", "max", "fit"]
       }],
       /**
        * Max-Width
        * @see https://tailwindcss.com/docs/max-width
        */
       "max-w": [{
-        "max-w": [m, t, "none", "full", "min", "max", "fit", "prose", {
+        "max-w": [f, t, "none", "full", "min", "max", "fit", "prose", {
           screen: [V]
         }, V]
       }],
@@ -919,28 +919,28 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/height
        */
       h: [{
-        h: [m, t, "auto", "min", "max", "fit", "svh", "lvh", "dvh"]
+        h: [f, t, "auto", "min", "max", "fit", "svh", "lvh", "dvh"]
       }],
       /**
        * Min-Height
        * @see https://tailwindcss.com/docs/min-height
        */
       "min-h": [{
-        "min-h": [m, t, "min", "max", "fit", "svh", "lvh", "dvh"]
+        "min-h": [f, t, "min", "max", "fit", "svh", "lvh", "dvh"]
       }],
       /**
        * Max-Height
        * @see https://tailwindcss.com/docs/max-height
        */
       "max-h": [{
-        "max-h": [m, t, "min", "max", "fit", "svh", "lvh", "dvh"]
+        "max-h": [f, t, "min", "max", "fit", "svh", "lvh", "dvh"]
       }],
       /**
        * Size
        * @see https://tailwindcss.com/docs/size
        */
       size: [{
-        size: [m, t, "auto", "min", "max", "fit"]
+        size: [f, t, "auto", "min", "max", "fit"]
       }],
       // Typography
       /**
@@ -1009,7 +1009,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/letter-spacing
        */
       tracking: [{
-        tracking: ["tighter", "tight", "normal", "wide", "wider", "widest", m]
+        tracking: ["tighter", "tight", "normal", "wide", "wider", "widest", f]
       }],
       /**
        * Line Clamp
@@ -1023,21 +1023,21 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/line-height
        */
       leading: [{
-        leading: ["none", "tight", "snug", "normal", "relaxed", "loose", B, m]
+        leading: ["none", "tight", "snug", "normal", "relaxed", "loose", H, f]
       }],
       /**
        * List Style Image
        * @see https://tailwindcss.com/docs/list-style-image
        */
       "list-image": [{
-        "list-image": ["none", m]
+        "list-image": ["none", f]
       }],
       /**
        * List Style Type
        * @see https://tailwindcss.com/docs/list-style-type
        */
       "list-style-type": [{
-        list: ["none", "disc", "decimal", m]
+        list: ["none", "disc", "decimal", f]
       }],
       /**
        * List Style Position
@@ -1099,14 +1099,14 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/text-decoration-thickness
        */
       "text-decoration-thickness": [{
-        decoration: ["auto", "from-font", B, U]
+        decoration: ["auto", "from-font", H, U]
       }],
       /**
        * Text Underline Offset
        * @see https://tailwindcss.com/docs/text-underline-offset
        */
       "underline-offset": [{
-        "underline-offset": ["auto", B, m]
+        "underline-offset": ["auto", H, f]
       }],
       /**
        * Text Decoration Color
@@ -1144,7 +1144,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/vertical-align
        */
       "vertical-align": [{
-        align: ["baseline", "top", "middle", "bottom", "text-top", "text-bottom", "sub", "super", m]
+        align: ["baseline", "top", "middle", "bottom", "text-top", "text-bottom", "sub", "super", f]
       }],
       /**
        * Whitespace
@@ -1172,7 +1172,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/content
        */
       content: [{
-        content: ["none", m]
+        content: ["none", f]
       }],
       // Backgrounds
       /**
@@ -1234,7 +1234,7 @@ const S = (e) => {
       "bg-image": [{
         bg: ["none", {
           "gradient-to": ["t", "tr", "r", "br", "b", "bl", "l", "tl"]
-        }, Cr]
+        }, Sr]
       }],
       /**
        * Background Color
@@ -1291,168 +1291,168 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/border-radius
        */
       rounded: [{
-        rounded: [a]
+        rounded: [l]
       }],
       /**
        * Border Radius Start
        * @see https://tailwindcss.com/docs/border-radius
        */
       "rounded-s": [{
-        "rounded-s": [a]
+        "rounded-s": [l]
       }],
       /**
        * Border Radius End
        * @see https://tailwindcss.com/docs/border-radius
        */
       "rounded-e": [{
-        "rounded-e": [a]
+        "rounded-e": [l]
       }],
       /**
        * Border Radius Top
        * @see https://tailwindcss.com/docs/border-radius
        */
       "rounded-t": [{
-        "rounded-t": [a]
+        "rounded-t": [l]
       }],
       /**
        * Border Radius Right
        * @see https://tailwindcss.com/docs/border-radius
        */
       "rounded-r": [{
-        "rounded-r": [a]
+        "rounded-r": [l]
       }],
       /**
        * Border Radius Bottom
        * @see https://tailwindcss.com/docs/border-radius
        */
       "rounded-b": [{
-        "rounded-b": [a]
+        "rounded-b": [l]
       }],
       /**
        * Border Radius Left
        * @see https://tailwindcss.com/docs/border-radius
        */
       "rounded-l": [{
-        "rounded-l": [a]
+        "rounded-l": [l]
       }],
       /**
        * Border Radius Start Start
        * @see https://tailwindcss.com/docs/border-radius
        */
       "rounded-ss": [{
-        "rounded-ss": [a]
+        "rounded-ss": [l]
       }],
       /**
        * Border Radius Start End
        * @see https://tailwindcss.com/docs/border-radius
        */
       "rounded-se": [{
-        "rounded-se": [a]
+        "rounded-se": [l]
       }],
       /**
        * Border Radius End End
        * @see https://tailwindcss.com/docs/border-radius
        */
       "rounded-ee": [{
-        "rounded-ee": [a]
+        "rounded-ee": [l]
       }],
       /**
        * Border Radius End Start
        * @see https://tailwindcss.com/docs/border-radius
        */
       "rounded-es": [{
-        "rounded-es": [a]
+        "rounded-es": [l]
       }],
       /**
        * Border Radius Top Left
        * @see https://tailwindcss.com/docs/border-radius
        */
       "rounded-tl": [{
-        "rounded-tl": [a]
+        "rounded-tl": [l]
       }],
       /**
        * Border Radius Top Right
        * @see https://tailwindcss.com/docs/border-radius
        */
       "rounded-tr": [{
-        "rounded-tr": [a]
+        "rounded-tr": [l]
       }],
       /**
        * Border Radius Bottom Right
        * @see https://tailwindcss.com/docs/border-radius
        */
       "rounded-br": [{
-        "rounded-br": [a]
+        "rounded-br": [l]
       }],
       /**
        * Border Radius Bottom Left
        * @see https://tailwindcss.com/docs/border-radius
        */
       "rounded-bl": [{
-        "rounded-bl": [a]
+        "rounded-bl": [l]
       }],
       /**
        * Border Width
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w": [{
-        border: [c]
+        border: [s]
       }],
       /**
        * Border Width X
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-x": [{
-        "border-x": [c]
+        "border-x": [s]
       }],
       /**
        * Border Width Y
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-y": [{
-        "border-y": [c]
+        "border-y": [s]
       }],
       /**
        * Border Width Start
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-s": [{
-        "border-s": [c]
+        "border-s": [s]
       }],
       /**
        * Border Width End
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-e": [{
-        "border-e": [c]
+        "border-e": [s]
       }],
       /**
        * Border Width Top
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-t": [{
-        "border-t": [c]
+        "border-t": [s]
       }],
       /**
        * Border Width Right
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-r": [{
-        "border-r": [c]
+        "border-r": [s]
       }],
       /**
        * Border Width Bottom
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-b": [{
-        "border-b": [c]
+        "border-b": [s]
       }],
       /**
        * Border Width Left
        * @see https://tailwindcss.com/docs/border-width
        */
       "border-w-l": [{
-        "border-l": [c]
+        "border-l": [s]
       }],
       /**
        * Border Opacity
@@ -1473,7 +1473,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/divide-width
        */
       "divide-x": [{
-        "divide-x": [c]
+        "divide-x": [s]
       }],
       /**
        * Divide Width X Reverse
@@ -1485,7 +1485,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/divide-width
        */
       "divide-y": [{
-        "divide-y": [c]
+        "divide-y": [s]
       }],
       /**
        * Divide Width Y Reverse
@@ -1588,14 +1588,14 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/outline-offset
        */
       "outline-offset": [{
-        "outline-offset": [B, m]
+        "outline-offset": [H, f]
       }],
       /**
        * Outline Width
        * @see https://tailwindcss.com/docs/outline-width
        */
       "outline-w": [{
-        outline: [B, U]
+        outline: [H, U]
       }],
       /**
        * Outline Color
@@ -1635,7 +1635,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/ring-offset-width
        */
       "ring-offset-w": [{
-        "ring-offset": [B, U]
+        "ring-offset": [H, U]
       }],
       /**
        * Ring Offset Color
@@ -1650,7 +1650,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/box-shadow
        */
       shadow: [{
-        shadow: ["", "inner", "none", V, Sr]
+        shadow: ["", "inner", "none", V, Cr]
       }],
       /**
        * Box Shadow Color
@@ -1715,35 +1715,35 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/drop-shadow
        */
       "drop-shadow": [{
-        "drop-shadow": ["", "none", V, m]
+        "drop-shadow": ["", "none", V, f]
       }],
       /**
        * Grayscale
        * @see https://tailwindcss.com/docs/grayscale
        */
       grayscale: [{
-        grayscale: [f]
+        grayscale: [m]
       }],
       /**
        * Hue Rotate
        * @see https://tailwindcss.com/docs/hue-rotate
        */
       "hue-rotate": [{
-        "hue-rotate": [w]
+        "hue-rotate": [v]
       }],
       /**
        * Invert
        * @see https://tailwindcss.com/docs/invert
        */
       invert: [{
-        invert: [v]
+        invert: [w]
       }],
       /**
        * Saturate
        * @see https://tailwindcss.com/docs/saturate
        */
       saturate: [{
-        saturate: [H]
+        saturate: [B]
       }],
       /**
        * Sepia
@@ -1786,21 +1786,21 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/backdrop-grayscale
        */
       "backdrop-grayscale": [{
-        "backdrop-grayscale": [f]
+        "backdrop-grayscale": [m]
       }],
       /**
        * Backdrop Hue Rotate
        * @see https://tailwindcss.com/docs/backdrop-hue-rotate
        */
       "backdrop-hue-rotate": [{
-        "backdrop-hue-rotate": [w]
+        "backdrop-hue-rotate": [v]
       }],
       /**
        * Backdrop Invert
        * @see https://tailwindcss.com/docs/backdrop-invert
        */
       "backdrop-invert": [{
-        "backdrop-invert": [v]
+        "backdrop-invert": [w]
       }],
       /**
        * Backdrop Opacity
@@ -1814,7 +1814,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/backdrop-saturate
        */
       "backdrop-saturate": [{
-        "backdrop-saturate": [H]
+        "backdrop-saturate": [B]
       }],
       /**
        * Backdrop Sepia
@@ -1836,21 +1836,21 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/border-spacing
        */
       "border-spacing": [{
-        "border-spacing": [l]
+        "border-spacing": [d]
       }],
       /**
        * Border Spacing X
        * @see https://tailwindcss.com/docs/border-spacing
        */
       "border-spacing-x": [{
-        "border-spacing-x": [l]
+        "border-spacing-x": [d]
       }],
       /**
        * Border Spacing Y
        * @see https://tailwindcss.com/docs/border-spacing
        */
       "border-spacing-y": [{
-        "border-spacing-y": [l]
+        "border-spacing-y": [d]
       }],
       /**
        * Table Layout
@@ -1872,7 +1872,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/transition-property
        */
       transition: [{
-        transition: ["none", "all", "", "colors", "opacity", "shadow", "transform", m]
+        transition: ["none", "all", "", "colors", "opacity", "shadow", "transform", f]
       }],
       /**
        * Transition Duration
@@ -1886,7 +1886,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/transition-timing-function
        */
       ease: [{
-        ease: ["linear", "in", "out", "in-out", m]
+        ease: ["linear", "in", "out", "in-out", f]
       }],
       /**
        * Transition Delay
@@ -1900,7 +1900,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/animation
        */
       animate: [{
-        animate: ["none", "spin", "ping", "pulse", "bounce", m]
+        animate: ["none", "spin", "ping", "pulse", "bounce", f]
       }],
       // Transforms
       /**
@@ -1915,28 +1915,28 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/scale
        */
       scale: [{
-        scale: [L]
+        scale: [z]
       }],
       /**
        * Scale X
        * @see https://tailwindcss.com/docs/scale
        */
       "scale-x": [{
-        "scale-x": [L]
+        "scale-x": [z]
       }],
       /**
        * Scale Y
        * @see https://tailwindcss.com/docs/scale
        */
       "scale-y": [{
-        "scale-y": [L]
+        "scale-y": [z]
       }],
       /**
        * Rotate
        * @see https://tailwindcss.com/docs/rotate
        */
       rotate: [{
-        rotate: [ce, m]
+        rotate: [ce, f]
       }],
       /**
        * Translate X
@@ -1971,7 +1971,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/transform-origin
        */
       "transform-origin": [{
-        origin: ["center", "top", "top-right", "right", "bottom-right", "bottom", "bottom-left", "left", "top-left", m]
+        origin: ["center", "top", "top-right", "right", "bottom-right", "bottom", "bottom-left", "left", "top-left", f]
       }],
       // Interactivity
       /**
@@ -1993,7 +1993,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/cursor
        */
       cursor: [{
-        cursor: ["auto", "default", "pointer", "wait", "text", "move", "help", "not-allowed", "none", "context-menu", "progress", "cell", "crosshair", "vertical-text", "alias", "copy", "no-drop", "grab", "grabbing", "all-scroll", "col-resize", "row-resize", "n-resize", "e-resize", "s-resize", "w-resize", "ne-resize", "nw-resize", "se-resize", "sw-resize", "ew-resize", "ns-resize", "nesw-resize", "nwse-resize", "zoom-in", "zoom-out", m]
+        cursor: ["auto", "default", "pointer", "wait", "text", "move", "help", "not-allowed", "none", "context-menu", "progress", "cell", "crosshair", "vertical-text", "alias", "copy", "no-drop", "grab", "grabbing", "all-scroll", "col-resize", "row-resize", "n-resize", "e-resize", "s-resize", "w-resize", "ne-resize", "nw-resize", "se-resize", "sw-resize", "ew-resize", "ns-resize", "nesw-resize", "nwse-resize", "zoom-in", "zoom-out", f]
       }],
       /**
        * Caret Color
@@ -2215,7 +2215,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/will-change
        */
       "will-change": [{
-        "will-change": ["auto", "scroll", "contents", "transform", m]
+        "will-change": ["auto", "scroll", "contents", "transform", f]
       }],
       // SVG
       /**
@@ -2230,7 +2230,7 @@ const S = (e) => {
        * @see https://tailwindcss.com/docs/stroke-width
        */
       "stroke-w": [{
-        stroke: [B, U, _e]
+        stroke: [H, U, _e]
       }],
       /**
        * Stroke
@@ -2307,7 +2307,7 @@ const S = (e) => {
   };
 }, Er = /* @__PURE__ */ ur(Rr);
 function u(...e) {
-  return Er(Yt(e));
+  return Er(Kt(e));
 }
 const Mr = "copanel_mobile_desktop_site";
 function Dr() {
@@ -2317,18 +2317,18 @@ function Dr() {
     return !1;
   }
 }
-function Me(e = window.innerWidth) {
+function De(e = window.innerWidth) {
   return Dr() || e >= 1024;
 }
 function Ar({ children: e, className: t, constrained: r = !1 }) {
-  const { theme: n } = Le(), i = Ie(), a = n === "dark", l = !i && !Me();
+  const { theme: n } = Le(), i = je(), l = n === "dark", d = !i && !De();
   return /* @__PURE__ */ o(
     "div",
     {
       className: u(
         "flex flex-col transition-colors duration-200",
-        i ? "h-full min-h-0" : l ? "min-h-0" : "min-h-screen",
-        a ? "bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-900",
+        i ? "h-full min-h-0" : d ? "min-h-0" : "min-h-screen",
+        l ? "bg-slate-950 text-slate-100" : "bg-slate-50 text-slate-900",
         !i && r && "mx-auto max-w-7xl",
         t
       ),
@@ -2336,24 +2336,24 @@ function Ar({ children: e, className: t, constrained: r = !1 }) {
     }
   );
 }
-function zr({
+function Ir({
   isDark: e,
   sidebar: t,
   children: r,
   mobileTitle: n,
   className: i
 }) {
-  const a = Ie(), [l, c] = x(!1), [p, f] = x(() => Me());
+  const l = je(), [d, s] = x(!1), [p, m] = x(() => De());
   J(() => {
-    const b = () => f(Me());
+    const b = () => m(De());
     return window.addEventListener("resize", b), () => window.removeEventListener("resize", b);
   }, []);
-  const w = !a && !p;
+  const v = !l && !p;
   J(() => {
-    p && c(!1);
+    p && s(!1);
   }, [p]);
-  const v = () => c(!1);
-  return w ? /* @__PURE__ */ h("div", { className: u("relative flex h-full min-h-0 flex-1 flex-col overflow-hidden", i), children: [
+  const w = () => s(!1);
+  return v ? /* @__PURE__ */ h("div", { className: u("relative flex h-full min-h-0 flex-1 flex-col overflow-hidden", i), children: [
     /* @__PURE__ */ h(
       "div",
       {
@@ -2366,7 +2366,7 @@ function zr({
             "button",
             {
               type: "button",
-              onClick: () => c(!0),
+              onClick: () => s(!0),
               className: u(
                 "inline-flex items-center justify-center rounded-lg p-2",
                 e ? "text-slate-200 hover:bg-slate-800" : "text-slate-700 hover:bg-slate-100"
@@ -2379,13 +2379,13 @@ function zr({
         ]
       }
     ),
-    l ? /* @__PURE__ */ o(
+    d ? /* @__PURE__ */ o(
       "button",
       {
         type: "button",
         className: "fixed inset-0 z-[60] bg-black/45",
         "aria-label": "Close module menu",
-        onClick: v
+        onClick: w
       }
     ) : null,
     /* @__PURE__ */ o(
@@ -2393,9 +2393,9 @@ function zr({
       {
         className: u(
           "fixed inset-y-0 left-0 z-[61] flex max-w-[min(85vw,280px)] transform shadow-xl transition-transform duration-200 ease-out",
-          l ? "translate-x-0" : "-translate-x-full pointer-events-none"
+          d ? "translate-x-0" : "-translate-x-full pointer-events-none"
         ),
-        onClick: v,
+        onClick: w,
         children: t
       }
     ),
@@ -2405,7 +2405,7 @@ function zr({
     /* @__PURE__ */ o("div", { className: "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden", children: r })
   ] });
 }
-const Lr = {
+const zr = {
   sm: "max-w-sm",
   md: "max-w-md",
   lg: "max-w-lg",
@@ -2414,37 +2414,37 @@ const Lr = {
   "4xl": "max-w-4xl",
   "5xl": "max-w-5xl"
 };
-function Ir({
+function Lr({
   open: e,
   onClose: t,
   children: r,
   title: n,
   className: i,
-  maxWidth: a = "lg",
-  closeOnBackdropClick: l = !0
+  maxWidth: l = "lg",
+  closeOnBackdropClick: d = !0
 }) {
-  const { theme: c } = Le(), p = c === "dark", f = ut(), w = Ht(null), [v, b] = x(null);
+  const { theme: s } = Le(), p = s === "dark", m = ut(), v = Bt(null), [w, b] = x(null);
   Wt(() => {
-    if (f?.isWindowed) return;
-    const R = w.current?.closest(".module-window-viewport");
+    if (m?.isWindowed) return;
+    const R = v.current?.closest(".module-window-viewport");
     b(R instanceof HTMLElement ? R : null);
-  }, [f?.isWindowed, e]);
-  const E = /* @__PURE__ */ o("span", { ref: w, hidden: !0, "aria-hidden": "true" });
+  }, [m?.isWindowed, e]);
+  const E = /* @__PURE__ */ o("span", { ref: v, hidden: !0, "aria-hidden": "true" });
   if (!e) return E;
-  const M = !!(f?.isWindowed || v), N = /* @__PURE__ */ o(
+  const M = !!(m?.isWindowed || w), N = /* @__PURE__ */ o(
     "div",
     {
       className: u(
         "z-[80] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm",
         M ? "absolute inset-0" : "fixed inset-0"
       ),
-      onClick: l ? t : void 0,
+      onClick: d ? t : void 0,
       children: /* @__PURE__ */ h(
         "div",
         {
           className: u(
             "flex w-full flex-col overflow-hidden rounded-2xl border shadow-2xl",
-            Lr[a],
+            zr[l],
             p ? "border-slate-700 bg-slate-900 text-slate-100" : "border-slate-200 bg-white text-slate-900",
             i
           ),
@@ -2468,8 +2468,8 @@ function Ir({
         }
       )
     }
-  ), C = (f?.isWindowed ? f.viewportRef.current : null) || v || document.body, P = qt(N, C);
-  return /* @__PURE__ */ h(Bt, { children: [
+  ), S = (m?.isWindowed ? m.viewportRef.current : null) || w || document.body, P = qt(N, S);
+  return /* @__PURE__ */ h(Ht, { children: [
     E,
     P
   ] });
@@ -2540,35 +2540,35 @@ function Fr(e) {
     e ? "bg-slate-800" : "border border-slate-200 bg-white shadow-sm"
   );
 }
-function Br(e) {
+function Hr(e) {
   return u("truncate text-sm font-semibold", e ? "text-slate-100" : "text-slate-900");
 }
-function Hr(e) {
+function Br(e) {
   return u("line-clamp-2 text-[0.6875rem] leading-snug", "text-slate-500");
 }
 function Wr() {
   return "flex-1 space-y-0.5 overflow-y-auto p-2";
 }
-function Gr(e, t, r = "blue") {
+function $r(e, t, r = "blue") {
   const n = yt[r];
   return u(
     "flex w-full items-center gap-2.5 rounded-md border-l-2 py-2.5 pl-[10px] pr-3 text-left text-sm transition-colors",
     t ? e ? u(n.border.dark, "bg-slate-800/90 text-white") : u(n.border.light, "bg-white text-slate-900 shadow-sm") : e ? "border-transparent text-slate-300 hover:bg-slate-900/70" : "border-transparent text-slate-700 hover:bg-white/90"
   );
 }
-function $r(e, t, r = "blue") {
+function Gr(e, t, r = "blue") {
   return u("h-4 w-4 shrink-0", t ? yt[r].icon : e ? "text-slate-500" : "text-slate-400");
 }
-class st extends Error {
-  constructor(r, n, i, a) {
+class Re extends Error {
+  constructor(r, n, i, l) {
     super(n);
     D(this, "code");
     D(this, "status");
     D(this, "details");
-    this.code = r, this.status = i, this.details = a;
+    this.code = r, this.status = i, this.details = l;
   }
 }
-async function z(e, t = {}) {
+async function I(e, t = {}) {
   const r = typeof window < "u" ? localStorage.getItem("copanel_token") : null, n = {
     "Content-Type": "application/json",
     ...t.headers || {}
@@ -2580,28 +2580,30 @@ async function z(e, t = {}) {
     signal: t.signal
   };
   t.body !== void 0 && (i.body = typeof t.body == "string" ? t.body : JSON.stringify(t.body));
-  const a = await fetch(e, i);
-  let l = null;
-  const c = await a.text();
-  if (c)
-    try {
-      l = JSON.parse(c);
-    } catch {
-      l = c;
-    }
+  const l = await fetch(e, i), d = await l.text();
+  let s = null;
+  try {
+    s = d ? JSON.parse(d) : null;
+  } catch {
+    s = null;
+  }
+  if (!t.raw && (/^\s*</.test(d) || d && s === null && d.trim() !== "null")) {
+    const v = typeof localStorage < "u" && localStorage.getItem("copanel_lang") === "vi" ? `Máy chủ hoặc proxy trả về phản hồi không hợp lệ (HTTP ${l.status}). Yêu cầu có thể đã bị tường lửa chặn. Hãy thử tải lại trang.` : `The server or a proxy returned an unexpected response (HTTP ${l.status}). A firewall may have blocked the request. Try reloading the page.`;
+    throw new Re("INVALID_RESPONSE", v, l.status);
+  }
   if (t.raw)
-    return l;
-  if (!a.ok) {
-    const p = l && typeof l == "object" && l.error ? l.error : { code: `HTTP_${a.status}`, message: typeof l == "string" ? l : l?.detail || a.statusText };
-    throw new st(p.code || `HTTP_${a.status}`, p.message || "Request failed", a.status, p.details);
+    return s;
+  if (!l.ok) {
+    const p = s && typeof s == "object" && s.error ? s.error : { code: `HTTP_${l.status}`, message: typeof s == "string" ? s : s?.detail || l.statusText };
+    throw new Re(p.code || `HTTP_${l.status}`, p.message || "Request failed", l.status, p.details);
   }
-  if (l && typeof l == "object" && "status" in l) {
-    if (l.status === "success")
-      return l.data !== void 0 ? l.data : l;
-    if (l.status === "error" && l.error)
-      throw new st(l.error.code, l.error.message, a.status, l.error.details);
+  if (s && typeof s == "object" && "status" in s) {
+    if (s.status === "success")
+      return s.data !== void 0 ? s.data : s;
+    if (s.status === "error" && s.error)
+      throw new Re(s.error.code, s.error.message, l.status, s.error.details);
   }
-  return l;
+  return s;
 }
 const xt = "copanel-session-expired", Ur = /* @__PURE__ */ new Set([
   "/api/auth/login",
@@ -2629,8 +2631,8 @@ function q() {
 }
 function Xr(e) {
   const t = {};
-  e && new Headers(e).forEach((i, a) => {
-    t[a] = i;
+  e && new Headers(e).forEach((i, l) => {
+    t[l] = i;
   });
   const r = q();
   return r && (t.Authorization = `Bearer ${r}`), t;
@@ -2650,13 +2652,13 @@ async function Qr() {
     return null;
   }
 }
-const Kr = "copanel-platform-sse-degraded", ue = 2e3, Yr = 6e4, Zr = 3;
+const Yr = "copanel-platform-sse-degraded", ue = 2e3, Kr = 6e4, Zr = 3;
 async function en(e, t, r) {
   const n = e.getReader(), i = new TextDecoder();
-  let a = "", l = "message", c = [];
+  let l = "", d = "message", s = [];
   const p = () => {
-    c.length && r(l, c.join(`
-`)), l = "message", c = [];
+    s.length && r(d, s.join(`
+`)), d = "message", s = [];
   };
   try {
     for (; ; ) {
@@ -2667,29 +2669,29 @@ async function en(e, t, r) {
         }
         return;
       }
-      const { done: f, value: w } = await n.read();
-      if (f) {
-        if (a += i.decode(), a) {
-          const b = a;
-          a = "", b === "" ? p() : b.startsWith("event:") ? l = b.slice(6).trim() : b.startsWith("data:") && c.push(b.slice(5).replace(/^ /, ""));
+      const { done: m, value: v } = await n.read();
+      if (m) {
+        if (l += i.decode(), l) {
+          const b = l;
+          l = "", b === "" ? p() : b.startsWith("event:") ? d = b.slice(6).trim() : b.startsWith("data:") && s.push(b.slice(5).replace(/^ /, ""));
         }
         p();
         return;
       }
-      a += i.decode(w, { stream: !0 });
-      const v = a.split(/\r?\n/);
-      a = v.pop() ?? "";
-      for (const b of v) {
+      l += i.decode(v, { stream: !0 });
+      const w = l.split(/\r?\n/);
+      l = w.pop() ?? "";
+      for (const b of w) {
         if (b === "") {
           p();
           continue;
         }
         if (!b.startsWith(":")) {
           if (b.startsWith("event:")) {
-            l = b.slice(6).trim();
+            d = b.slice(6).trim();
             continue;
           }
-          b.startsWith("data:") && c.push(b.slice(5).replace(/^ /, ""));
+          b.startsWith("data:") && s.push(b.slice(5).replace(/^ /, ""));
         }
       }
     }
@@ -2724,8 +2726,8 @@ class tn {
     n && n.forEach((i) => {
       try {
         i(r);
-      } catch (a) {
-        console.error("event handler failed", t, a);
+      } catch (l) {
+        console.error("event handler failed", t, l);
       }
     });
   }
@@ -2782,8 +2784,8 @@ class tn {
         this.scheduleRetry();
         return;
       }
-      if (this.failureCount = 0, this.retryDelay = ue, await en(n.body, r.signal, (i, a) => {
-        this.onStreamMessage(), (i === "jobs" || i === "notifications") && this.parseAndEmit(i, a);
+      if (this.failureCount = 0, this.retryDelay = ue, await en(n.body, r.signal, (i, l) => {
+        this.onStreamMessage(), (i === "jobs" || i === "notifications") && this.parseAndEmit(i, l);
       }), this.streamOpen = !1, this.abort = null, r.signal.aborted || this.authFailed || this.gaveUp || this.handlers.size === 0) return;
       this.scheduleRetry();
     } catch {
@@ -2825,7 +2827,7 @@ class tn {
   scheduleRetry() {
     if (this.authFailed || this.gaveUp || this.retryTimer || this.handlers.size === 0) return;
     const t = this.retryDelay;
-    this.retryDelay = Math.min(Math.round(this.retryDelay * 1.8), Yr), this.retryTimer = setTimeout(() => {
+    this.retryDelay = Math.min(Math.round(this.retryDelay * 1.8), Kr), this.retryTimer = setTimeout(() => {
       this.retryTimer = null, this.ensureConnected();
     }, t);
   }
@@ -2839,7 +2841,7 @@ class tn {
     this.authFailed = !0, this.gaveUp = !0, this.retryTimer && (clearTimeout(this.retryTimer), this.retryTimer = null), this.closeStream();
   }
   stopForDegraded() {
-    this.gaveUp = !0, this.retryTimer && (clearTimeout(this.retryTimer), this.retryTimer = null), this.closeStream(), typeof window < "u" && window.dispatchEvent(new CustomEvent(Kr));
+    this.gaveUp = !0, this.retryTimer && (clearTimeout(this.retryTimer), this.retryTimer = null), this.closeStream(), typeof window < "u" && window.dispatchEvent(new CustomEvent(Yr));
   }
   /** Close the stream and do not retry until reconnect() (called after login). */
   stop() {
@@ -2874,13 +2876,13 @@ function wt(e) {
     setState: (n) => {
       const i = typeof n == "function" ? n(t) : n;
       if (!i || Object.keys(i).length === 0) return;
-      let a = !1;
-      for (const l of Object.keys(i))
-        if (t[l] !== i[l]) {
-          a = !0;
+      let l = !1;
+      for (const d of Object.keys(i))
+        if (t[d] !== i[d]) {
+          l = !0;
           break;
         }
-      a && (t = { ...t, ...i }, r.forEach((l) => l()));
+      l && (t = { ...t, ...i }, r.forEach((d) => d()));
     },
     subscribe: (n) => (r.add(n), () => r.delete(n))
   };
@@ -2905,14 +2907,14 @@ function ne(e, t, r) {
   if (n) return n;
   const i = at(e[`${t}_i18n`], r);
   if (i) return i;
-  const a = e[`${t}_${r}`];
-  if (typeof a == "string" && a) return a;
-  const l = e[`${t}_en`];
+  const l = e[`${t}_${r}`];
   if (typeof l == "string" && l) return l;
-  const c = e[`${t}_vi`];
-  if (typeof c == "string" && c) return c;
+  const d = e[`${t}_en`];
+  if (typeof d == "string" && d) return d;
+  const s = e[`${t}_vi`];
+  if (typeof s == "string" && s) return s;
 }
-function De(e) {
+function Ae(e) {
   const t = on(), r = e?.payload && typeof e.payload == "object" ? e.payload : {};
   return {
     ...e,
@@ -2921,8 +2923,8 @@ function De(e) {
     error: ne(e, "error", t) || ne(r, "error", t) || e?.error || null
   };
 }
-function Ae(e) {
-  const t = De(e);
+function Ie(e) {
+  const t = Ae(e);
   ve.setState((r) => {
     const n = { ...r.jobs, [t.id]: { ...r.jobs[t.id], ...t } };
     let i = r.order;
@@ -2931,12 +2933,12 @@ function Ae(e) {
 }
 xe.on("jobs", (e) => {
   if (e?.job) {
-    Ae(e.job);
+    Ie(e.job);
     return;
   }
   if (e?.job_id && e?.event === "update") {
     const t = ve.getState().jobs[e.job_id];
-    t && Ae({
+    t && Ie({
       ...t,
       progress: e.progress ?? t.progress,
       message: e.message ?? t.message,
@@ -2944,25 +2946,25 @@ xe.on("jobs", (e) => {
     });
   }
 });
-const Re = {
+const Ee = {
   async refresh(e = 50) {
-    const t = await z(`/api/platform/jobs?limit=${e}`), r = Array.isArray(t) ? t : [];
+    const t = await I(`/api/platform/jobs?limit=${e}`), r = Array.isArray(t) ? t : [];
     ve.setState(() => {
       const n = {}, i = [];
-      for (const a of r) {
-        if (!a || typeof a != "object" || !a.id) continue;
-        const l = De(a);
-        n[l.id] = l, i.push(l.id);
+      for (const l of r) {
+        if (!l || typeof l != "object" || !l.id) continue;
+        const d = Ae(l);
+        n[d.id] = d, i.push(d.id);
       }
       return { jobs: n, order: i, lastFetch: Date.now() };
     });
   },
   async get(e) {
-    const t = await z(`/api/platform/jobs/${e}`), r = De(t);
-    return Ae(r), r;
+    const t = await I(`/api/platform/jobs/${e}`), r = Ae(t);
+    return Ie(r), r;
   },
   async cancel(e) {
-    return z(`/api/platform/jobs/${e}/cancel`, { method: "POST" });
+    return I(`/api/platform/jobs/${e}/cancel`, { method: "POST" });
   }
 };
 function sn(e) {
@@ -2985,12 +2987,12 @@ function ye(e, t, r) {
   if (n) return n;
   const i = lt(e[`${t}_i18n`], r);
   if (i) return i;
-  const a = e[`${t}_${r}`];
-  if (typeof a == "string" && a) return a;
-  const l = e[`${t}_en`];
+  const l = e[`${t}_${r}`];
   if (typeof l == "string" && l) return l;
-  const c = e[`${t}_vi`];
-  if (typeof c == "string" && c) return c;
+  const d = e[`${t}_en`];
+  if (typeof d == "string" && d) return d;
+  const s = e[`${t}_vi`];
+  if (typeof s == "string" && s) return s;
 }
 function cn(e) {
   const t = ln(), r = e?.payload && typeof e.payload == "object" ? e.payload : {}, n = ye(e, "title", t) || ye(r, "title", t) || e?.title || "", i = ye(e, "body", t) || ye(r, "body", t) || e?.body || null;
@@ -3023,61 +3025,61 @@ const oe = ["mode", "target", "detect", "scope", "review", "done"], un = {
   done: _.Flag
 };
 function kn() {
-  const { theme: e, language: t } = Le(), r = e === "dark", n = t === "vi" ? "vi" : "en", i = Ie(), [a, l] = Vt(), [c, p] = x("mode"), [f, w] = x("clone"), [v, b] = x(""), [E, M] = x("22"), [N, C] = x("root"), [P, R] = x(""), [H, L] = x([]), [X, he] = x({}), [pe, me] = x("copanel"), [j, Z] = x("/opt/copanel"), [O, k] = x("/opt/copanel"), [ee, te] = x(!1), [re, W] = x(""), [Q, K] = x(!1), [F, le] = x(""), [g, we] = x(null), [ke, Oe] = x(!1), [Fe, Be] = x(!1), [He, We] = x(!1), [Ne, Ge] = x(!1), [$e, G] = x(null), [kt, ie] = x(!1), [fe, Ue] = x(!0), [Y, Ce] = x(a.get("job")), be = sn(Y), [Se, Ve] = x([]), [qe, Je] = x({}), d = Gt(() => bn[n], [n]), Nt = {
-    mode: d.stepMode,
-    target: d.stepTarget,
-    detect: d.stepDetect,
-    scope: d.stepScope,
-    review: d.stepReview,
-    done: d.stepDone
-  }, Xe = {
-    mode: { title: d.modeTitle, desc: d.modeDesc },
-    target: { title: d.targetTitle, desc: d.targetDesc },
-    detect: { title: d.detectTitle, desc: d.detectDesc },
-    scope: { title: d.scopeTitle, desc: d.scopeDesc },
-    review: { title: d.reviewTitle, desc: d.reviewDesc },
-    done: { title: d.doneTitle, desc: d.doneDesc }
-  }, Qe = $t(() => {
-    z("/api/rsync_manager/presets").then((s) => {
-      he(s || {});
-      const y = s?.copanel;
+  const { theme: e, language: t } = Le(), r = e === "dark", n = t === "vi" ? "vi" : "en", i = je(), [l, d] = Vt(), [s, p] = x("mode"), [m, v] = x("clone"), [w, b] = x(""), [E, M] = x("22"), [N, S] = x("root"), [P, R] = x(""), [B, z] = x([]), [X, he] = x({}), [pe, me] = x("copanel"), [j, Z] = x("/opt/copanel"), [O, k] = x("/opt/copanel"), [ee, te] = x(!1), [re, W] = x(""), [Q, Y] = x(!1), [F, le] = x(""), [g, we] = x(null), [ke, Fe] = x(!1), [He, Be] = x(!1), [We, $e] = x(!1), [Ne, Ge] = x(!1), [Ue, $] = x(null), [kt, ie] = x(!1), [fe, Ve] = x(!0), [K, Se] = x(l.get("job")), be = sn(K), [Ce, qe] = x([]), [Je, Xe] = x({}), c = $t(() => bn[n], [n]), Nt = {
+    mode: c.stepMode,
+    target: c.stepTarget,
+    detect: c.stepDetect,
+    scope: c.stepScope,
+    review: c.stepReview,
+    done: c.stepDone
+  }, Qe = {
+    mode: { title: c.modeTitle, desc: c.modeDesc },
+    target: { title: c.targetTitle, desc: c.targetDesc },
+    detect: { title: c.detectTitle, desc: c.detectDesc },
+    scope: { title: c.scopeTitle, desc: c.scopeDesc },
+    review: { title: c.reviewTitle, desc: c.reviewDesc },
+    done: { title: c.doneTitle, desc: c.doneDesc }
+  }, Ye = Gt(() => {
+    I("/api/rsync_manager/presets").then((a) => {
+      he(a || {});
+      const y = a?.copanel;
       y?.excludes && W((y.excludes || []).join(`
 `));
     }).catch(() => {
-    }), z("/api/rsync_manager/ssh_hints").then((s) => L(s?.keys || [])).catch(() => L([]));
+    }), I("/api/rsync_manager/ssh_hints").then((a) => z(a?.keys || [])).catch(() => z([]));
   }, []);
   J(() => {
-    Qe();
-  }, [Qe]), J(() => {
-    const s = a.get("job");
-    s && (Ce(s), p("review"));
-  }, [a]), J(() => {
-    if (!Y) return;
-    const s = setInterval(() => {
-      Re.get(Y).catch(() => {
+    Ye();
+  }, [Ye]), J(() => {
+    const a = l.get("job");
+    a && (Se(a), p("review"));
+  }, [l]), J(() => {
+    if (!K) return;
+    const a = setInterval(() => {
+      Ee.get(K).catch(() => {
       });
     }, 1500);
-    return () => clearInterval(s);
-  }, [Y]), J(() => {
-    be?.status === "success" && (p("done"), Ze());
+    return () => clearInterval(a);
+  }, [K]), J(() => {
+    be?.status === "success" && (p("done"), et());
   }, [be?.status]);
-  const Ct = (s) => {
-    me(s);
-    const y = X[s];
+  const St = (a) => {
+    me(a);
+    const y = X[a];
     y && (y.local_path && Z(y.local_path), y.remote_path && k(y.remote_path), W((y.excludes || []).join(`
-`)), K(!!y.delete_default && f !== "clone"));
+`)), Y(!!y.delete_default && m !== "clone"));
   }, Ke = () => {
-    const s = [{ local_path: j.trim(), remote_path: O.trim() }];
-    return ee && s.push({ local_path: "/var/www", remote_path: "/var/www" }), s;
+    const a = [{ local_path: j.trim(), remote_path: O.trim() }];
+    return ee && a.push({ local_path: "/var/www", remote_path: "/var/www" }), a;
   }, Te = () => ({
-    host: v.trim(),
+    host: w.trim(),
     port: parseInt(E, 10) || 22,
     user: N.trim(),
     identity_file: P.trim() || null
   }), Pe = async () => {
-    G(null), Oe(!0), we(null);
+    $(null), Fe(!0), we(null);
     try {
-      const s = parseFloat(F.replace(",", ".")) || 0, y = Math.max(0, Math.floor(s * 1024 ** 3)), A = await z("/api/rsync_manager/compatibility", {
+      const a = parseFloat(F.replace(",", ".")) || 0, y = Math.max(0, Math.floor(a * 1024 ** 3)), A = await I("/api/rsync_manager/compatibility", {
         method: "POST",
         body: {
           ...Te(),
@@ -3086,28 +3088,28 @@ function kn() {
         }
       });
       we(A);
-    } catch (s) {
-      G(s instanceof Error ? s.message : "Error");
+    } catch (a) {
+      $(a instanceof Error ? a.message : "Error");
     } finally {
-      Oe(!1);
+      Fe(!1);
     }
-  }, St = async () => {
-    G(null), Be(!0);
+  }, Ct = async () => {
+    $(null), Be(!0);
     try {
-      const s = await z("/api/rsync_manager/install_rsync", {
+      const a = await I("/api/rsync_manager/install_rsync", {
         method: "POST",
         body: Te()
       });
-      s.ok || G(s.stderr_tail || d.installFail), await Pe();
-    } catch (s) {
-      G(s instanceof Error ? s.message : "Error");
+      a.ok || $(a.stderr_tail || c.installFail), await Pe();
+    } catch (a) {
+      $(a instanceof Error ? a.message : "Error");
     } finally {
       Be(!1);
     }
-  }, Ye = async () => {
-    We(!0);
+  }, Ze = async () => {
+    $e(!0);
     try {
-      const s = await z("/api/rsync_manager/estimate", {
+      const a = await I("/api/rsync_manager/estimate", {
         method: "POST",
         body: {
           local_path: j.trim(),
@@ -3115,85 +3117,85 @@ function kn() {
 `).map((y) => y.trim()).filter(Boolean)
         }
       });
-      if (s.bytes > 0) {
-        const y = s.bytes / 1073741824;
+      if (a.bytes > 0) {
+        const y = a.bytes / 1073741824;
         le(y >= 10 ? y.toFixed(1) : y.toFixed(2));
       }
     } catch {
     } finally {
-      We(!1);
+      $e(!1);
     }
-  }, Ze = async () => {
+  }, et = async () => {
     try {
-      const s = await z("/api/rsync_manager/checklist", {
+      const a = await I("/api/rsync_manager/checklist", {
         method: "POST",
-        body: { mode: f, scenario: g?.scenario || "target_rsync" }
+        body: { mode: m, scenario: g?.scenario || "target_rsync" }
       });
-      Ve(n === "vi" ? s.vi || s.en : s.en || []);
+      qe(n === "vi" ? a.vi || a.en : a.en || []);
     } catch {
-      Ve([]);
+      qe([]);
     }
-  }, Tt = async (s) => {
-    G(null), Ge(!0), ie(!1);
+  }, Tt = async (a) => {
+    $(null), Ge(!0), ie(!1);
     try {
-      if (!s && g?.can_proceed !== !0)
-        throw new Error(d.cannotProceed);
-      const y = await z("/api/rsync_manager/sync_job", {
+      if (!a && g?.can_proceed !== !0)
+        throw new Error(c.cannotProceed);
+      const y = await I("/api/rsync_manager/sync_job", {
         method: "POST",
         body: {
           ...Te(),
           paths: Ke(),
           excludes: re.split(`
 `).map((A) => A.trim()).filter(Boolean),
-          dry_run: s,
-          delete: Q && f !== "clone",
-          mode: f
+          dry_run: a,
+          delete: Q && m !== "clone",
+          mode: m
         }
       });
-      Ce(y.job_id), l({ job: y.job_id }), p("review"), Re.refresh().catch(() => {
-      }), Re.get(y.job_id).catch(() => {
+      Se(y.job_id), d({ job: y.job_id }), p("review"), Ee.refresh().catch(() => {
+      }), Ee.get(y.job_id).catch(() => {
       });
     } catch (y) {
-      G(y instanceof Error ? y.message : "Error");
+      $(y instanceof Error ? y.message : "Error");
     } finally {
       Ge(!1);
     }
-  }, et = () => {
-    Ce(null), l({}), p("mode"), we(null), Je({}), G(null);
-  }, ge = oe.indexOf(c), Pt = () => c === "mode" ? !0 : c === "target" ? !!v.trim() && !!N.trim() : c === "detect" ? g?.can_proceed === !0 : c === "scope" ? !!j.trim() && !!O.trim() : !0, _t = async () => {
-    if (c === "detect" && !g) {
+  }, tt = () => {
+    Se(null), d({}), p("mode"), we(null), Xe({}), $(null);
+  }, ge = oe.indexOf(s), Pt = () => s === "mode" ? !0 : s === "target" ? !!w.trim() && !!N.trim() : s === "detect" ? g?.can_proceed === !0 : s === "scope" ? !!j.trim() && !!O.trim() : !0, _t = async () => {
+    if (s === "detect" && !g) {
       await Pe();
       return;
     }
-    c === "scope" && !F && Ye();
-    const s = oe[Math.min(oe.length - 1, ge + 1)];
-    p(s), s === "done" && Ze();
-  }, tt = () => {
-    const s = g?.scenario;
-    return s ? {
-      both_copanel: d.scenarioBoth,
-      target_rsync: d.scenarioRsync,
-      need_rsync: d.scenarioNeed,
-      blocked: d.scenarioBlocked
-    }[s] || s : null;
+    s === "scope" && !F && Ze();
+    const a = oe[Math.min(oe.length - 1, ge + 1)];
+    p(a), a === "done" && et();
+  }, rt = () => {
+    const a = g?.scenario;
+    return a ? {
+      both_copanel: c.scenarioBoth,
+      target_rsync: c.scenarioRsync,
+      need_rsync: c.scenarioNeed,
+      blocked: c.scenarioBlocked
+    }[a] || a : null;
   }, Rt = u(
     "rounded-2xl border p-4 md:p-5 space-y-4",
     r ? "bg-slate-900/60 border-slate-800" : "bg-white border-slate-200"
-  ), T = r ? "text-slate-400" : "text-slate-500", $ = u(
+  ), T = r ? "text-slate-400" : "text-slate-500", G = u(
     "w-full rounded-xl border px-3 py-2 text-sm font-mono",
     r ? "bg-slate-950 border-slate-700 text-slate-100" : "bg-slate-50 border-slate-200 text-slate-900"
   ), Et = () => /* @__PURE__ */ o("div", { className: "grid gap-3 md:grid-cols-3", children: [
-    { id: "clone", icon: _.Copy, title: d.cloneTitle, desc: d.cloneDesc },
-    { id: "sync", icon: _.RefreshCw, title: d.syncTitle, desc: d.syncDesc },
-    { id: "move", icon: _.ArrowRightLeft, title: d.moveTitle, desc: d.moveDesc }
-  ].map((s) => {
-    const y = f === s.id, A = s.icon;
+    { id: "clone", icon: _.Copy, title: c.cloneTitle, desc: c.cloneDesc },
+    { id: "sync", icon: _.RefreshCw, title: c.syncTitle, desc: c.syncDesc },
+    { id: "move", icon: _.ArrowRightLeft, title: c.moveTitle, desc: c.moveDesc }
+  ].map((a) => {
+    const y = m === a.id, A = a.icon;
     return /* @__PURE__ */ h(
       "button",
       {
         type: "button",
         onClick: () => {
-          w(s.id), s.id === "clone" && K(!1);
+          v(a.id), a.id === "clone" && Y(!1);
         },
         className: u(
           "text-left rounded-2xl border p-4 transition-colors",
@@ -3201,55 +3203,55 @@ function kn() {
         ),
         children: [
           /* @__PURE__ */ o(A, { className: u("w-6 h-6 mb-2", y ? "text-sky-500" : T) }),
-          /* @__PURE__ */ o("div", { className: "font-bold text-sm", children: s.title }),
-          /* @__PURE__ */ o("p", { className: u("text-xs mt-1 leading-relaxed", T), children: s.desc })
+          /* @__PURE__ */ o("div", { className: "font-bold text-sm", children: a.title }),
+          /* @__PURE__ */ o("p", { className: u("text-xs mt-1 leading-relaxed", T), children: a.desc })
         ]
       },
-      s.id
+      a.id
     );
   }) }), Mt = () => /* @__PURE__ */ h("div", { className: "space-y-4", children: [
     /* @__PURE__ */ h("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-3", children: [
       /* @__PURE__ */ h("label", { className: "space-y-1", children: [
-        /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: d.host }),
-        /* @__PURE__ */ o("input", { value: v, onChange: (s) => b(s.target.value), className: $, placeholder: "203.0.113.10" })
+        /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: c.host }),
+        /* @__PURE__ */ o("input", { value: w, onChange: (a) => b(a.target.value), className: G, placeholder: "203.0.113.10" })
       ] }),
       /* @__PURE__ */ h("label", { className: "space-y-1", children: [
-        /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: d.port }),
-        /* @__PURE__ */ o("input", { value: E, onChange: (s) => M(s.target.value), className: $ })
+        /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: c.port }),
+        /* @__PURE__ */ o("input", { value: E, onChange: (a) => M(a.target.value), className: G })
       ] }),
       /* @__PURE__ */ h("label", { className: "space-y-1 md:col-span-2", children: [
-        /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: d.user }),
-        /* @__PURE__ */ o("input", { value: N, onChange: (s) => C(s.target.value), className: $ })
+        /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: c.user }),
+        /* @__PURE__ */ o("input", { value: N, onChange: (a) => S(a.target.value), className: G })
       ] }),
       /* @__PURE__ */ h("label", { className: "space-y-1 md:col-span-2", children: [
-        /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: d.identity }),
+        /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: c.identity }),
         /* @__PURE__ */ o(
           "input",
           {
             value: P,
-            onChange: (s) => R(s.target.value),
-            className: $,
+            onChange: (a) => R(a.target.value),
+            className: G,
             placeholder: "/root/.ssh/id_ed25519"
           }
         ),
-        /* @__PURE__ */ o("span", { className: u("text-[10px]", T), children: d.identityHint })
+        /* @__PURE__ */ o("span", { className: u("text-[10px]", T), children: c.identityHint })
       ] })
     ] }),
-    H.length > 0 && /* @__PURE__ */ h("div", { className: u("rounded-xl border p-3 space-y-2", r ? "border-slate-800 bg-slate-950/50" : "border-slate-200 bg-slate-50"), children: [
-      /* @__PURE__ */ o("p", { className: u("text-xs font-bold", T), children: d.keyHints }),
-      H.slice(0, 3).map((s) => /* @__PURE__ */ h("div", { className: "space-y-1", children: [
+    B.length > 0 && /* @__PURE__ */ h("div", { className: u("rounded-xl border p-3 space-y-2", r ? "border-slate-800 bg-slate-950/50" : "border-slate-200 bg-slate-50"), children: [
+      /* @__PURE__ */ o("p", { className: u("text-xs font-bold", T), children: c.keyHints }),
+      B.slice(0, 3).map((a) => /* @__PURE__ */ h("div", { className: "space-y-1", children: [
         /* @__PURE__ */ o(
           "button",
           {
             type: "button",
             className: u("text-xs font-mono underline", r ? "text-sky-400" : "text-sky-700"),
-            onClick: () => R(s.identity_file),
-            children: s.identity_file
+            onClick: () => R(a.identity_file),
+            children: a.identity_file
           }
         ),
-        s.public_key && /* @__PURE__ */ o("pre", { className: u("text-[10px] font-mono overflow-x-auto whitespace-pre-wrap break-all", T), children: s.public_key })
-      ] }, s.identity_file)),
-      /* @__PURE__ */ o("p", { className: u("text-[10px]", T), children: d.keyAuthHint })
+        a.public_key && /* @__PURE__ */ o("pre", { className: u("text-[10px] font-mono overflow-x-auto whitespace-pre-wrap break-all", T), children: a.public_key })
+      ] }, a.identity_file)),
+      /* @__PURE__ */ o("p", { className: u("text-[10px]", T), children: c.keyAuthHint })
     ] })
   ] }), Dt = () => /* @__PURE__ */ h("div", { className: "space-y-4", children: [
     /* @__PURE__ */ h("div", { className: "flex flex-wrap gap-2", children: [
@@ -3258,11 +3260,11 @@ function kn() {
         {
           type: "button",
           onClick: () => void Pe(),
-          disabled: ke || !v.trim(),
+          disabled: ke || !w.trim(),
           className: "inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white bg-sky-600 hover:bg-sky-500 disabled:opacity-50",
           children: [
             ke ? /* @__PURE__ */ o(_.Loader, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ o(_.ShieldCheck, { className: "w-4 h-4" }),
-            ke ? d.checking : d.check
+            ke ? c.checking : c.check
           ]
         }
       ),
@@ -3270,12 +3272,12 @@ function kn() {
         "button",
         {
           type: "button",
-          onClick: () => void St(),
-          disabled: Fe,
+          onClick: () => void Ct(),
+          disabled: He,
           className: "inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold text-white bg-amber-600 hover:bg-amber-500 disabled:opacity-50",
           children: [
-            Fe ? /* @__PURE__ */ o(_.Loader, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ o(_.Download, { className: "w-4 h-4" }),
-            d.installRsync
+            He ? /* @__PURE__ */ o(_.Loader, { className: "w-4 h-4 animate-spin" }) : /* @__PURE__ */ o(_.Download, { className: "w-4 h-4" }),
+            c.installRsync
           ]
         }
       ),
@@ -3288,19 +3290,19 @@ function kn() {
           ),
           children: [
             g.can_proceed ? /* @__PURE__ */ o(_.Check, { className: "w-3.5 h-3.5" }) : /* @__PURE__ */ o(_.X, { className: "w-3.5 h-3.5" }),
-            g.can_proceed ? d.canProceed : d.cannotProceed
+            g.can_proceed ? c.canProceed : c.cannotProceed
           ]
         }
       ),
-      g?.scenario && /* @__PURE__ */ o("span", { className: u("inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold border", r ? "border-slate-700 text-slate-300" : "border-slate-200 text-slate-700"), children: tt() })
+      g?.scenario && /* @__PURE__ */ o("span", { className: u("inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold border", r ? "border-slate-700 text-slate-300" : "border-slate-200 text-slate-700"), children: rt() })
     ] }),
     g && /* @__PURE__ */ h("div", { className: "grid gap-2 md:grid-cols-2", children: [
       /* @__PURE__ */ o(
         it,
         {
           isDark: r,
-          label: d.sourcePanel,
-          value: g.local_copanel?.present ? `CoPanel ${g.local_copanel.version || ""}`.trim() : d.noCopanel,
+          label: c.sourcePanel,
+          value: g.local_copanel?.present ? `CoPanel ${g.local_copanel.version || ""}`.trim() : c.noCopanel,
           ok: !!g.local_copanel?.present
         }
       ),
@@ -3308,153 +3310,153 @@ function kn() {
         it,
         {
           isDark: r,
-          label: d.targetPanel,
-          value: g.remote_copanel?.present ? `CoPanel ${g.remote_copanel.version || ""}`.trim() : g.remote_rsync ? d.rsyncOnly : d.noRsync,
+          label: c.targetPanel,
+          value: g.remote_copanel?.present ? `CoPanel ${g.remote_copanel.version || ""}`.trim() : g.remote_rsync ? c.rsyncOnly : c.noRsync,
           ok: !!g.remote_copanel?.present || !!g.remote_rsync
         }
       )
     ] }),
     g?.items?.length ? /* @__PURE__ */ o("div", { className: "overflow-x-auto rounded-xl border border-slate-700/30", children: /* @__PURE__ */ h("table", { className: "w-full text-xs", children: [
       /* @__PURE__ */ o("thead", { children: /* @__PURE__ */ h("tr", { className: r ? "bg-slate-950/80" : "bg-slate-100", children: [
-        /* @__PURE__ */ o("th", { className: "text-left p-2", children: d.tableItem }),
-        /* @__PURE__ */ o("th", { className: "text-left p-2", children: d.source }),
-        /* @__PURE__ */ o("th", { className: "text-left p-2", children: d.target }),
+        /* @__PURE__ */ o("th", { className: "text-left p-2", children: c.tableItem }),
+        /* @__PURE__ */ o("th", { className: "text-left p-2", children: c.source }),
+        /* @__PURE__ */ o("th", { className: "text-left p-2", children: c.target }),
         /* @__PURE__ */ o("th", { className: "text-left p-2", children: "Status" })
       ] }) }),
-      /* @__PURE__ */ o("tbody", { children: g.items.map((s) => /* @__PURE__ */ h("tr", { className: "border-t border-slate-700/20", children: [
+      /* @__PURE__ */ o("tbody", { children: g.items.map((a) => /* @__PURE__ */ h("tr", { className: "border-t border-slate-700/20", children: [
         /* @__PURE__ */ h("td", { className: "p-2 align-top", children: [
-          /* @__PURE__ */ o("span", { className: "font-mono font-bold", children: s.id }),
-          /* @__PURE__ */ o("div", { className: u("mt-1", T), children: s.message })
+          /* @__PURE__ */ o("span", { className: "font-mono font-bold", children: a.id }),
+          /* @__PURE__ */ o("div", { className: u("mt-1", T), children: a.message })
         ] }),
-        /* @__PURE__ */ o("td", { className: "p-2 font-mono align-top break-all", children: s.source || "—" }),
-        /* @__PURE__ */ o("td", { className: "p-2 font-mono align-top break-all", children: s.target || "—" }),
-        /* @__PURE__ */ o("td", { className: u("p-2 font-bold align-top", hn(s.severity, r)), children: s.severity })
-      ] }, s.id)) })
-    ] }) }) : /* @__PURE__ */ o("p", { className: u("text-sm", T), children: d.detectHint })
+        /* @__PURE__ */ o("td", { className: "p-2 font-mono align-top break-all", children: a.source || "—" }),
+        /* @__PURE__ */ o("td", { className: "p-2 font-mono align-top break-all", children: a.target || "—" }),
+        /* @__PURE__ */ o("td", { className: u("p-2 font-bold align-top", hn(a.severity, r)), children: a.severity })
+      ] }, a.id)) })
+    ] }) }) : /* @__PURE__ */ o("p", { className: u("text-sm", T), children: c.detectHint })
   ] }), At = () => /* @__PURE__ */ h("div", { className: "space-y-4", children: [
-    /* @__PURE__ */ o("div", { className: "flex flex-wrap gap-2", children: Object.values(X).map((s) => /* @__PURE__ */ o(
+    /* @__PURE__ */ o("div", { className: "flex flex-wrap gap-2", children: Object.values(X).map((a) => /* @__PURE__ */ o(
       "button",
       {
         type: "button",
-        onClick: () => Ct(s.id),
+        onClick: () => St(a.id),
         className: u(
           "rounded-xl border px-3 py-1.5 text-xs font-bold",
-          pe === s.id ? "border-sky-500 text-sky-600 bg-sky-500/10" : r ? "border-slate-700 text-slate-300" : "border-slate-200 text-slate-600"
+          pe === a.id ? "border-sky-500 text-sky-600 bg-sky-500/10" : r ? "border-slate-700 text-slate-300" : "border-slate-200 text-slate-600"
         ),
-        children: n === "vi" ? s.label_vi : s.label_en
+        children: n === "vi" ? a.label_vi : a.label_en
       },
-      s.id
+      a.id
     )) }),
     /* @__PURE__ */ h("label", { className: "space-y-1 block", children: [
-      /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: d.localPath }),
-      /* @__PURE__ */ o("input", { value: j, onChange: (s) => Z(s.target.value), className: $ })
+      /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: c.localPath }),
+      /* @__PURE__ */ o("input", { value: j, onChange: (a) => Z(a.target.value), className: G })
     ] }),
     /* @__PURE__ */ h("label", { className: "space-y-1 block", children: [
-      /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: d.remotePath }),
-      /* @__PURE__ */ o("input", { value: O, onChange: (s) => k(s.target.value), className: $ })
+      /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: c.remotePath }),
+      /* @__PURE__ */ o("input", { value: O, onChange: (a) => k(a.target.value), className: G })
     ] }),
     /* @__PURE__ */ h("label", { className: "inline-flex items-center gap-2 text-sm cursor-pointer", children: [
-      /* @__PURE__ */ o("input", { type: "checkbox", checked: ee, onChange: (s) => te(s.target.checked), className: "rounded" }),
-      d.alsoWeb
+      /* @__PURE__ */ o("input", { type: "checkbox", checked: ee, onChange: (a) => te(a.target.checked), className: "rounded" }),
+      c.alsoWeb
     ] }),
     /* @__PURE__ */ h("label", { className: "space-y-1 block", children: [
-      /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: d.excludes }),
+      /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: c.excludes }),
       /* @__PURE__ */ o(
         "textarea",
         {
           value: re,
-          onChange: (s) => W(s.target.value),
+          onChange: (a) => W(a.target.value),
           rows: 6,
           spellCheck: !1,
-          className: u($, "text-xs")
+          className: u(G, "text-xs")
         }
       ),
-      /* @__PURE__ */ o("span", { className: u("text-[10px]", T), children: d.excludesHint })
+      /* @__PURE__ */ o("span", { className: u("text-[10px]", T), children: c.excludesHint })
     ] }),
-    f !== "clone" && /* @__PURE__ */ h("label", { className: "inline-flex items-start gap-2 text-sm cursor-pointer", children: [
+    m !== "clone" && /* @__PURE__ */ h("label", { className: "inline-flex items-start gap-2 text-sm cursor-pointer", children: [
       /* @__PURE__ */ o(
         "input",
         {
           type: "checkbox",
           checked: Q,
-          onChange: (s) => K(s.target.checked),
+          onChange: (a) => Y(a.target.checked),
           className: "rounded mt-1"
         }
       ),
       /* @__PURE__ */ h("span", { children: [
-        /* @__PURE__ */ o("span", { className: "font-bold", children: d.deleteOpt }),
-        /* @__PURE__ */ o("span", { className: u("block text-xs", T), children: d.deleteHint })
+        /* @__PURE__ */ o("span", { className: "font-bold", children: c.deleteOpt }),
+        /* @__PURE__ */ o("span", { className: u("block text-xs", T), children: c.deleteHint })
       ] })
     ] }),
     /* @__PURE__ */ h("div", { className: "flex flex-wrap items-end gap-3", children: [
       /* @__PURE__ */ h("label", { className: "space-y-1 block max-w-xs", children: [
-        /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: d.estimateGb }),
-        /* @__PURE__ */ o("input", { value: F, onChange: (s) => le(s.target.value), className: $, placeholder: "20" })
+        /* @__PURE__ */ o("span", { className: u("text-xs font-bold", T), children: c.estimateGb }),
+        /* @__PURE__ */ o("input", { value: F, onChange: (a) => le(a.target.value), className: G, placeholder: "20" })
       ] }),
       /* @__PURE__ */ o(
         "button",
         {
           type: "button",
-          onClick: () => void Ye(),
-          disabled: He,
+          onClick: () => void Ze(),
+          disabled: We,
           className: u("rounded-xl border px-3 py-2 text-xs font-bold", r ? "border-slate-700" : "border-slate-200"),
-          children: He ? d.estimating : d.autoEstimate
+          children: We ? c.estimating : c.autoEstimate
         }
       )
     ] })
-  ] }), zt = () => Y ? /* @__PURE__ */ o(pn, { job: be, isDark: r, onReset: et, tr: d }) : /* @__PURE__ */ h("div", { className: "space-y-3 text-sm", children: [
-    /* @__PURE__ */ o(I, { k: d.modeLabel, v: f, isDark: r }),
-    /* @__PURE__ */ o(I, { k: "SSH", v: `${N}@${v}:${E}`, isDark: r, mono: !0 }),
-    /* @__PURE__ */ o(I, { k: d.localPath, v: j, isDark: r, mono: !0 }),
-    /* @__PURE__ */ o(I, { k: d.remotePath, v: O, isDark: r, mono: !0 }),
-    ee && /* @__PURE__ */ o(I, { k: "Extra", v: "/var/www → /var/www", isDark: r, mono: !0 }),
-    /* @__PURE__ */ o(I, { k: "--delete", v: Q && f !== "clone" ? "yes" : "no", isDark: r }),
-    /* @__PURE__ */ o(I, { k: d.scenario, v: tt() || "—", isDark: r }),
-    /* @__PURE__ */ o("p", { className: u("text-xs", T), children: d.warnDocker }),
-    /* @__PURE__ */ o("p", { className: u("text-xs", T), children: d.sqlNote })
-  ] }), Lt = () => /* @__PURE__ */ h("div", { className: "space-y-3", children: [
-    be?.status === "success" && /* @__PURE__ */ o("p", { className: u("text-sm font-semibold", r ? "text-emerald-400" : "text-emerald-700"), children: d.jobSuccess }),
-    (Se.length ? Se : []).map((s) => /* @__PURE__ */ h(
+  ] }), It = () => K ? /* @__PURE__ */ o(pn, { job: be, isDark: r, onReset: tt, tr: c }) : /* @__PURE__ */ h("div", { className: "space-y-3 text-sm", children: [
+    /* @__PURE__ */ o(L, { k: c.modeLabel, v: m, isDark: r }),
+    /* @__PURE__ */ o(L, { k: "SSH", v: `${N}@${w}:${E}`, isDark: r, mono: !0 }),
+    /* @__PURE__ */ o(L, { k: c.localPath, v: j, isDark: r, mono: !0 }),
+    /* @__PURE__ */ o(L, { k: c.remotePath, v: O, isDark: r, mono: !0 }),
+    ee && /* @__PURE__ */ o(L, { k: "Extra", v: "/var/www → /var/www", isDark: r, mono: !0 }),
+    /* @__PURE__ */ o(L, { k: "--delete", v: Q && m !== "clone" ? "yes" : "no", isDark: r }),
+    /* @__PURE__ */ o(L, { k: c.scenario, v: rt() || "—", isDark: r }),
+    /* @__PURE__ */ o("p", { className: u("text-xs", T), children: c.warnDocker }),
+    /* @__PURE__ */ o("p", { className: u("text-xs", T), children: c.sqlNote })
+  ] }), zt = () => /* @__PURE__ */ h("div", { className: "space-y-3", children: [
+    be?.status === "success" && /* @__PURE__ */ o("p", { className: u("text-sm font-semibold", r ? "text-emerald-400" : "text-emerald-700"), children: c.jobSuccess }),
+    (Ce.length ? Ce : []).map((a) => /* @__PURE__ */ h(
       "label",
       {
         className: u(
           "flex gap-3 rounded-xl border p-3 cursor-pointer",
           r ? "border-slate-800" : "border-slate-200",
-          qe[s.id] && (r ? "bg-emerald-950/20" : "bg-emerald-50")
+          Je[a.id] && (r ? "bg-emerald-950/20" : "bg-emerald-50")
         ),
         children: [
           /* @__PURE__ */ o(
             "input",
             {
               type: "checkbox",
-              checked: !!qe[s.id],
-              onChange: (y) => Je((A) => ({ ...A, [s.id]: y.target.checked })),
+              checked: !!Je[a.id],
+              onChange: (y) => Xe((A) => ({ ...A, [a.id]: y.target.checked })),
               className: "mt-1 rounded"
             }
           ),
           /* @__PURE__ */ h("span", { children: [
-            /* @__PURE__ */ o("span", { className: "text-sm font-bold block", children: s.title }),
-            /* @__PURE__ */ o("span", { className: u("text-xs", T), children: s.detail })
+            /* @__PURE__ */ o("span", { className: "text-sm font-bold block", children: a.title }),
+            /* @__PURE__ */ o("span", { className: u("text-xs", T), children: a.detail })
           ] })
         ]
       },
-      s.id
+      a.id
     )),
-    !Se.length && /* @__PURE__ */ o("p", { className: u("text-sm", T), children: d.doneHint }),
+    !Ce.length && /* @__PURE__ */ o("p", { className: u("text-sm", T), children: c.doneHint }),
     /* @__PURE__ */ h(
       "button",
       {
         type: "button",
-        onClick: et,
+        onClick: tt,
         className: "inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold border border-slate-300 dark:border-slate-700",
         children: [
           /* @__PURE__ */ o(_.RotateCcw, { className: "w-4 h-4" }),
-          d.startOver
+          c.startOver
         ]
       }
     )
-  ] }), It = () => {
-    switch (c) {
+  ] }), Lt = () => {
+    switch (s) {
       case "mode":
         return Et();
       case "target":
@@ -3464,9 +3466,9 @@ function kn() {
       case "scope":
         return At();
       case "review":
-        return zt();
+        return It();
       case "done":
-        return Lt();
+        return zt();
       default:
         return null;
     }
@@ -3474,51 +3476,51 @@ function kn() {
     /* @__PURE__ */ o("div", { className: Or(r), children: /* @__PURE__ */ h("div", { className: "flex items-center gap-3", children: [
       /* @__PURE__ */ o("div", { className: Fr(r), children: /* @__PURE__ */ o(_.RefreshCw, { className: "h-5 w-5 text-sky-500" }) }),
       /* @__PURE__ */ h("div", { className: "min-w-0", children: [
-        /* @__PURE__ */ o("h1", { className: Br(r), children: d.title }),
-        /* @__PURE__ */ o("p", { className: Hr(r), children: d.subtitle })
+        /* @__PURE__ */ o("h1", { className: Hr(r), children: c.title }),
+        /* @__PURE__ */ o("p", { className: Br(r), children: c.subtitle })
       ] })
     ] }) }),
-    /* @__PURE__ */ o("nav", { className: Wr(), "aria-label": "Rsync wizard steps", children: oe.map((s) => {
-      const y = un[s], A = c === s, rt = oe.indexOf(s) < ge;
+    /* @__PURE__ */ o("nav", { className: Wr(), "aria-label": "Rsync wizard steps", children: oe.map((a) => {
+      const y = un[a], A = s === a, nt = oe.indexOf(a) < ge;
       return /* @__PURE__ */ h(
         "button",
         {
           type: "button",
-          disabled: !!Y && s !== "review" && s !== "done",
-          onClick: () => p(s),
-          className: u(Gr(r, A, "sky"), "disabled:opacity-50"),
+          disabled: !!K && a !== "review" && a !== "done",
+          onClick: () => p(a),
+          className: u($r(r, A, "sky"), "disabled:opacity-50"),
           children: [
-            /* @__PURE__ */ o(y, { className: u($r(r, A, "sky"), !A && rt && "text-emerald-500") }),
-            /* @__PURE__ */ o("span", { className: "flex-1 truncate font-medium", children: Nt[s] }),
-            rt && !A && /* @__PURE__ */ o(_.Check, { className: "h-3.5 w-3.5 shrink-0 text-emerald-500" })
+            /* @__PURE__ */ o(y, { className: u(Gr(r, A, "sky"), !A && nt && "text-emerald-500") }),
+            /* @__PURE__ */ o("span", { className: "flex-1 truncate font-medium", children: Nt[a] }),
+            nt && !A && /* @__PURE__ */ o(_.Check, { className: "h-3.5 w-3.5 shrink-0 text-emerald-500" })
           ]
         },
-        s
+        a
       );
     }) })
   ] });
   return /* @__PURE__ */ h(Ar, { className: "flex min-h-0 flex-col overflow-hidden", children: [
     /* @__PURE__ */ o(
-      zr,
+      Ir,
       {
         isDark: r,
-        mobileTitle: d.title,
+        mobileTitle: c.title,
         className: r ? "text-slate-100" : "text-slate-900",
         sidebar: jt,
         children: /* @__PURE__ */ h("div", { className: "flex min-w-0 flex-1 flex-col overflow-hidden", children: [
           /* @__PURE__ */ h("main", { className: u("min-h-0 flex-1 overflow-y-auto", i ? "p-5" : "p-5 md:p-8"), children: [
             /* @__PURE__ */ h("header", { className: "mb-6 space-y-1.5", children: [
-              /* @__PURE__ */ o("h2", { className: u("text-lg font-bold", r ? "text-slate-100" : "text-slate-900"), children: Xe[c].title }),
-              /* @__PURE__ */ o("p", { className: u("text-xs max-w-2xl", T), children: Xe[c].desc })
+              /* @__PURE__ */ o("h2", { className: u("text-lg font-bold", r ? "text-slate-100" : "text-slate-900"), children: Qe[s].title }),
+              /* @__PURE__ */ o("p", { className: u("text-xs max-w-2xl", T), children: Qe[s].desc })
             ] }),
-            /* @__PURE__ */ o("div", { className: Rt, children: It() }),
-            $e && /* @__PURE__ */ h("p", { className: "mt-3 text-sm text-red-500 flex items-center gap-2", children: [
+            /* @__PURE__ */ o("div", { className: Rt, children: Lt() }),
+            Ue && /* @__PURE__ */ h("p", { className: "mt-3 text-sm text-red-500 flex items-center gap-2", children: [
               /* @__PURE__ */ o(_.AlertCircle, { className: "w-4 h-4" }),
               " ",
-              $e
+              Ue
             ] })
           ] }),
-          !Y && c !== "done" && /* @__PURE__ */ h(
+          !K && s !== "done" && /* @__PURE__ */ h(
             "footer",
             {
               className: u(
@@ -3536,20 +3538,20 @@ function kn() {
                       "px-4 py-2 rounded-xl border text-sm font-bold disabled:opacity-40",
                       r ? "border-slate-700 text-slate-300" : "border-slate-200 text-slate-600"
                     ),
-                    children: d.back
+                    children: c.back
                   }
                 ),
-                c === "review" ? /* @__PURE__ */ h("div", { className: "flex flex-wrap gap-2", children: [
+                s === "review" ? /* @__PURE__ */ h("div", { className: "flex flex-wrap gap-2", children: [
                   /* @__PURE__ */ o(
                     "button",
                     {
                       type: "button",
                       disabled: Ne,
                       onClick: () => {
-                        Ue(!0), ie(!0);
+                        Ve(!0), ie(!0);
                       },
                       className: "px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold disabled:opacity-50",
-                      children: d.dryRun
+                      children: c.dryRun
                     }
                   ),
                   /* @__PURE__ */ o(
@@ -3558,10 +3560,10 @@ function kn() {
                       type: "button",
                       disabled: Ne || g?.can_proceed !== !0,
                       onClick: () => {
-                        Ue(!1), ie(!0);
+                        Ve(!1), ie(!0);
                       },
                       className: "px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold disabled:opacity-50",
-                      children: d.runSync
+                      children: c.runSync
                     }
                   )
                 ] }) : /* @__PURE__ */ o(
@@ -3569,9 +3571,9 @@ function kn() {
                   {
                     type: "button",
                     onClick: () => void _t(),
-                    disabled: !Pt() && c !== "detect",
+                    disabled: !Pt() && s !== "detect",
                     className: "px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-sm font-bold disabled:opacity-50",
-                    children: c === "detect" && !g ? d.check : d.next
+                    children: s === "detect" && !g ? c.check : c.next
                   }
                 )
               ]
@@ -3581,19 +3583,19 @@ function kn() {
       }
     ),
     /* @__PURE__ */ o(
-      Ir,
+      Lr,
       {
         open: kt,
         onClose: () => ie(!1),
-        title: fe ? d.confirmDryTitle : d.confirmRealTitle,
+        title: fe ? c.confirmDryTitle : c.confirmRealTitle,
         maxWidth: "md",
         children: /* @__PURE__ */ h("div", { className: "space-y-4 p-4", children: [
-          /* @__PURE__ */ o("p", { className: u("text-sm", T), children: fe ? d.confirmDryBody : d.confirmRealBody }),
+          /* @__PURE__ */ o("p", { className: u("text-sm", T), children: fe ? c.confirmDryBody : c.confirmRealBody }),
           /* @__PURE__ */ h("div", { className: u("rounded-xl border p-3 text-xs space-y-1", r ? "border-slate-800 bg-slate-950" : "border-slate-200 bg-slate-50"), children: [
-            /* @__PURE__ */ o(I, { k: "Mode", v: f, isDark: r }),
-            /* @__PURE__ */ o(I, { k: "Target", v: `${N}@${v}`, isDark: r, mono: !0 }),
-            /* @__PURE__ */ o(I, { k: "Paths", v: String(Ke().length), isDark: r }),
-            !fe && Q && f !== "clone" && /* @__PURE__ */ o("p", { className: "text-amber-600 font-bold", children: "--delete enabled" })
+            /* @__PURE__ */ o(L, { k: "Mode", v: m, isDark: r }),
+            /* @__PURE__ */ o(L, { k: "Target", v: `${N}@${w}`, isDark: r, mono: !0 }),
+            /* @__PURE__ */ o(L, { k: "Paths", v: String(Ke().length), isDark: r }),
+            !fe && Q && m !== "clone" && /* @__PURE__ */ o("p", { className: "text-amber-600 font-bold", children: "--delete enabled" })
           ] }),
           /* @__PURE__ */ h("div", { className: "flex justify-end gap-2", children: [
             /* @__PURE__ */ o(
@@ -3602,7 +3604,7 @@ function kn() {
                 type: "button",
                 onClick: () => ie(!1),
                 className: u("px-4 py-2 rounded-xl text-sm font-bold border", r ? "border-slate-700" : "border-slate-200"),
-                children: d.cancel
+                children: c.cancel
               }
             ),
             /* @__PURE__ */ o(
@@ -3612,7 +3614,7 @@ function kn() {
                 onClick: () => void Tt(fe),
                 disabled: Ne,
                 className: "px-4 py-2 rounded-xl bg-sky-600 text-white text-sm font-bold",
-                children: d.confirm
+                children: c.confirm
               }
             )
           ] })
@@ -3644,7 +3646,7 @@ function it({
     }
   );
 }
-function I({ k: e, v: t, isDark: r, mono: n }) {
+function L({ k: e, v: t, isDark: r, mono: n }) {
   return /* @__PURE__ */ h("div", { className: "flex gap-3 text-xs", children: [
     /* @__PURE__ */ o("span", { className: u("w-28 shrink-0 font-bold", r ? "text-slate-400" : "text-slate-500"), children: e }),
     /* @__PURE__ */ o("span", { className: u("min-w-0 break-all", n && "font-mono"), children: t })
@@ -3656,29 +3658,29 @@ function pn({
   onReset: r,
   tr: n
 }) {
-  const [i, a] = x("");
+  const [i, l] = x("");
   if (J(() => {
     if (!e?.id) return;
-    let f = !1;
-    const w = () => {
-      z(
+    let m = !1;
+    const v = () => {
+      I(
         `/api/platform/jobs/${e.id}`
       ).then((b) => {
-        f || Array.isArray(b.logs) && b.logs.length && a(
+        m || Array.isArray(b.logs) && b.logs.length && l(
           b.logs.slice(-100).map((E) => E.line || "").filter(Boolean).join(`
 `)
         );
       }).catch(() => {
       });
     };
-    w();
-    const v = setInterval(w, 2e3);
+    v();
+    const w = setInterval(v, 2e3);
     return () => {
-      f = !0, clearInterval(v);
+      m = !0, clearInterval(w);
     };
   }, [e?.id, e?.status, e?.progress]), !e)
     return /* @__PURE__ */ o("p", { className: u("text-sm", t ? "text-slate-400" : "text-slate-500"), children: n.submitting });
-  const l = e.status === "failed", c = e.status === "success", p = e.status === "running" || e.status === "queued";
+  const d = e.status === "failed", s = e.status === "success", p = e.status === "running" || e.status === "queued";
   return /* @__PURE__ */ h("div", { className: "space-y-4", children: [
     /* @__PURE__ */ h("div", { className: "flex items-center justify-between gap-2", children: [
       /* @__PURE__ */ o("h3", { className: "text-base font-bold", children: e.title }),
@@ -3686,8 +3688,8 @@ function pn({
     ] }),
     p && /* @__PURE__ */ o("div", { className: u("h-2 rounded-full overflow-hidden", t ? "bg-slate-800" : "bg-slate-200"), children: /* @__PURE__ */ o("div", { className: "h-full bg-sky-500 transition-all", style: { width: `${e.progress || 0}%` } }) }),
     e.message && /* @__PURE__ */ o("p", { className: u("text-xs", t ? "text-slate-400" : "text-slate-500"), children: e.message }),
-    l && /* @__PURE__ */ o("p", { className: "text-sm text-red-500", children: e.error }),
-    c && e.result?.summary && /* @__PURE__ */ o("p", { className: u("text-sm", t ? "text-emerald-400" : "text-emerald-700"), children: String(e.result.summary) }),
+    d && /* @__PURE__ */ o("p", { className: "text-sm text-red-500", children: e.error }),
+    s && e.result?.summary && /* @__PURE__ */ o("p", { className: u("text-sm", t ? "text-emerald-400" : "text-emerald-700"), children: String(e.result.summary) }),
     i && /* @__PURE__ */ o(
       "pre",
       {
@@ -3698,7 +3700,7 @@ function pn({
         children: i
       }
     ),
-    (c || l) && /* @__PURE__ */ o(
+    (s || d) && /* @__PURE__ */ o(
       "button",
       {
         type: "button",
