@@ -200,13 +200,13 @@
     "id": "system_monitor",
     "name": "System Monitor",
     "description": "Real-time visibility into CPU, memory, and disk usage.",
-    "version": "1.1.7",
+    "version": "1.2.0",
     "icon": "Activity",
-    "download_url": "https://raw.githubusercontent.com/phuspeed/CoPanel-Appstore/main/packages/system_monitor.v1.1.7.zip",
+    "download_url": "https://raw.githubusercontent.com/phuspeed/CoPanel-Appstore/main/packages/system_monitor.v1.2.0.zip",
     "is_core": true,
-    "changelog_en": "v1.1.7: Desktop UI layout: shared NAS/ADM chrome sidebars, soft launcher wallpaper, System Monitor 2x2 gauges, App Store featured banner + install card grid. v1.1.6: Desktop UI sidebar shell redesign — sidebar nav (Resources / Processes / PM2), compact header, flex scroll layout for Classic + Desktop windows, useIsWindowedModule. v1.1.2: Richer system header — CPU model, architecture, total RAM, aggregated disk totals.",
-    "changelog_vi": "v1.1.7: Bo cuc Desktop UI: sidebar chrome kieu NAS/ADM, wallpaper launcher, System Monitor gauge 2x2, App Store banner + luoi the Install. v1.1.6: Thiet ke lai giao dien Desktop sidebar — dieu huong Resources/Tien trinh/PM2, header gon, layout flex scroll cho Classic va Desktop, useIsWindowedModule. v1.1.2: Thong tin he thong day du hon.",
-    "sha256": "d87e77b0d064cdb4d35044195d0070cdf53a4a7ad3b8653df33cb4e6f564ea18"
+    "changelog_en": "v1.2.0: Works with CoPanel 1.1.28. Redesigned System Monitor with live sparklines, processes grouped by app, batch stop/kill, ports and connections, systemd services, and server information. v1.1.7: Desktop UI layout: shared NAS/ADM chrome sidebars, soft launcher wallpaper, System Monitor 2x2 gauges, App Store featured banner + install card grid. v1.1.6: Desktop UI sidebar shell redesign — sidebar nav (Resources / Processes / PM2), compact header, flex scroll layout for Classic + Desktop windows, useIsWindowedModule. v1.1.2: Richer system header — CPU model, architecture, total RAM, aggregated disk totals.",
+    "changelog_vi": "v1.2.0: Chay tren CoPanel 1.1.28. Giao dien moi voi bieu do truc tiep, gop tien trinh theo ung dung, dung/tat nhieu tien trinh, cong va ket noi mang, dich vu systemd va thong tin may chu. v1.1.7: Bo cuc Desktop UI: sidebar chrome kieu NAS/ADM, wallpaper launcher, System Monitor gauge 2x2, App Store banner + luoi the Install. v1.1.6: Thiet ke lai giao dien Desktop sidebar — dieu huong Resources/Tien trinh/PM2, header gon, layout flex scroll cho Classic va Desktop, useIsWindowedModule. v1.1.2: Thong tin he thong day du hon.",
+    "sha256": "b49bdff340d3d832aa3f439b1f7fe35c656b1d8382282151cdcceefc11facd65"
   },
   {
     "id": "storage_manager",
