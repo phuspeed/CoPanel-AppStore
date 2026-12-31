@@ -1,10 +1,10 @@
 var je = Object.defineProperty;
 var Ie = (e, t, r) => t in e ? je(e, t, { enumerable: !0, configurable: !0, writable: !0, value: r }) : e[t] = r;
 var L = (e, t, r) => Ie(e, typeof t != "symbol" ? t + "" : t, r);
-import { jsx as a, jsxs as d } from "react/jsx-runtime";
-import { createContext as ke, useContext as Se, Fragment as Fe, useState as E, useEffect as ue, useRef as le, useCallback as Oe } from "react";
-import * as T from "lucide-react";
-import { useOutletContext as Ue } from "react-router-dom";
+import { jsx as a, jsxs as d } from "/assets/react-vendor.js";
+import { createContext as ke, useContext as Se, Fragment as Fe, useState as E, useEffect as ue, useRef as le, useCallback as Oe } from "/assets/react-vendor.js";
+import * as T from "/assets/lucide-vendor.js";
+import { useOutletContext as Ue } from "/assets/router-vendor.js";
 const We = ke(null);
 function De() {
   return Se(We);

@@ -1,10 +1,10 @@
 var Qe = Object.defineProperty;
 var He = (e, t, r) => t in e ? Qe(e, t, { enumerable: !0, configurable: !0, writable: !0, value: r }) : e[t] = r;
 var R = (e, t, r) => He(e, typeof t != "symbol" ? t + "" : t, r);
-import { jsx as i, jsxs as u, Fragment as Be } from "react/jsx-runtime";
-import { createContext as ze, useContext as Ee, useState as A, useCallback as me, useEffect as le, useMemo as Je } from "react";
-import { useOutletContext as Xe } from "react-router-dom";
-import * as ne from "lucide-react";
+import { jsx as i, jsxs as u, Fragment as Be } from "/assets/react-vendor.js";
+import { createContext as ze, useContext as Ee, useState as A, useCallback as me, useEffect as le, useMemo as Je } from "/assets/react-vendor.js";
+import { useOutletContext as Xe } from "/assets/router-vendor.js";
+import * as ne from "/assets/lucide-vendor.js";
 const Ye = ze(null);
 function Ze() {
   return Ee(Ye);

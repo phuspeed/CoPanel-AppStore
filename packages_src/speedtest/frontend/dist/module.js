@@ -1,9 +1,9 @@
 var je = Object.defineProperty;
 var Re = (e, t, r) => t in e ? je(e, t, { enumerable: !0, configurable: !0, writable: !0, value: r }) : e[t] = r;
 var N = (e, t, r) => Re(e, typeof t != "symbol" ? t + "" : t, r);
-import { jsx as u, jsxs as x } from "react/jsx-runtime";
-import { createContext as we, useContext as ve, useState as D, useRef as Ie, useCallback as fe, useEffect as he, useMemo as te } from "react";
-import { useOutletContext as Le } from "react-router-dom";
+import { jsx as u, jsxs as x } from "/assets/react-vendor.js";
+import { createContext as we, useContext as ve, useState as D, useRef as Ie, useCallback as fe, useEffect as he, useMemo as te } from "/assets/react-vendor.js";
+import { useOutletContext as Le } from "/assets/router-vendor.js";
 const Fe = we(null);
 function Ue() {
   return ve(Fe);

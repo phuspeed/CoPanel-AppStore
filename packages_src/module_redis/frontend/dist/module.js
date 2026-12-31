@@ -1,6 +1,6 @@
-import { jsx as L, jsxs as ie } from "react/jsx-runtime";
-import { useOutletContext as ce } from "react-router-dom";
-import { createContext as D, useContext as ee } from "react";
+import { jsx as L, jsxs as ie } from "/assets/react-vendor.js";
+import { useOutletContext as ce } from "/assets/router-vendor.js";
+import { createContext as D, useContext as ee } from "/assets/react-vendor.js";
 const de = D(null);
 function ue() {
   return ee(de);

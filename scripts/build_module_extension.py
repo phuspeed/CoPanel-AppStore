@@ -157,6 +157,15 @@ def build_module_extension(mod_name: str, version: str, out_dir: Path | None = N
     if not module_js.is_file():
         raise FileNotFoundError(f"Extension build did not produce module.js in {out_dir}")
 
+    import importlib.util
+    rewrite_path = Path(__file__).resolve().parent / "rewrite_extension_imports.py"
+    spec = importlib.util.spec_from_file_location("rewrite_extension_imports", rewrite_path)
+    rewrite = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rewrite)
+    leftover = rewrite.rewrite_file(module_js)
+    if leftover:
+        raise RuntimeError("Bundle still has bare specifier(s): " + ", ".join(sorted(set(leftover))))
+
     print(f"Extension built -> {out_dir}")
     return out_dir
 

@@ -1,11 +1,11 @@
 var Ot = Object.defineProperty;
 var Ft = (e, t, r) => t in e ? Ot(e, t, { enumerable: !0, configurable: !0, writable: !0, value: r }) : e[t] = r;
 var D = (e, t, r) => Ft(e, typeof t != "symbol" ? t + "" : t, r);
-import { jsx as o, jsxs as h, Fragment as Ht } from "react/jsx-runtime";
-import { createContext as ct, useContext as dt, useState as x, useEffect as J, useRef as Bt, useLayoutEffect as Wt, useMemo as $t, useCallback as Gt } from "react";
-import { useOutletContext as Ut, useSearchParams as Vt } from "react-router-dom";
-import * as _ from "lucide-react";
-import { createPortal as qt } from "react-dom";
+import { jsx as o, jsxs as h, Fragment as Ht } from "/assets/react-vendor.js";
+import { createContext as ct, useContext as dt, useState as x, useEffect as J, useRef as Bt, useLayoutEffect as Wt, useMemo as $t, useCallback as Gt } from "/assets/react-vendor.js";
+import { useOutletContext as Ut, useSearchParams as Vt } from "/assets/router-vendor.js";
+import * as _ from "/assets/lucide-vendor.js";
+import { createPortal as qt } from "/assets/react-dom-vendor.js";
 const Jt = ct(null);
 function Xt() {
   return dt(Jt);

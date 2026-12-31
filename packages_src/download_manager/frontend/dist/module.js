@@ -1,11 +1,11 @@
 var to = Object.defineProperty;
 var oo = (e, o, r) => o in e ? to(e, o, { enumerable: !0, configurable: !0, writable: !0, value: r }) : e[o] = r;
 var W = (e, o, r) => oo(e, typeof o != "symbol" ? o + "" : o, r);
-import { jsx as a, jsxs as c, Fragment as Ye } from "react/jsx-runtime";
-import { createContext as wt, useContext as vt, useState as m, useEffect as ue, useRef as kt, useLayoutEffect as ro, useMemo as no, useCallback as ht } from "react";
-import { useOutletContext as ao } from "react-router-dom";
-import * as T from "lucide-react";
-import { createPortal as lo } from "react-dom";
+import { jsx as a, jsxs as c, Fragment as Ye } from "/assets/react-vendor.js";
+import { createContext as wt, useContext as vt, useState as m, useEffect as ue, useRef as kt, useLayoutEffect as ro, useMemo as no, useCallback as ht } from "/assets/react-vendor.js";
+import { useOutletContext as ao } from "/assets/router-vendor.js";
+import * as T from "/assets/lucide-vendor.js";
+import { createPortal as lo } from "/assets/react-dom-vendor.js";
 const so = wt(null);
 function io() {
   return vt(so);
