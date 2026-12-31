@@ -1,11 +1,11 @@
 var Nt = Object.defineProperty;
 var kt = (e, n, o) => n in e ? Nt(e, n, { enumerable: !0, configurable: !0, writable: !0, value: o }) : e[n] = o;
 var $ = (e, n, o) => kt(e, typeof n != "symbol" ? n + "" : n, o);
-import { jsx as s, jsxs as c, Fragment as ge } from "react/jsx-runtime";
-import { createContext as Ge, useContext as Ze, useState as S, useEffect as ke, useRef as Ct, useLayoutEffect as _t, useCallback as oe } from "react";
-import { useOutletContext as St } from "react-router-dom";
-import * as j from "lucide-react";
-import { createPortal as Tt } from "react-dom";
+import { jsx as s, jsxs as c, Fragment as ge } from "/assets/react-vendor.js";
+import { createContext as Ge, useContext as Ze, useState as S, useEffect as ke, useRef as Ct, useLayoutEffect as _t, useCallback as oe } from "/assets/react-vendor.js";
+import { useOutletContext as St } from "/assets/router-vendor.js";
+import * as j from "/assets/lucide-vendor.js";
+import { createPortal as Tt } from "/assets/react-dom-vendor.js";
 const At = Ge(null);
 function Dt() {
   return Ze(At);

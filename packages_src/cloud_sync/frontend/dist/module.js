@@ -1,8 +1,8 @@
-import { jsx as o, jsxs as i, Fragment as te } from "react/jsx-runtime";
-import { createContext as Ue, useContext as $e, useState as x, useEffect as ce, useRef as Ve, useLayoutEffect as dt, useCallback as ue, useMemo as Le } from "react";
-import { useOutletContext as ut } from "react-router-dom";
-import * as _ from "lucide-react";
-import { createPortal as pt } from "react-dom";
+import { jsx as o, jsxs as i, Fragment as te } from "/assets/react-vendor.js";
+import { createContext as Ue, useContext as $e, useState as x, useEffect as ce, useRef as Ve, useLayoutEffect as dt, useCallback as ue, useMemo as Le } from "/assets/react-vendor.js";
+import { useOutletContext as ut } from "/assets/router-vendor.js";
+import * as _ from "/assets/lucide-vendor.js";
+import { createPortal as pt } from "/assets/react-dom-vendor.js";
 const ht = Ue(null);
 function mt() {
   return $e(ht);

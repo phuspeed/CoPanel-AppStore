@@ -1,10 +1,10 @@
 var Oe = Object.defineProperty;
 var Fe = (e, t, r) => t in e ? Oe(e, t, { enumerable: !0, configurable: !0, writable: !0, value: r }) : e[t] = r;
 var R = (e, t, r) => Fe(e, typeof t != "symbol" ? t + "" : t, r);
-import { jsx as f, jsxs as P } from "react/jsx-runtime";
-import { createContext as Ce, useContext as ke, useState as L, useRef as re, useCallback as ue, useEffect as ae } from "react";
-import { useOutletContext as We } from "react-router-dom";
-import * as le from "lucide-react";
+import { jsx as f, jsxs as P } from "/assets/react-vendor.js";
+import { createContext as Ce, useContext as ke, useState as L, useRef as re, useCallback as ue, useEffect as ae } from "/assets/react-vendor.js";
+import { useOutletContext as We } from "/assets/router-vendor.js";
+import * as le from "/assets/lucide-vendor.js";
 const Ge = Ce(null);
 function Ue() {
   return ke(Ge);

@@ -1,11 +1,11 @@
 var bt = Object.defineProperty;
 var gt = (e, t, r) => t in e ? bt(e, t, { enumerable: !0, configurable: !0, writable: !0, value: r }) : e[t] = r;
 var O = (e, t, r) => gt(e, typeof t != "symbol" ? t + "" : t, r);
-import { jsx as s, jsxs as u, Fragment as He } from "react/jsx-runtime";
-import { createContext as Ve, useContext as Ke, useState as C, useEffect as ge, useRef as yt, useLayoutEffect as xt, useMemo as Re, useCallback as Oe } from "react";
-import { useOutletContext as wt, Link as vt } from "react-router-dom";
-import * as v from "lucide-react";
-import { createPortal as kt } from "react-dom";
+import { jsx as s, jsxs as u, Fragment as He } from "/assets/react-vendor.js";
+import { createContext as Ve, useContext as Ke, useState as C, useEffect as ge, useRef as yt, useLayoutEffect as xt, useMemo as Re, useCallback as Oe } from "/assets/react-vendor.js";
+import { useOutletContext as wt, Link as vt } from "/assets/router-vendor.js";
+import * as v from "/assets/lucide-vendor.js";
+import { createPortal as kt } from "/assets/react-dom-vendor.js";
 const Nt = Ve(null);
 function Ct() {
   return Ke(Nt);

@@ -1,11 +1,11 @@
 var dr = Object.defineProperty;
 var ur = (e, t, n) => t in e ? dr(e, t, { enumerable: !0, configurable: !0, writable: !0, value: n }) : e[t] = n;
 var M = (e, t, n) => ur(e, typeof t != "symbol" ? t + "" : t, n);
-import { jsx as s, jsxs as u, Fragment as kt } from "react/jsx-runtime";
-import { createContext as Ct, useContext as St, useState as g, useEffect as Y, useRef as Tt, useLayoutEffect as hr, useMemo as Ge, useCallback as de } from "react";
-import { useOutletContext as mr } from "react-router-dom";
-import * as y from "lucide-react";
-import { createPortal as pr } from "react-dom";
+import { jsx as s, jsxs as u, Fragment as kt } from "/assets/react-vendor.js";
+import { createContext as Ct, useContext as St, useState as g, useEffect as Y, useRef as Tt, useLayoutEffect as hr, useMemo as Ge, useCallback as de } from "/assets/react-vendor.js";
+import { useOutletContext as mr } from "/assets/router-vendor.js";
+import * as y from "/assets/lucide-vendor.js";
+import { createPortal as pr } from "/assets/react-dom-vendor.js";
 const fr = Ct(null);
 function br() {
   return St(fr);

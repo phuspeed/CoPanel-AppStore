@@ -112,6 +112,15 @@ def build_module_prebuilt(mod_name: str, version: str) -> Path:
         else:
             raise FileNotFoundError(f"Build did not emit module.js in {out_dir}")
 
+    import importlib.util
+    rewrite_path = Path(__file__).resolve().parent / "rewrite_extension_imports.py"
+    spec = importlib.util.spec_from_file_location("rewrite_extension_imports", rewrite_path)
+    rewrite = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rewrite)
+    leftover = rewrite.rewrite_file(module_js)
+    if leftover:
+        raise RuntimeError("Bundle still has bare specifier(s): " + ", ".join(sorted(set(leftover))))
+
     print(f"Prebuilt bundle ready: {out_dir}")
     return out_dir
 

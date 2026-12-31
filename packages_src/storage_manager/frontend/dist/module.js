@@ -1,8 +1,8 @@
-import { jsx as e, jsxs as r, Fragment as J } from "react/jsx-runtime";
-import { createContext as fa, useContext as va, useState as p, useEffect as Le, useRef as Kt, useLayoutEffect as Ua, useCallback as K, useMemo as fe } from "react";
-import { useOutletContext as qa } from "react-router-dom";
-import * as $ from "lucide-react";
-import { createPortal as Qa } from "react-dom";
+import { jsx as e, jsxs as r, Fragment as J } from "/assets/react-vendor.js";
+import { createContext as fa, useContext as va, useState as p, useEffect as Le, useRef as Kt, useLayoutEffect as Ua, useCallback as K, useMemo as fe } from "/assets/react-vendor.js";
+import { useOutletContext as qa } from "/assets/router-vendor.js";
+import * as $ from "/assets/lucide-vendor.js";
+import { createPortal as Qa } from "/assets/react-dom-vendor.js";
 const Xa = fa(null);
 function Ya() {
   return va(Xa);
