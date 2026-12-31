@@ -36,6 +36,7 @@ from .aria2_engine import (
     read_aria2_log_tail,
 )
 from . import filenames
+from . import ytdlp_tool
 from .google_oauth import GoogleOAuthService
 
 logger = logging.getLogger(__name__)
@@ -221,6 +222,7 @@ def _row_to_task(row: sqlite3.Row) -> Dict[str, Any]:
         "completed_at": row["completed_at"],
         "created_by": row["created_by"],
         "meta": meta,
+        "eta": meta.get("eta"),
     }
 
 
@@ -334,8 +336,7 @@ def detect_url(url: str) -> Dict[str, Any]:
         fid = m.group(1) if m else (drive_id or _extract_google_id(raw))
         return {"source_type": "google_drive", "file_id": fid}
     
-    yt_dlp_domains = ["youtube.com", "youtu.be", "tiktok.com", "facebook.com", "fb.watch", "twitter.com", "x.com", "instagram.com"]
-    if any(d in raw.lower() for d in yt_dlp_domains):
+    if ytdlp_tool.is_media_url(raw):
         return {"source_type": "yt_dlp"}
 
     hosting = match_file_hosting(raw)
@@ -668,6 +669,18 @@ def create_task(data: Dict[str, Any], username: str = "") -> Dict[str, Any]:
     if source_type in ("direct", "google_drive", "file_hosting"):
         detected = {**detected, "filename_auto": not bool(custom_name)}
         name = filenames.sanitize_filename(name) or f"download_{int(time.time())}"
+    if source_type == "yt_dlp":
+        ytdlp_tool.validate_http_url(url)
+        options = ytdlp_tool.normalize_media_options(
+            data.get("media_mode"),
+            data.get("media_quality"),
+            data.get("audio_bitrate"),
+        )
+        detected = {**detected, **options}
+        title = (data.get("media_title") or "").strip()
+        if title and not custom_name:
+            ext = ".mp3" if options["media_mode"] == "audio" else ".mp4"
+            name = filenames.sanitize_filename(title + ext) or name
 
     task_id = str(uuid.uuid4())
     now = _utc_now()
@@ -758,6 +771,7 @@ def delete_task(task_id: str) -> bool:
     task = get_task(task_id)
     if not task:
         return False
+    _stop_ytdlp_process(task_id)
     gid = (task.get("meta") or {}).get("aria2_gid")
     if gid:
         engine = _get_aria2()
@@ -805,6 +819,8 @@ def set_task_status(task_id: str, status: str) -> Optional[Dict[str, Any]]:
                 engine.remove(gid)
         except Exception:
             pass
+    if task.get("source_type") == "yt_dlp" and status in ("pause", "stop"):
+        _stop_ytdlp_process(task_id)
     if status == "resume":
         ensure_worker()
     _update_task(task_id, status=new_status)
@@ -1468,74 +1484,151 @@ def _run_torrent_download(task_id: str, task: Dict[str, Any]) -> None:
     )
 
 
-def _run_yt_dlp_download(task_id: str, task: Dict[str, Any]) -> None:
+_ytdlp_procs: Dict[str, subprocess.Popen] = {}
+_ytdlp_procs_lock = threading.Lock()
+
+
+def _stop_ytdlp_process(task_id: str) -> None:
+    with _ytdlp_procs_lock:
+        proc = _ytdlp_procs.get(task_id)
+    if not proc or proc.poll() is not None:
+        return
     try:
-        import yt_dlp
-    except ImportError:
-        raise RuntimeError("yt-dlp is not installed")
-
-    url = task["source_url"] or ""
-    dest_dir = Path(task["destination"])
-    dest_dir.mkdir(parents=True, exist_ok=True)
-
-    last_tick = [time.time()]
-
-    def progress_hook(d: Dict[str, Any]) -> None:
-        if d.get("status") == "downloading":
-            now = time.time()
-            if now - last_tick[0] >= 1.0:
-                last_tick[0] = now
-                downloaded = d.get("downloaded_bytes", 0)
-                total = d.get("total_bytes") or d.get("total_bytes_estimate", 0)
-                speed = d.get("speed", 0)
-                if speed is None:
-                    speed = 0
-                prog = (downloaded / total * 100) if total else 0.0
-
-                cur = get_task(task_id)
-                if not cur or cur["status"] in ("paused", "stopped"):
-                    raise ValueError("Task stopped by user")
-
-                _update_task(
-                    task_id,
-                    downloaded_bytes=downloaded,
-                    total_bytes=total,
-                    download_speed=int(speed),
-                    progress=round(prog, 1),
-                )
-
-    ydl_opts = {
-        "paths": {"home": str(dest_dir)},
-        "outtmpl": "%(title)s.%(ext)s",
-        "format": "bestvideo[ext=mp4]+bestaudio[ext=m4a]/best[ext=mp4]/best",
-        "merge_output_format": "mp4",
-        "progress_hooks": [progress_hook],
-        "quiet": True,
-        "no_warnings": True,
-        "noplaylist": True,
-    }
-
-    _update_task(task_id, status="downloading")
-
-    with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+        os.killpg(proc.pid, 15)
+    except OSError:
         try:
-            info = ydl.extract_info(url, download=False)
-            if info and info.get("title"):
-                title = info["title"]
-                ext = info.get("ext", "mp4")
-                _update_task(task_id, name=f"{title}.{ext}")
-        except Exception:
+            proc.terminate()
+        except OSError:
             pass
 
-        ydl.download([url])
 
+def _run_yt_dlp_download(task_id: str, task: Dict[str, Any]) -> None:
+    url = ytdlp_tool.validate_http_url(task.get("source_url") or "")
+    dest_dir = Path(task["destination"])
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    staging = Path(task.get("temp_path") or (dest_dir / f".copanel-{task_id}"))
+    staging.mkdir(parents=True, exist_ok=True)
+
+    meta = dict(task.get("meta") or {})
+    options = ytdlp_tool.normalize_media_options(
+        meta.get("media_mode"),
+        meta.get("media_quality"),
+        meta.get("audio_bitrate"),
+    )
+    _update_task(task_id, status="connecting", error_message=None)
+
+    try:
+        binary = ytdlp_tool.ensure_binary(CONFIG_DIR)
+    except Exception as exc:
+        raise RuntimeError(f"Could not install yt-dlp: {exc}") from exc
+
+    ffmpeg_ok = bool(ytdlp_tool.ffmpeg_path())
+    if options["media_mode"] == "audio" and not ffmpeg_ok:
+        raise RuntimeError("ffmpeg is required to save MP3 audio. Install ffmpeg from Download Manager settings.")
+
+    title = ""
+    try:
+        info = ytdlp_tool.probe(CONFIG_DIR, url)
+        title = info.get("title") or ""
+    except Exception:
+        title = ""
+
+    ext = ".mp3" if options["media_mode"] == "audio" else ".mp4"
+    base = filenames.sanitize_filename((title or task.get("name") or "video") + ext) or f"video_{int(time.time())}{ext}"
+    with _name_lock:
+        chosen = _available_name(task_id, dest_dir, base)
+        meta = dict((get_task(task_id) or task).get("meta") or {})
+        meta.update({**options, "filename_base": base, "filename_reserved": True, "media_title": title})
+        _update_task(task_id, name=chosen, meta=json.dumps(meta), status="downloading")
+
+    cmd = ytdlp_tool.download_command(
+        binary,
+        url,
+        staging,
+        options["media_mode"],
+        options["media_quality"],
+        options["audio_bitrate"],
+        ffmpeg_ok,
+    )
+    proc = subprocess.Popen(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        start_new_session=True,
+    )
+    with _ytdlp_procs_lock:
+        _ytdlp_procs[task_id] = proc
+
+    last_lines: List[str] = []
+    try:
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            line = line.strip()
+            if line:
+                last_lines.append(line)
+                last_lines = last_lines[-8:]
+            parsed = ytdlp_tool.parse_progress_line(line)
+            cur = get_task(task_id)
+            if not cur or cur["status"] in ("paused", "stopped"):
+                _stop_ytdlp_process(task_id)
+                break
+            if parsed:
+                fields: Dict[str, Any] = {
+                    "downloaded_bytes": parsed["downloaded_bytes"],
+                    "total_bytes": parsed["total_bytes"],
+                    "download_speed": parsed["download_speed"],
+                    "progress": parsed["progress"],
+                }
+                meta = dict(cur.get("meta") or {})
+                meta["eta"] = parsed["eta"]
+                fields["meta"] = json.dumps(meta)
+                _update_task(task_id, **fields)
+        code = proc.wait(timeout=30)
+    finally:
+        with _ytdlp_procs_lock:
+            _ytdlp_procs.pop(task_id, None)
+
+    cur = get_task(task_id)
+    if not cur or cur["status"] in ("paused", "stopped"):
+        return
+    if code != 0:
+        detail = next((ln for ln in reversed(last_lines) if ln and not ln.startswith("COPANEL|")), "yt-dlp failed")
+        raise RuntimeError(detail[:400])
+
+    produced = [
+        p for p in staging.iterdir()
+        if p.is_file() and not p.name.endswith((".part", ".ytdl", ".temp"))
+    ]
+    if not produced:
+        raise RuntimeError("yt-dlp finished but no file was saved")
+    produced.sort(key=lambda p: p.stat().st_size, reverse=True)
+    media = produced[0]
+    actual_ext = media.suffix.lower() or ext
+    current = get_task(task_id) or cur
+    base_name = filenames.sanitize_filename(Path(current["name"]).stem + actual_ext) or current["name"]
+    if base_name != current["name"]:
+        with _name_lock:
+            chosen = _available_name(task_id, dest_dir, base_name)
+            _update_task(task_id, name=chosen)
+            current = get_task(task_id) or current
+
+    final_path = _publish_download(media, dest_dir, task_id, current)
+    size = final_path.stat().st_size
+    done_meta = dict((get_task(task_id) or current).get("meta") or {})
+    done_meta["eta"] = 0
     _update_task(
         task_id,
+        name=final_path.name,
         status="completed",
-        progress=100.0,
+        downloaded_bytes=size,
+        total_bytes=size,
         download_speed=0,
+        progress=100.0,
         completed_at=_utc_now(),
+        meta=json.dumps(done_meta),
     )
+    _cleanup_temp(str(staging))
 
 
 def _run_aria2_http(

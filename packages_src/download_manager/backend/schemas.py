@@ -68,6 +68,10 @@ class CreateTaskRequest(BaseModel):
     file_hosting_id: Optional[str] = None
     account_id: Optional[str] = None
     filename: Optional[str] = None
+    media_mode: Optional[str] = None
+    media_quality: Optional[str] = None
+    audio_bitrate: Optional[str] = None
+    media_title: Optional[str] = None
 
 
 class CreateHostingProfileRequest(BaseModel):
@@ -114,3 +118,7 @@ class DetectUrlRequest(BaseModel):
 
 class BrowseFolderRequest(BaseModel):
     path: str = ""
+
+
+class MediaProbeRequest(BaseModel):
+    url: str = Field(..., min_length=1)
