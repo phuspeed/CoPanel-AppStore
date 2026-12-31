@@ -13,6 +13,7 @@ from core.audit import record_audit
 from core.auth import require_module
 
 from . import logic
+from . import ytdlp_tool
 from ._oauth_page import oauth_result_page, safe_error_code
 from .google_oauth import GoogleOAuthService, GoogleOAuthStore
 from .schemas import (
@@ -20,6 +21,7 @@ from .schemas import (
     CreateHostingProfileRequest,
     CreateTaskRequest,
     DetectUrlRequest,
+    MediaProbeRequest,
     GoogleOAuthStartRequest,
     SaveSettingsRequest,
     UpdateHostingAccountRequest,
@@ -194,6 +196,52 @@ def clear_completed(
                 count += 1
     record_audit("download.clear_completed", module="download_manager", actor=user.get("username"), meta={"count": count})
     return ok({"deleted": count})
+
+
+
+@router.post("/media/probe")
+def media_probe(
+    req: MediaProbeRequest,
+    user: Dict[str, Any] = Depends(require_module("download_manager")),
+) -> Dict[str, Any]:
+    try:
+        return ok(ytdlp_tool.probe(logic.CONFIG_DIR, req.url))
+    except ValueError as exc:
+        raise ApiError("VALIDATION_ERROR", str(exc), http_status=400)
+    except Exception as exc:
+        raise ApiError("PROBE_FAILED", str(exc), http_status=400)
+
+
+@router.get("/ytdlp/status")
+def ytdlp_status(
+    user: Dict[str, Any] = Depends(require_module("download_manager")),
+) -> Dict[str, Any]:
+    return ok(ytdlp_tool.status(logic.CONFIG_DIR, check_latest=True))
+
+
+@router.post("/ytdlp/update")
+def ytdlp_update(
+    user: Dict[str, Any] = Depends(require_module("download_manager")),
+) -> Dict[str, Any]:
+    if not _is_admin(user):
+        raise ApiError("FORBIDDEN", "Only an administrator can update yt-dlp.", http_status=403)
+    state = ytdlp_tool.start_update(logic.CONFIG_DIR)
+    record_audit("download.ytdlp_update", module="download_manager", actor=user.get("username"))
+    return ok(state)
+
+
+@router.post("/ffmpeg/install")
+def ffmpeg_install(
+    user: Dict[str, Any] = Depends(require_module("download_manager")),
+) -> Dict[str, Any]:
+    if not _is_admin(user):
+        raise ApiError("FORBIDDEN", "Only an administrator can install ffmpeg.", http_status=403)
+    try:
+        state = ytdlp_tool.start_ffmpeg_install()
+    except RuntimeError as exc:
+        raise ApiError("INSTALL_FAILED", str(exc), http_status=400)
+    record_audit("download.ffmpeg_install", module="download_manager", actor=user.get("username"))
+    return ok(state)
 
 
 @router.get("/tasks/{task_id}")

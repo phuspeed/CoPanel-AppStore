@@ -10,7 +10,7 @@ import * as Icons from 'lucide-react';
 import { api } from '../../core/platform';
 
 type FilterKey = 'all' | 'downloading' | 'completed' | 'active' | 'inactive' | 'stopped';
-type SettingsTab = 'general' | 'location' | 'file-hosting' | 'google' | 'aria2';
+type SettingsTab = 'general' | 'location' | 'file-hosting' | 'google' | 'aria2' | 'ytdlp';
 type DetailTab = 'general' | 'transfer';
 
 interface Task {
@@ -29,6 +29,8 @@ interface Task {
   created_at: string;
   completed_at?: string;
   created_by?: string;
+  eta?: number | null;
+  meta?: { eta?: number | null };
 }
 
 interface Settings {
@@ -147,6 +149,22 @@ function StatusIcon({ status }: { status: string }) {
   return <Icons.Clock className="w-4 h-4 text-slate-400" />;
 }
 
+
+function localizeToolMessage(message: string, language: string): string {
+  if (language !== 'vi' || !message) return message;
+  const installed = message.match(/^yt-dlp (.+) is installed$/);
+  if (installed) return 'Đã cài yt-dlp ' + installed[1];
+  const map: Record<string, string> = {
+    'Updating yt-dlp…': 'Đang cập nhật yt-dlp…',
+    'yt-dlp update failed': 'Cập nhật yt-dlp thất bại',
+    'ffmpeg is installed': 'Đã cài ffmpeg',
+    'ffmpeg is already installed': 'ffmpeg đã được cài',
+    'Installing ffmpeg…': 'Đang cài ffmpeg…',
+    'ffmpeg install failed': 'Cài ffmpeg thất bại',
+  };
+  return map[message] || message;
+}
+
 export default function DownloadManager() {
   const { theme, language } = useAppShellContext();
   const isDark = theme === 'dark';
@@ -220,6 +238,28 @@ export default function DownloadManager() {
             accountPass: 'Mật khẩu',
             accountApiKey: 'API key',
             accountCookie: 'Cookie',
+            tabYtdlp: 'yt-dlp',
+            ytdlpInstalled: 'Phiên bản đang cài',
+            ytdlpLatest: 'Phiên bản mới nhất',
+            ytdlpMissing: 'Chưa cài',
+            ytdlpUpdate: 'Cập nhật yt-dlp',
+            ytdlpInstall: 'Cài yt-dlp',
+            ytdlpUpdating: 'Đang cập nhật…',
+            ytdlpHint: 'yt-dlp được cài riêng trong thư mục dữ liệu của Download Manager, không đụng tới Python hệ thống.',
+            ffmpegOk: 'ffmpeg đã sẵn sàng (cần để ghép video và xuất MP3).',
+            ffmpegMissing: 'Chưa có ffmpeg. Video sẽ dùng bản có sẵn không cần ghép. MP3 cần ffmpeg.',
+            ffmpegInstall: 'Cài ffmpeg',
+            ffmpegInstalling: 'Đang cài ffmpeg…',
+            mediaTitle: 'Tiêu đề',
+            mediaDuration: 'Thời lượng',
+            mediaVideo: 'Video',
+            mediaAudio: 'Chỉ âm thanh MP3',
+            mediaQuality: 'Chất lượng',
+            mediaBest: 'Tốt nhất',
+            mediaBitrate: 'Bitrate MP3',
+            mediaProbe: 'Đang đọc thông tin video…',
+            mediaPlaylist: 'Chỉ tải một video, không tải cả playlist.',
+            colEta: 'ETA',
           }
         : {
             title: 'Download Manager',
@@ -287,6 +327,28 @@ export default function DownloadManager() {
             accountPass: 'Password',
             accountApiKey: 'API key',
             accountCookie: 'Cookie',
+            tabYtdlp: 'yt-dlp',
+            ytdlpInstalled: 'Installed version',
+            ytdlpLatest: 'Latest version',
+            ytdlpMissing: 'Not installed',
+            ytdlpUpdate: 'Update yt-dlp',
+            ytdlpInstall: 'Install yt-dlp',
+            ytdlpUpdating: 'Updating…',
+            ytdlpHint: 'yt-dlp is kept in the Download Manager data folder and does not change system Python.',
+            ffmpegOk: 'ffmpeg is available (needed to merge video and to save MP3).',
+            ffmpegMissing: 'ffmpeg is missing. Video falls back to a format that does not need merging. MP3 needs ffmpeg.',
+            ffmpegInstall: 'Install ffmpeg',
+            ffmpegInstalling: 'Installing ffmpeg…',
+            mediaTitle: 'Title',
+            mediaDuration: 'Duration',
+            mediaVideo: 'Video',
+            mediaAudio: 'Audio only (MP3)',
+            mediaQuality: 'Quality',
+            mediaBest: 'Best',
+            mediaBitrate: 'MP3 bitrate',
+            mediaProbe: 'Reading video information…',
+            mediaPlaylist: 'Only this video is downloaded, not the whole playlist.',
+            colEta: 'ETA',
           },
     [language],
   );
@@ -311,6 +373,28 @@ export default function DownloadManager() {
   const [addOpen, setAddOpen] = useState(false);
   const [addUrl, setAddUrl] = useState('');
   const [detected, setDetected] = useState<{ source_type: string; file_hosting_name?: string } | null>(null);
+  const [media, setMedia] = useState<{
+    title: string;
+    duration: number | null;
+    thumbnail: string;
+    qualities: string[];
+    ffmpeg_available: boolean;
+  } | null>(null);
+  const [mediaLoading, setMediaLoading] = useState(false);
+  const [mediaError, setMediaError] = useState<string | null>(null);
+  const [mediaMode, setMediaMode] = useState<'video' | 'audio'>('video');
+  const [mediaQuality, setMediaQuality] = useState('best');
+  const [audioBitrate, setAudioBitrate] = useState('192');
+  const [ytdlp, setYtdlp] = useState<{
+    installed: boolean;
+    installed_version: string;
+    latest_version: string;
+    update_available: boolean;
+    ffmpeg_available: boolean;
+    package_manager: string;
+    update?: { running: boolean; ok: boolean | null; message: string };
+    ffmpeg_install?: { running: boolean; ok: boolean | null; message: string };
+  } | null>(null);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
@@ -393,11 +477,105 @@ export default function DownloadManager() {
     }
   }, [addUrl]);
 
+  useEffect(() => {
+    if (!addOpen || detected?.source_type !== 'yt_dlp' || addUrl.trim().length < 8) {
+      setMedia(null);
+      setMediaError(null);
+      setMediaLoading(false);
+      return;
+    }
+    let cancelled = false;
+    setMediaLoading(true);
+    setMediaError(null);
+    api<{
+      title: string;
+      duration: number | null;
+      thumbnail: string;
+      qualities: string[];
+      ffmpeg_available: boolean;
+    }>('/api/download_manager/media/probe', { method: 'POST', body: { url: addUrl.trim() } })
+      .then((info) => {
+        if (cancelled) return;
+        setMedia(info);
+        setMediaQuality((q) => (info.qualities?.includes(q) ? q : 'best'));
+      })
+      .catch((e: any) => {
+        if (!cancelled) {
+          setMedia(null);
+          setMediaError(e.message || String(e));
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setMediaLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [addOpen, addUrl, detected?.source_type]);
+
+  async function loadYtdlp() {
+    try {
+      const info = await api<NonNullable<typeof ytdlp>>('/api/download_manager/ytdlp/status');
+      setYtdlp(info);
+    } catch {
+      setYtdlp(null);
+    }
+  }
+
+  async function updateYtdlp() {
+    try {
+      await api('/api/download_manager/ytdlp/update', { method: 'POST' });
+      await loadYtdlp();
+    } catch (e: any) {
+      setError(e.message);
+    }
+  }
+
+  async function installFfmpeg() {
+    try {
+      await api('/api/download_manager/ffmpeg/install', { method: 'POST' });
+      await loadYtdlp();
+    } catch (e: any) {
+      setError(e.message);
+    }
+  }
+
+  useEffect(() => {
+    if (!settingsOpen || settingsTab !== 'ytdlp') return;
+    loadYtdlp();
+    const id = window.setInterval(loadYtdlp, 2000);
+    return () => window.clearInterval(id);
+  }, [settingsOpen, settingsTab]);
+
+  function fmtDuration(sec: number | null | undefined): string {
+    if (sec == null || !Number.isFinite(sec)) return '—';
+    const total = Math.max(0, Math.round(sec));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const r = total % 60;
+    const mm = String(m).padStart(2, '0');
+    const rr = String(r).padStart(2, '0');
+    return h ? h + ':' + mm + ':' + rr : m + ':' + rr;
+  }
+
+  function fmtEta(task: Task): string {
+    const eta = task.eta ?? task.meta?.eta;
+    if (task.status !== 'downloading' || eta == null || eta < 0) return '—';
+    return fmtDuration(eta);
+  }
+
   async function handleAddTask() {
     if (!addUrl.trim()) return;
     setError(null);
     try {
-      await api('/api/download_manager/tasks', { method: 'POST', body: { url: addUrl.trim() } });
+      const body: Record<string, string> = { url: addUrl.trim() };
+      if (detected?.source_type === 'yt_dlp') {
+        body.media_mode = mediaMode;
+        body.media_quality = mediaQuality;
+        body.audio_bitrate = audioBitrate;
+        if (media?.title) body.media_title = media.title;
+      }
+      await api('/api/download_manager/tasks', { method: 'POST', body });
       setAddUrl('');
       setAddOpen(false);
       loadTasks();
@@ -699,6 +877,7 @@ export default function DownloadManager() {
                     <th className="text-right p-2 font-medium w-24">{t.colDownloaded}</th>
                     <th className="text-left p-2 font-medium w-36">{t.colProgress}</th>
                     <th className="text-right p-2 font-medium w-28">{t.colSpeed}</th>
+                    <th className="text-right p-2 font-medium w-16">{t.colEta}</th>
                     <th className="text-left p-2 font-medium w-28">{t.colStatus}</th>
                     <th className="text-left p-2 font-medium">{t.colDest}</th>
                   </tr>
@@ -735,6 +914,7 @@ export default function DownloadManager() {
                         </div>
                       </td>
                       <td className="p-2 text-right tabular-nums text-xs">{fmtSpeed(task.download_speed)}</td>
+                      <td className="p-2 text-right tabular-nums text-xs">{fmtEta(task)}</td>
                       <td className={`p-2 capitalize text-xs ${statusColor(task.status)}`}>{task.status}</td>
                       <td className={`p-2 truncate max-w-[10rem] text-xs ${muted}`} title={task.destination}>
                         {task.destination}
@@ -808,11 +988,54 @@ export default function DownloadManager() {
             onChange={(e) => setAddUrl(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleAddTask()}
           />
-          {detected && (
+          {detected && detected.source_type !== 'yt_dlp' && (
             <p className={`text-xs mb-3 ${muted}`}>
               Detected: <span className="font-medium">{detected.source_type}</span>
               {detected.file_hosting_name ? ` → ${detected.file_hosting_name}` : ''}
             </p>
+          )}
+
+          {detected?.source_type === 'yt_dlp' && (
+            <div className={`mb-3 rounded border p-3 ${isDark ? 'border-slate-600 bg-slate-800/60' : 'border-slate-200 bg-slate-50'}`}>
+              {mediaLoading && <p className={`text-sm ${muted}`}>{t.mediaProbe}</p>}
+              {mediaError && <p className="text-sm text-red-500">{mediaError}</p>}
+              {media && (
+                <div className="flex gap-3">
+                  {media.thumbnail ? (
+                    <img src={media.thumbnail} alt="" className="w-36 h-20 object-cover rounded shrink-0" />
+                  ) : null}
+                  <div className="min-w-0 flex-1">
+                    <div className="text-sm font-medium truncate" title={media.title}>{media.title}</div>
+                    <div className={`text-xs mt-1 ${muted}`}>{t.mediaDuration}: {fmtDuration(media.duration)}</div>
+                    <div className={`text-xs mt-1 ${muted}`}>{t.mediaPlaylist}</div>
+                  </div>
+                </div>
+              )}
+              <div className="mt-3 flex gap-2">
+                <button type="button" onClick={() => setMediaMode('video')} className={`px-3 py-1.5 text-sm rounded border ${mediaMode === 'video' ? 'bg-blue-600 text-white border-blue-600' : btn}`}>{t.mediaVideo}</button>
+                <button type="button" onClick={() => setMediaMode('audio')} className={`px-3 py-1.5 text-sm rounded border ${mediaMode === 'audio' ? 'bg-blue-600 text-white border-blue-600' : btn}`}>{t.mediaAudio}</button>
+              </div>
+              {mediaMode === 'video' ? (
+                <label className="block mt-3 text-sm">
+                  <span className={muted}>{t.mediaQuality}</span>
+                  <select className={`mt-1 w-full px-2 py-1.5 rounded border ${isDark ? 'bg-slate-800 border-slate-600' : 'bg-white border-slate-300'}`} value={mediaQuality} onChange={(e) => setMediaQuality(e.target.value)}>
+                    {(media?.qualities?.length ? media.qualities : ['best']).map((q) => (
+                      <option key={q} value={q}>{q === 'best' ? t.mediaBest : q + 'p'}</option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <label className="block mt-3 text-sm">
+                  <span className={muted}>{t.mediaBitrate}</span>
+                  <select className={`mt-1 w-full px-2 py-1.5 rounded border ${isDark ? 'bg-slate-800 border-slate-600' : 'bg-white border-slate-300'}`} value={audioBitrate} onChange={(e) => setAudioBitrate(e.target.value)}>
+                    {['128', '192', '320'].map((b) => (
+                      <option key={b} value={b}>{b} kbps</option>
+                    ))}
+                  </select>
+                  {media && !media.ffmpeg_available && <p className="text-xs text-amber-500 mt-1">{t.ffmpegMissing}</p>}
+                </label>
+              )}
+            </div>
           )}
           <div className="flex justify-end gap-2">
             <button type="button" onClick={() => setAddOpen(false)} className={`px-4 py-2 rounded border ${btn}`}>
@@ -830,7 +1053,7 @@ export default function DownloadManager() {
         <WindowModal open={settingsOpen} onClose={() => setSettingsOpen(false)} title={t.settings} maxWidth="2xl" className="max-w-3xl">
           <div className="p-4 flex gap-4 min-h-[360px]">
             <div className={`w-44 shrink-0 border-r pr-3 ${isDark ? 'border-slate-700' : 'border-slate-200'}`}>
-              {(['general', 'location', 'file-hosting', 'google', 'aria2'] as SettingsTab[]).map((tab) => (
+              {(['general', 'location', 'file-hosting', 'google', 'aria2', 'ytdlp'] as SettingsTab[]).map((tab) => (
                 <button
                   key={tab}
                   type="button"
@@ -845,6 +1068,8 @@ export default function DownloadManager() {
                       ? t.destFolder
                       : tab === 'file-hosting'
                         ? t.fileHosting
+                        : tab === 'ytdlp'
+                          ? t.tabYtdlp
                         : tab === 'google'
                           ? t.googleOAuth
                           : t.aria2Rpc}
@@ -1090,6 +1315,44 @@ export default function DownloadManager() {
                   </button>
                 </div>
               )}
+
+              {settingsTab === 'ytdlp' && (
+                <div className="space-y-4">
+                  <p className={`text-sm ${muted}`}>{t.ytdlpHint}</p>
+                  <div className={`rounded border p-3 text-sm space-y-1 ${isDark ? 'border-slate-600' : 'border-slate-200'}`}>
+                    <div>{t.ytdlpInstalled}: <span className="font-medium">{ytdlp?.installed_version || t.ytdlpMissing}</span></div>
+                    <div>{t.ytdlpLatest}: <span className="font-medium">{ytdlp?.latest_version || '—'}</span></div>
+                    {ytdlp?.update?.message && (
+                      <div className={ytdlp.update.ok === false ? 'text-red-500' : muted}>{localizeToolMessage(ytdlp.update.message, language)}</div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    disabled={!!ytdlp?.update?.running}
+                    onClick={updateYtdlp}
+                    className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    {ytdlp?.update?.running ? t.ytdlpUpdating : ytdlp?.installed ? t.ytdlpUpdate : t.ytdlpInstall}
+                  </button>
+                  <div className={`rounded border p-3 text-sm ${isDark ? 'border-slate-600' : 'border-slate-200'}`}>
+                    <p className={ytdlp?.ffmpeg_available ? 'text-emerald-500' : 'text-amber-500'}>
+                      {ytdlp?.ffmpeg_available ? t.ffmpegOk : t.ffmpegMissing}
+                    </p>
+                    {!ytdlp?.ffmpeg_available && (
+                      <button
+                        type="button"
+                        disabled={!!ytdlp?.ffmpeg_install?.running}
+                        onClick={installFfmpeg}
+                        className={`mt-2 px-3 py-1.5 rounded border ${btn}`}
+                      >
+                        {ytdlp?.ffmpeg_install?.running ? t.ffmpegInstalling : t.ffmpegInstall}
+                      </button>
+                    )}
+                    {ytdlp?.ffmpeg_install?.message && <p className={`mt-2 text-xs ${muted}`}>{localizeToolMessage(ytdlp.ffmpeg_install.message, language)}</p>}
+                  </div>
+                </div>
+              )}
+
               {settingsTab === 'aria2' && (
                 <div className="space-y-4">
                   <p className={`text-sm ${muted}`}>
