@@ -23,7 +23,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.error import HTTPError as UrlHTTPError
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 from urllib.request import Request, urlopen
 
 from .aria2_engine import (
@@ -35,6 +35,7 @@ from .aria2_engine import (
     parse_aria2_progress,
     read_aria2_log_tail,
 )
+from . import filenames
 from .google_oauth import GoogleOAuthService
 
 logger = logging.getLogger(__name__)
@@ -327,9 +328,10 @@ def detect_url(url: str) -> Dict[str, Any]:
     if GOOGLE_DRIVE_FOLDER_RE.search(raw):
         m = GOOGLE_DRIVE_FOLDER_RE.search(raw)
         return {"source_type": "google_drive_folder", "folder_id": m.group(1) if m else None}
-    if GOOGLE_DRIVE_FILE_RE.search(raw) or "docs.google.com" in raw:
+    drive_id = filenames.google_file_id(raw)
+    if GOOGLE_DRIVE_FILE_RE.search(raw) or drive_id or "docs.google.com" in raw:
         m = GOOGLE_DRIVE_FILE_RE.search(raw)
-        fid = m.group(1) if m else _extract_google_id(raw)
+        fid = m.group(1) if m else (drive_id or _extract_google_id(raw))
         return {"source_type": "google_drive", "file_id": fid}
     
     yt_dlp_domains = ["youtube.com", "youtu.be", "tiktok.com", "facebook.com", "fb.watch", "twitter.com", "x.com", "instagram.com"]
@@ -661,7 +663,11 @@ def create_task(data: Dict[str, Any], username: str = "") -> Dict[str, Any]:
     destination = (data.get("destination") or settings["destination_folder"]).strip()
     temp_folder = settings["temp_folder"]
 
-    name = (data.get("filename") or "").strip() or _guess_filename(url, source_type)
+    custom_name = (data.get("filename") or "").strip()
+    name = custom_name or _guess_filename(url, source_type)
+    if source_type in ("direct", "google_drive", "file_hosting"):
+        detected = {**detected, "filename_auto": not bool(custom_name)}
+        name = filenames.sanitize_filename(name) or f"download_{int(time.time())}"
 
     task_id = str(uuid.uuid4())
     now = _utc_now()
@@ -745,9 +751,7 @@ def _guess_filename(url: str, source_type: str) -> str:
         return Path(url).stem or f"torrent_{int(time.time())}"
     if source_type.startswith("google"):
         return f"google_{source_type}_{int(time.time())}"
-    path = urlparse(url).path
-    base = Path(path).name
-    return base or f"download_{int(time.time())}"
+    return filenames.filename_from_url(url) or f"download_{int(time.time())}"
 
 
 def delete_task(task_id: str) -> bool:
@@ -867,7 +871,7 @@ def _resolve_file_hosting(task: Dict[str, Any]) -> Tuple[str, Dict[str, str]]:
         return f"file://{out_path}", {}
 
     api_cfg = profile.get("api_config") or {}
-    return _resolve_via_api(api_cfg, url, account)
+    return _resolve_via_api(api_cfg, url, account, task=task)
 
 
 def _substitute(template: str, url: str, account: Optional[Dict[str, Any]], out_path: str = "") -> str:
@@ -913,6 +917,7 @@ def _resolve_via_api(
     api_cfg: Dict[str, Any],
     url: str,
     account: Optional[Dict[str, Any]],
+    task: Optional[Dict[str, Any]] = None,
 ) -> Tuple[str, Dict[str, str]]:
     resolve_url = api_cfg.get("resolve_url", "")
     if not resolve_url:
@@ -933,6 +938,11 @@ def _resolve_via_api(
     direct = _dig_field(payload, field)
     if not direct:
         raise ValueError(f"API response missing field: {field}")
+    filename_field = api_cfg.get("filename_field")
+    if task is not None and filename_field:
+        provided = filenames.sanitize_filename(_dig_field(payload, filename_field))
+        if provided:
+            task["_hosting_filename"] = provided
     return str(direct), {}
 
 
@@ -1055,11 +1065,22 @@ def _run_download(task_id: str) -> None:
             _run_yt_dlp_download(task_id, task)
             return
         engine = _get_aria2()
-        if engine and engine.is_available():
-            direct_url, headers = resolve_download(task)
+        use_aria2 = bool(engine and engine.is_available())
+        direct_url, headers = resolve_download(task)
+        try:
+            direct_url, headers = _prepare_download(task_id, task, direct_url, headers)
+        except Exception:
+            if direct_url.startswith("file://"):
+                _cleanup_temp(task.get("temp_path"))
+            raise
+        current = get_task(task_id)
+        if not current or current["status"] in ("paused", "stopped"):
+            if direct_url.startswith("file://"):
+                _cleanup_temp(task.get("temp_path"))
+            return
+        if use_aria2:
             _run_aria2_http(task_id, task, direct_url, headers, engine)
             return
-        direct_url, headers = resolve_download(task)
         _download_http(task_id, direct_url, headers, task)
     except Exception as exc:
         if str(exc) == "Task stopped by user":
@@ -1123,6 +1144,158 @@ def _expand_google_folder(task: Dict[str, Any]) -> None:
     )
 
 
+_name_lock = threading.RLock()
+
+
+def _exists(path: Path) -> bool:
+    return os.path.lexists(str(path))
+
+
+def _available_name(task_id: str, dest_dir: Path, base: str) -> str:
+    reserved = set()
+    dest = os.path.realpath(str(dest_dir))
+    with _db() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, name, destination, status, meta FROM download_tasks
+            WHERE id != ? AND status IN ('queued','connecting','downloading','paused')
+            """,
+            (task_id,),
+        ).fetchall()
+    for row in rows:
+        if os.path.realpath(row["destination"]) != dest:
+            continue
+        try:
+            meta = json.loads(row["meta"] or "{}")
+        except (TypeError, json.JSONDecodeError):
+            meta = {}
+        if meta.get("filename_reserved") or meta.get("aria2_gid") or row["status"] == "downloading":
+            reserved.add(row["name"])
+
+    index = 0
+    while True:
+        candidate = filenames.numbered_name(base, index)
+        if candidate not in reserved and not any(
+            _exists(dest_dir / suffix)
+            for suffix in (candidate, candidate + ".aria2", candidate + ".part")
+        ):
+            return candidate
+        index += 1
+
+
+def _automatic_name(task: Dict[str, Any]) -> bool:
+    meta = task.get("meta") or {}
+    if "filename_auto" in meta:
+        return bool(meta["filename_auto"])
+    # Tasks created before filename discovery was added.
+    name = task.get("name") or ""
+    if task.get("source_type") == "google_drive":
+        return bool(re.fullmatch(r"google_google_drive_\d+", name))
+    old = Path(urlparse(task.get("source_url") or "").path).name
+    return name in (old, filenames.sanitize_filename(unquote(old))) or bool(re.fullmatch(r"download_\d+", name))
+
+
+def _prepare_download(
+    task_id: str,
+    task: Dict[str, Any],
+    url: str,
+    headers: Dict[str, str],
+) -> Tuple[str, Dict[str, str]]:
+    meta = dict(task.get("meta") or {})
+    source_type = task["source_type"]
+    automatic = _automatic_name(task)
+    fallback = filenames.sanitize_filename(meta.get("filename_base") or task.get("name")) or f"download_{int(time.time())}"
+    detected = ""
+
+    if source_type == "google_drive":
+        fid = meta.get("file_id") or filenames.google_file_id(task["source_url"]) or _extract_google_id(task["source_url"])
+        if fid:
+            info = filenames.probe_drive(fid, url, headers, source_url=task["source_url"])
+            url, headers = info["url"], info["headers"]
+            detected = info["name"]
+    elif automatic and not url.startswith("file://"):
+        hosting_name = task.pop("_hosting_filename", "")
+        detected = hosting_name or filenames.probe_direct(url, headers, fallback=fallback)
+        hosting_name_preserved = bool(hosting_name)
+
+    base = (filenames.sanitize_filename(detected) or fallback) if automatic else fallback
+    if not automatic or source_type == "google_drive" or url.startswith("file://"):
+        hosting_name_preserved = False
+    dest_dir = Path(task["destination"])
+    with _name_lock:
+        current = get_task(task_id)
+        if not current or current["status"] in ("paused", "stopped"):
+            return url, headers
+        meta = dict(current.get("meta") or {})
+        previous = current.get("name") or ""
+        chosen = ""
+        # Resume only a partial aria2 download previously owned by this task.
+        if (
+            meta.get("filename_reserved")
+            and meta.get("aria2_gid")
+            and previous
+            and filenames.sanitize_filename(previous) == previous
+            and _exists(dest_dir / (previous + ".aria2"))
+        ):
+            chosen = previous
+        if not chosen:
+            chosen = _available_name(task_id, dest_dir, base)
+        meta.update({"filename_base": base, "filename_reserved": True, "filename_auto": automatic})
+        if hosting_name_preserved:
+            meta["filename_from_hosting"] = True
+        else:
+            meta.pop("filename_from_hosting", None)
+        _update_task(task_id, name=chosen, meta=json.dumps(meta))
+        task["name"] = chosen
+        task["meta"] = meta
+    return url, headers
+
+
+def _temp_download_path(dest_dir: Path, task_id: str) -> Path:
+    return dest_dir / f".copanel-{task_id}-{uuid.uuid4().hex[:8]}.part"
+
+
+def _move_without_overwrite(temp_file: Path, final_path: Path) -> None:
+    if not temp_file.exists():
+        raise FileNotFoundError(f"Download incomplete: {temp_file}")
+    try:
+        os.link(str(temp_file), str(final_path))
+    except FileExistsError:
+        raise
+    except OSError:
+        # Filesystems without hard links: create the destination exclusively.
+        fd = os.open(str(final_path), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+        try:
+            with os.fdopen(fd, "wb") as out, open(temp_file, "rb") as src:
+                shutil.copyfileobj(src, out, 256 * 1024)
+            shutil.copystat(str(temp_file), str(final_path))
+        except BaseException:
+            final_path.unlink(missing_ok=True)
+            raise
+    temp_file.unlink()
+
+
+def _publish_download(temp_file: Path, dest_dir: Path, task_id: str, task: Dict[str, Any]) -> Path:
+    """Publish without replacing an existing file or following a symlink."""
+    base = filenames.sanitize_filename((task.get("meta") or {}).get("filename_base") or task["name"])
+    base = base or f"download_{int(time.time())}"
+    with _name_lock:
+        while True:
+            preferred = filenames.sanitize_filename(task["name"])
+            if preferred and not _exists(dest_dir / preferred) and not _exists(dest_dir / (preferred + ".aria2")):
+                name = preferred
+            else:
+                name = _available_name(task_id, dest_dir, base)
+            final_path = dest_dir / name
+            try:
+                _move_without_overwrite(temp_file, final_path)
+            except FileExistsError:
+                task["name"] = ""
+                continue
+            task["name"] = name
+            return final_path
+
+
 def _download_http(
     task_id: str,
     url: str,
@@ -1132,101 +1305,91 @@ def _download_http(
     dest_dir = Path(task["destination"])
     dest_dir.mkdir(parents=True, exist_ok=True)
     staging_dir = str(task.get("temp_path") or "")
-    final_name = task["name"]
-    final_path = dest_dir / final_name
-    # Write .part next to final file (same filesystem — avoids cross-device rename).
-    temp_file = dest_dir / f"{final_name}.part"
+    task["name"] = filenames.sanitize_filename(task["name"]) or f"download_{int(time.time())}"
+    temp_file = _temp_download_path(dest_dir, task_id)
+    owns_temp = False
 
-    if url.startswith("file://"):
-        local = Path(url[7:])
-        shutil.copy2(local, final_path)
+    try:
+        if url.startswith("file://"):
+            fd = os.open(str(temp_file), os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o666)
+            os.close(fd)
+            owns_temp = True
+            shutil.copy2(Path(url[7:]), temp_file)
+        else:
+            _update_task(task_id, status="downloading")
+            downloaded = 0
+            total = 0
+            last_tick = time.time()
+            last_bytes = 0
+            speed = 0
+
+            with _http_open(url, headers=headers, timeout=600) as resp:
+                cl = resp.headers.get("Content-Length") or resp.headers.get("content-length")
+                if cl and str(cl).isdigit():
+                    total = int(cl)
+                cd = resp.headers.get("Content-Disposition") or resp.headers.get("content-disposition") or ""
+                detected = filenames.parse_content_disposition(cd)
+                ctype = resp.headers.get("Content-Type") or ""
+                with _name_lock:
+                    current = get_task(task_id)
+                    if not current:
+                        return
+                    meta = dict(task.get("meta") or {})
+                    automatic = _automatic_name(task)
+                    base = meta.get("filename_base") or task["name"]
+                    if automatic and detected and not meta.get("filename_from_hosting"):
+                        base = detected
+                    elif automatic and not meta.get("filename_reserved"):
+                        base = filenames.add_extension(base, ctype)
+                    if base != meta.get("filename_base") or not meta.get("filename_reserved"):
+                        meta.update({"filename_base": base, "filename_reserved": True, "filename_auto": automatic})
+                        task["name"] = _available_name(task_id, dest_dir, base)
+                        task["meta"] = meta
+                        _update_task(task_id, name=task["name"], meta=json.dumps(meta))
+
+                with open(temp_file, "xb") as fh:
+                    owns_temp = True
+                    while True:
+                        chunk = resp.read(256 * 1024)
+                        if not chunk:
+                            break
+                        cur = get_task(task_id)
+                        if not cur or cur["status"] in ("paused", "stopped"):
+                            return
+                        fh.write(chunk)
+                        downloaded += len(chunk)
+                        now = time.time()
+                        if now - last_tick >= 1.0:
+                            speed = int((downloaded - last_bytes) / (now - last_tick))
+                            last_bytes = downloaded
+                            last_tick = now
+                            _update_task(
+                                task_id,
+                                downloaded_bytes=downloaded,
+                                total_bytes=total,
+                                download_speed=speed,
+                                progress=round((downloaded / total * 100) if total else 0.0, 1),
+                            )
+
+        cur = get_task(task_id)
+        if not cur or cur["status"] in ("paused", "stopped"):
+            return
+        final_path = _publish_download(temp_file, dest_dir, task_id, task)
         size = final_path.stat().st_size
         _update_task(
             task_id,
+            name=final_path.name,
             status="completed",
             downloaded_bytes=size,
             total_bytes=size,
-            progress=100.0,
-            completed_at=_utc_now(),
-        )
-        _cleanup_temp(staging_dir)
-        return
-
-    _update_task(task_id, status="downloading")
-    downloaded = 0
-    total = 0
-    last_tick = time.time()
-    last_bytes = 0
-    speed = 0
-
-    try:
-        with _http_open(url, headers=headers, timeout=600) as resp:
-            cl = resp.headers.get("Content-Length") or resp.headers.get("content-length")
-            if cl and str(cl).isdigit():
-                total = int(cl)
-            cd = resp.headers.get("Content-Disposition") or resp.headers.get("content-disposition") or ""
-            if "filename=" in cd and task["name"].startswith("google_"):
-                m = re.search(r'filename\*?=(?:UTF-8\'\')?"?([^";\n]+)"?', cd)
-                if m:
-                    final_name = m.group(1).strip()
-                    final_path = dest_dir / final_name
-                    temp_file = dest_dir / f"{final_name}.part"
-                    _update_task(task_id, name=final_name)
-
-            with open(temp_file, "wb") as fh:
-                while True:
-                    chunk = resp.read(256 * 1024)
-                    if not chunk:
-                        break
-                    cur = get_task(task_id)
-                    if not cur or cur["status"] in ("paused", "stopped"):
-                        return
-                    fh.write(chunk)
-                    downloaded += len(chunk)
-                    now = time.time()
-                    if now - last_tick >= 1.0:
-                        speed = int((downloaded - last_bytes) / (now - last_tick))
-                        last_bytes = downloaded
-                        last_tick = now
-                        prog = (downloaded / total * 100) if total else 0.0
-                        _update_task(
-                            task_id,
-                            downloaded_bytes=downloaded,
-                            total_bytes=total,
-                            download_speed=speed,
-                            progress=round(prog, 1),
-                        )
-
-        _finalize_download_file(temp_file, final_path)
-        size = final_path.stat().st_size
-        _update_task(
-            task_id,
-            status="completed",
-            downloaded_bytes=size,
-            total_bytes=size or size,
             download_speed=0,
             progress=100.0,
             completed_at=_utc_now(),
         )
-    except Exception:
-        if temp_file.exists():
-            temp_file.unlink(missing_ok=True)
-        raise
     finally:
+        if owns_temp:
+            temp_file.unlink(missing_ok=True)
         _cleanup_temp(staging_dir)
-
-
-def _finalize_download_file(temp_file: Path, final_path: Path) -> None:
-    """Move completed .part file to final name (same dir = atomic replace)."""
-    final_path.parent.mkdir(parents=True, exist_ok=True)
-    if not temp_file.exists():
-        raise FileNotFoundError(f"Download incomplete: {temp_file}")
-    if final_path.exists():
-        final_path.unlink()
-    try:
-        temp_file.replace(final_path)
-    except OSError:
-        shutil.move(str(temp_file), str(final_path))
 
 
 def _cleanup_temp(temp_path: Optional[str]) -> None:
@@ -1387,6 +1550,9 @@ def _run_aria2_http(
         return
     Path(task["destination"]).mkdir(parents=True, exist_ok=True)
     opts = _aria2_options(task)
+    opts["allow-overwrite"] = "false"
+    opts["auto-file-renaming"] = "true"
+    opts["continue"] = "false"
     if headers:
         opts["header"] = [f"{k}: {v}" for k, v in headers.items()]
     gid = engine.add_uri([url], opts)
