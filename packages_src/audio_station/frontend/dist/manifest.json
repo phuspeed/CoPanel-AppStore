@@ -4,7 +4,7 @@
   "name": "Audio Player",
   "path": "/audio-player",
   "icon": "Music",
-  "description": "Music library — browse folders, play audio, scan metadata.",
+  "description": "Music library \u2014 browse folders, play audio, scan metadata.",
   "windowMode": true,
   "backgroundPolicy": "keep-running",
   "keepMountedOnMinimize": true,

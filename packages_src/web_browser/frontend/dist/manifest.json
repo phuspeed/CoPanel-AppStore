@@ -4,7 +4,7 @@
   "name": "Web Browser",
   "path": "/web-browser",
   "icon": "Globe",
-  "description": "Remote headless Chromium on the VPS — browse LAN-only services (router UI, internal webapps) from the panel.",
+  "description": "Remote headless Chromium on the VPS \u2014 browse LAN-only services (router UI, internal webapps) from the panel.",
   "windowMode": true,
   "keepMountedOnMinimize": false,
   "pinned": false,
