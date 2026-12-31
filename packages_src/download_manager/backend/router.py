@@ -22,6 +22,7 @@ from .schemas import (
     CreateTaskRequest,
     DetectUrlRequest,
     MediaProbeRequest,
+    CookiesRequest,
     GoogleOAuthStartRequest,
     SaveSettingsRequest,
     UpdateHostingAccountRequest,
@@ -205,11 +206,25 @@ def media_probe(
     user: Dict[str, Any] = Depends(require_module("download_manager")),
 ) -> Dict[str, Any]:
     try:
-        return ok(ytdlp_tool.probe(logic.CONFIG_DIR, req.url))
+        user_key = str(user.get("username") or user.get("id") or "shared")
+        return ok(ytdlp_tool.probe(logic.CONFIG_DIR, req.url, user_key=user_key))
     except ValueError as exc:
         raise ApiError("VALIDATION_ERROR", str(exc), http_status=400)
+    except ytdlp_tool.ProbeError as exc:
+        raise ApiError(
+            "PROBE_FAILED",
+            exc.message,
+            http_status=400,
+            details={"reason": exc.reason, "detail": exc.detail},
+        )
     except Exception as exc:
-        raise ApiError("PROBE_FAILED", str(exc), http_status=400)
+        mapped = ytdlp_tool.classify_ytdlp_error(str(exc))
+        raise ApiError(
+            "PROBE_FAILED",
+            mapped["message"],
+            http_status=400,
+            details={"reason": mapped["reason"], "detail": mapped["detail"]},
+        )
 
 
 @router.get("/ytdlp/status")
@@ -243,6 +258,33 @@ def ffmpeg_install(
     record_audit("download.ffmpeg_install", module="download_manager", actor=user.get("username"))
     return ok(state)
 
+
+
+
+@router.post("/ytdlp/cookies")
+def ytdlp_cookies_save(
+    req: CookiesRequest,
+    user: Dict[str, Any] = Depends(require_module("download_manager")),
+) -> Dict[str, Any]:
+    if not _is_admin(user):
+        raise ApiError("FORBIDDEN", "Only an administrator can save cookies.", http_status=403)
+    try:
+        state = ytdlp_tool.save_cookies(logic.CONFIG_DIR, req.content)
+    except ValueError as exc:
+        raise ApiError("VALIDATION_ERROR", str(exc), http_status=400)
+    record_audit("download.ytdlp_cookies_save", module="download_manager", actor=user.get("username"))
+    return ok(state)
+
+
+@router.delete("/ytdlp/cookies")
+def ytdlp_cookies_delete(
+    user: Dict[str, Any] = Depends(require_module("download_manager")),
+) -> Dict[str, Any]:
+    if not _is_admin(user):
+        raise ApiError("FORBIDDEN", "Only an administrator can remove cookies.", http_status=403)
+    state = ytdlp_tool.remove_cookies(logic.CONFIG_DIR)
+    record_audit("download.ytdlp_cookies_delete", module="download_manager", actor=user.get("username"))
+    return ok(state)
 
 @router.get("/tasks/{task_id}")
 def get_task(

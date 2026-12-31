@@ -165,6 +165,56 @@ function localizeToolMessage(message: string, language: string): string {
   return map[message] || message;
 }
 
+
+function isCompleteMediaUrl(value: string): boolean {
+  const raw = (value || '').trim();
+  if (raw.length < 12) return false;
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
+  const host = parsed.hostname.toLowerCase();
+  const youtube = host === 'youtu.be' || host.endsWith('youtube.com') || host.endsWith('youtube-nocookie.com');
+  if (!youtube) return parsed.pathname.length > 1 || parsed.search.length > 1;
+  if (host === 'youtu.be') return /^\/[A-Za-z0-9_-]{11}/.test(parsed.pathname);
+  const v = parsed.searchParams.get('v') || '';
+  if (/^[A-Za-z0-9_-]{11}$/.test(v)) return true;
+  return /\/(shorts|embed|live|v)\/[A-Za-z0-9_-]{11}/.test(parsed.pathname);
+}
+
+function friendlyMediaError(reason: string | null, fallback: string, language: string): string {
+  const vi: Record<string, string> = {
+    bot_check: 'YouTube yêu cầu xác nhận bạn không phải bot. Hãy thêm cookies YouTube trong cài đặt Download Manager rồi thử lại.',
+    private: 'Video này ở chế độ riêng tư.',
+    unavailable: 'Video này không còn khả dụng.',
+    age: 'Video này bị giới hạn độ tuổi. Hãy thêm cookies của tài khoản xem được video.',
+    geo: 'Video này không xem được tại quốc gia của máy chủ.',
+    network: 'Máy chủ không kết nối được tới trang video. Kiểm tra mạng rồi thử lại.',
+    unsupported: 'Liên kết này không được hỗ trợ.',
+    timeout: 'Đọc liên kết quá lâu nên đã dừng.',
+    cookies: 'Tệp cookies đã lưu bị từ chối. Hãy xuất cookies.txt mới và lưu lại.',
+    unknown: 'Không đọc được liên kết này.',
+  };
+  const en: Record<string, string> = {
+    bot_check: 'YouTube is asking to confirm you are not a bot. Add YouTube cookies in Download Manager settings, then try again.',
+    private: 'This video is private.',
+    unavailable: 'This video is unavailable.',
+    age: 'This video is age-restricted. Add cookies from an account that can watch it.',
+    geo: "This video is not available in the server's country.",
+    network: 'The server could not reach the video site. Check the network and try again.',
+    unsupported: 'This link is not supported.',
+    timeout: 'Reading this link took too long and was stopped.',
+    cookies: 'The saved cookies file was rejected. Export a fresh cookies.txt and save it again.',
+    unknown: 'Could not read this link.',
+  };
+  const table = language === 'vi' ? vi : en;
+  if (reason && table[reason]) return table[reason];
+  return fallback;
+}
+
 export default function DownloadManager() {
   const { theme, language } = useAppShellContext();
   const isDark = theme === 'dark';
@@ -394,7 +444,16 @@ export default function DownloadManager() {
     package_manager: string;
     update?: { running: boolean; ok: boolean | null; message: string };
     ffmpeg_install?: { running: boolean; ok: boolean | null; message: string };
+    cookies_set?: boolean;
+    cookies_updated_at?: number | null;
+    deno_available?: boolean;
+    node_available?: boolean;
+    js_runtime_used?: string;
   } | null>(null);
+  const [cookieText, setCookieText] = useState('');
+  const [cookieNote, setCookieNote] = useState<string | null>(null);
+  const [mediaReason, setMediaReason] = useState<string | null>(null);
+  const [mediaDetail, setMediaDetail] = useState<string | null>(null);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
@@ -478,38 +537,49 @@ export default function DownloadManager() {
   }, [addUrl]);
 
   useEffect(() => {
-    if (!addOpen || detected?.source_type !== 'yt_dlp' || addUrl.trim().length < 8) {
+    if (!addOpen || detected?.source_type !== 'yt_dlp' || !isCompleteMediaUrl(addUrl)) {
       setMedia(null);
       setMediaError(null);
+      setMediaReason(null);
+      setMediaDetail(null);
       setMediaLoading(false);
       return;
     }
     let cancelled = false;
+    const controller = new AbortController();
     setMediaLoading(true);
     setMediaError(null);
+    setMediaReason(null);
+    setMediaDetail(null);
+    const timer = window.setTimeout(() => {
     api<{
       title: string;
       duration: number | null;
       thumbnail: string;
       qualities: string[];
       ffmpeg_available: boolean;
-    }>('/api/download_manager/media/probe', { method: 'POST', body: { url: addUrl.trim() } })
+    }>('/api/download_manager/media/probe', { method: 'POST', body: { url: addUrl.trim() }, signal: controller.signal })
       .then((info) => {
         if (cancelled) return;
         setMedia(info);
         setMediaQuality((q) => (info.qualities?.includes(q) ? q : 'best'));
       })
       .catch((e: any) => {
-        if (!cancelled) {
+        if (!cancelled && e?.name !== 'AbortError') {
           setMedia(null);
           setMediaError(e.message || String(e));
+          setMediaReason(e?.details?.reason || null);
+          setMediaDetail(e?.details?.detail || e.message || String(e));
         }
       })
       .finally(() => {
         if (!cancelled) setMediaLoading(false);
       });
+    }, 750);
     return () => {
       cancelled = true;
+      controller.abort();
+      window.clearTimeout(timer);
     };
   }, [addOpen, addUrl, detected?.source_type]);
 
@@ -986,7 +1056,7 @@ export default function DownloadManager() {
             placeholder={t.urlPlaceholder}
             value={addUrl}
             onChange={(e) => setAddUrl(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleAddTask()}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !(detected?.source_type === 'yt_dlp' && (!media || !!mediaError || mediaLoading))) handleAddTask(); }}
           />
           {detected && detected.source_type !== 'yt_dlp' && (
             <p className={`text-xs mb-3 ${muted}`}>
@@ -998,7 +1068,30 @@ export default function DownloadManager() {
           {detected?.source_type === 'yt_dlp' && (
             <div className={`mb-3 rounded border p-3 ${isDark ? 'border-slate-600 bg-slate-800/60' : 'border-slate-200 bg-slate-50'}`}>
               {mediaLoading && <p className={`text-sm ${muted}`}>{t.mediaProbe}</p>}
-              {mediaError && <p className="text-sm text-red-500">{mediaError}</p>}
+              {mediaError && (
+                <div className="text-sm text-red-500 space-y-2">
+                  <p>{friendlyMediaError(mediaReason, mediaError, language)}</p>
+                  {mediaReason === 'bot_check' && (
+                    <button
+                      type="button"
+                      className="px-3 py-1.5 rounded border text-sm"
+                      onClick={() => {
+                        setAddOpen(false);
+                        setSettingsOpen(true);
+                        setSettingsTab('ytdlp');
+                      }}
+                    >
+                      {language === 'vi' ? 'Mở cài đặt cookies' : 'Open cookie settings'}
+                    </button>
+                  )}
+                  {mediaDetail && (
+                    <details className={`text-xs ${muted}`}>
+                      <summary>{language === 'vi' ? 'Chi tiết lỗi' : 'Error details'}</summary>
+                      <pre className="whitespace-pre-wrap break-words mt-1">{mediaDetail}</pre>
+                    </details>
+                  )}
+                </div>
+              )}
               {media && (
                 <div className="flex gap-3">
                   {media.thumbnail ? (
@@ -1012,13 +1105,13 @@ export default function DownloadManager() {
                 </div>
               )}
               <div className="mt-3 flex gap-2">
-                <button type="button" onClick={() => setMediaMode('video')} className={`px-3 py-1.5 text-sm rounded border ${mediaMode === 'video' ? 'bg-blue-600 text-white border-blue-600' : btn}`}>{t.mediaVideo}</button>
-                <button type="button" onClick={() => setMediaMode('audio')} className={`px-3 py-1.5 text-sm rounded border ${mediaMode === 'audio' ? 'bg-blue-600 text-white border-blue-600' : btn}`}>{t.mediaAudio}</button>
+                <button type="button" disabled={!media || !!mediaError || mediaLoading} onClick={() => setMediaMode('video')} className={`px-3 py-1.5 text-sm rounded border disabled:opacity-50 ${mediaMode === 'video' ? 'bg-blue-600 text-white border-blue-600' : btn}`}>{t.mediaVideo}</button>
+                <button type="button" disabled={!media || !!mediaError || mediaLoading} onClick={() => setMediaMode('audio')} className={`px-3 py-1.5 text-sm rounded border disabled:opacity-50 ${mediaMode === 'audio' ? 'bg-blue-600 text-white border-blue-600' : btn}`}>{t.mediaAudio}</button>
               </div>
               {mediaMode === 'video' ? (
                 <label className="block mt-3 text-sm">
                   <span className={muted}>{t.mediaQuality}</span>
-                  <select className={`mt-1 w-full px-2 py-1.5 rounded border ${isDark ? 'bg-slate-800 border-slate-600' : 'bg-white border-slate-300'}`} value={mediaQuality} onChange={(e) => setMediaQuality(e.target.value)}>
+                  <select disabled={!media || !!mediaError || mediaLoading} className={`mt-1 w-full px-2 py-1.5 rounded border disabled:opacity-50 ${isDark ? 'bg-slate-800 border-slate-600' : 'bg-white border-slate-300'}`} value={mediaQuality} onChange={(e) => setMediaQuality(e.target.value)}>
                     {(media?.qualities?.length ? media.qualities : ['best']).map((q) => (
                       <option key={q} value={q}>{q === 'best' ? t.mediaBest : q + 'p'}</option>
                     ))}
@@ -1027,7 +1120,7 @@ export default function DownloadManager() {
               ) : (
                 <label className="block mt-3 text-sm">
                   <span className={muted}>{t.mediaBitrate}</span>
-                  <select className={`mt-1 w-full px-2 py-1.5 rounded border ${isDark ? 'bg-slate-800 border-slate-600' : 'bg-white border-slate-300'}`} value={audioBitrate} onChange={(e) => setAudioBitrate(e.target.value)}>
+                  <select disabled={!media || !!mediaError || mediaLoading} className={`mt-1 w-full px-2 py-1.5 rounded border disabled:opacity-50 ${isDark ? 'bg-slate-800 border-slate-600' : 'bg-white border-slate-300'}`} value={audioBitrate} onChange={(e) => setAudioBitrate(e.target.value)}>
                     {['128', '192', '320'].map((b) => (
                       <option key={b} value={b}>{b} kbps</option>
                     ))}
@@ -1041,7 +1134,12 @@ export default function DownloadManager() {
             <button type="button" onClick={() => setAddOpen(false)} className={`px-4 py-2 rounded border ${btn}`}>
               {t.cancel}
             </button>
-            <button type="button" onClick={handleAddTask} className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700">
+            <button
+              type="button"
+              disabled={detected?.source_type === 'yt_dlp' && (!media || !!mediaError || mediaLoading)}
+              onClick={handleAddTask}
+              className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
+            >
               {t.add}
             </button>
           </div>
@@ -1349,6 +1447,80 @@ export default function DownloadManager() {
                       </button>
                     )}
                     {ytdlp?.ffmpeg_install?.message && <p className={`mt-2 text-xs ${muted}`}>{localizeToolMessage(ytdlp.ffmpeg_install.message, language)}</p>}
+                  </div>
+                  <div className={`rounded border p-3 text-sm ${isDark ? 'border-slate-600' : 'border-slate-200'}`}>
+                    <p className={ytdlp?.js_runtime_used ? 'text-emerald-500' : 'text-amber-500'}>
+                      {ytdlp?.js_runtime_used
+                        ? (language === 'vi' ? 'Deno đã sẵn sàng cho YouTube.' : 'Deno is available for YouTube.')
+                        : ytdlp?.node_available
+                          ? (language === 'vi' ? 'Chưa có Deno. Máy có Node nhưng Download Manager không dùng Node vì tốn nhiều CPU và RAM hơn. Không có Deno, YouTube vẫn tải được nhưng một số định dạng có thể thiếu.' : 'Deno is not installed. Node is present, but Download Manager does not use Node because it costs much more CPU and RAM. Without Deno, YouTube downloads still work, but some formats may be missing.')
+                          : (language === 'vi' ? 'Chưa có Deno. Không có Deno, YouTube vẫn tải được nhưng một số định dạng có thể thiếu. Không tự cài thêm.' : 'Deno is not installed. Without Deno, YouTube downloads still work, but some formats may be missing. It is not installed automatically.')}
+                    </p>
+                  </div>
+                  <div id="dm-ytdlp-cookies" className={`rounded border p-3 text-sm space-y-2 ${isDark ? 'border-slate-600' : 'border-slate-200'}`}>
+                    <div className="font-medium">{language === 'vi' ? 'Cookies YouTube' : 'YouTube cookies'}</div>
+                    <p className={muted}>
+                      {ytdlp?.cookies_set
+                        ? (language === 'vi' ? 'Đã lưu cookies' : 'Cookies set') + (ytdlp.cookies_updated_at ? ' · ' + new Date(ytdlp.cookies_updated_at * 1000).toLocaleString() : '')
+                        : (language === 'vi' ? 'Chưa lưu cookies' : 'No cookies saved')}
+                    </p>
+                    <p className={`text-xs ${muted}`}>
+                      {language === 'vi'
+                        ? 'Nếu YouTube báo cần xác nhận không phải bot, xuất tệp cookies.txt dạng Netscape bằng tiện ích trình duyệt. Nên dùng tài khoản Google phụ hoặc tài khoản riêng. Mở cửa sổ riêng tư, đăng nhập, xuất cookies, rồi đóng cửa sổ riêng tư mà không đăng xuất để cookies không bị thu hồi. Cookies có thể hết hạn hoặc bị YouTube đổi, khi đó hãy xuất lại.'
+                        : 'If YouTube asks to confirm you are not a bot, export a Netscape cookies.txt with a browser extension. Use a dedicated or secondary Google account. Open a private window, sign in, export the cookies, then close the private window without signing out so the cookies are not revoked. Cookies expire or get rotated, so export them again when that happens.'}
+                    </p>
+                    <textarea
+                      className={`w-full min-h-[90px] px-2 py-1.5 rounded border text-xs ${isDark ? 'bg-slate-800 border-slate-600' : 'bg-white border-slate-300'}`}
+                      placeholder={language === 'vi' ? 'Dán nội dung cookies.txt vào đây' : 'Paste cookies.txt here'}
+                      value={cookieText}
+                      onChange={(e) => setCookieText(e.target.value)}
+                    />
+                    <input
+                      type="file"
+                      accept=".txt,text/plain"
+                      onChange={(e) => {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        file.text().then(setCookieText).catch(() => setCookieNote(language === 'vi' ? 'Không đọc được tệp' : 'Could not read the file'));
+                      }}
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        className="px-3 py-1.5 rounded bg-blue-600 text-white disabled:opacity-50"
+                        disabled={!cookieText.trim()}
+                        onClick={async () => {
+                          try {
+                            await api('/api/download_manager/ytdlp/cookies', { method: 'POST', body: { content: cookieText } });
+                            setCookieText('');
+                            setCookieNote(language === 'vi' ? 'Đã lưu cookies' : 'Cookies saved');
+                            await loadYtdlp();
+                          } catch (e: any) {
+                            setCookieNote(e.message || String(e));
+                          }
+                        }}
+                      >
+                        {language === 'vi' ? 'Lưu cookies' : 'Save cookies'}
+                      </button>
+                      {ytdlp?.cookies_set && (
+                        <button
+                          type="button"
+                          className={`px-3 py-1.5 rounded border ${btn}`}
+                          onClick={async () => {
+                            try {
+                              await api('/api/download_manager/ytdlp/cookies', { method: 'DELETE' });
+                              setCookieNote(language === 'vi' ? 'Đã xóa cookies' : 'Cookies removed');
+                              await loadYtdlp();
+                            } catch (e: any) {
+                              setCookieNote(e.message || String(e));
+                            }
+                          }}
+                        >
+                          {language === 'vi' ? 'Xóa cookies' : 'Remove cookies'}
+                        </button>
+                      )}
+                    </div>
+                    {cookieNote && <p className={`text-xs ${muted}`}>{cookieNote}</p>}
                   </div>
                 </div>
               )}
