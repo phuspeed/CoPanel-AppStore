@@ -122,3 +122,7 @@ class BrowseFolderRequest(BaseModel):
 
 class MediaProbeRequest(BaseModel):
     url: str = Field(..., min_length=1)
+
+
+class CookiesRequest(BaseModel):
+    content: str = Field(..., min_length=1, max_length=2000000)

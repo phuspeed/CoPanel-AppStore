@@ -1550,12 +1550,16 @@ def _run_yt_dlp_download(task_id: str, task: Dict[str, Any]) -> None:
         options["audio_bitrate"],
         ffmpeg_ok,
     )
+    cookie_args, cookie_work = ytdlp_tool._cookie_args(CONFIG_DIR)
+    if cookie_args:
+        cmd = cmd[:-2] + cookie_args + cmd[-2:]
     proc = subprocess.Popen(
         cmd,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
         start_new_session=True,
+        preexec_fn=ytdlp_tool._low_priority if os.name == "posix" else None,
     )
     with _ytdlp_procs_lock:
         _ytdlp_procs[task_id] = proc
@@ -1589,12 +1593,17 @@ def _run_yt_dlp_download(task_id: str, task: Dict[str, Any]) -> None:
         with _ytdlp_procs_lock:
             _ytdlp_procs.pop(task_id, None)
 
+    ytdlp_tool._finish_cookie_copy(CONFIG_DIR, cookie_work)
+    cookie_work = None
     cur = get_task(task_id)
     if not cur or cur["status"] in ("paused", "stopped"):
         return
     if code != 0:
-        detail = next((ln for ln in reversed(last_lines) if ln and not ln.startswith("COPANEL|")), "yt-dlp failed")
-        raise RuntimeError(detail[:400])
+        detail = "\n".join(ln for ln in last_lines if ln and not ln.startswith("COPANEL|")) or "yt-dlp failed"
+        ytdlp_tool._finish_cookie_copy(CONFIG_DIR, cookie_work)
+        cookie_work = None
+        mapped = ytdlp_tool.classify_ytdlp_error(detail)
+        raise RuntimeError(mapped["message"])
 
     produced = [
         p for p in staging.iterdir()
