@@ -168,6 +168,8 @@ python scripts/check_module_sources.py
    - `copanel` — source + `version.txt`
    - `copanel-appstore` — `packages.json` + new ZIP under `packages/`
 
+Every catalog entry must set `frontend_install` explicitly. Core modules (`is_core: true`) use `rebuild`; standalone modules use `prebuilt` (ZIP ships `frontend/dist/` plus `frontend/` source). `python3 scripts/check_frontend_install.py` fails CI when the field is missing or does not match the ZIP layout. ARM64 (aarch64) hosts can rebuild, so `rebuild` is not skipped there; only x86 CPUs without AVX install core modules backend-only.
+
 Panel install flow depends on `frontend_install` in `packages.json`:
 
 - **`rebuild`:** extract → `src/modules/<id>/` → `npm run build:appstore` (no-AVX retry on low-memory hosts). Launcher icon appears after build.
