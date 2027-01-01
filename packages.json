@@ -9,7 +9,8 @@
     "is_core": true,
     "changelog_en": "File Manager 1.0.21: + (New tab) now opens the default start folder instead of copying the current folder; switching tabs shows that tab's own files immediately from a per-tab cache instead of keeping the previous tab on screen until the folder loads; stale folder listings are cancelled when switching tabs or folders, which avoids piled-up disk scans on slow disks. Refresh and file changes reload the active tab and mark other tabs showing the same folder for reload. File Manager 1.0.20: tabs and subfolder search. A tab bar at the top of the File Manager; each tab keeps its own folder, history, search and selection. + opens a new tab, middle-click closes one, right-click a tab to duplicate or close it, and right-click a folder -> Open in new tab. The clipboard is shared across tabs, and open tabs are restored on reload. Search can include subfolders (GET /api/file_manager/search?recursive=true, results carry relative_path and truncated; symlinks are never followed). Synced with CoPanel 1.1.23. On CPUs with AVX the App Store rebuilds the panel UI; without AVX, use Panel Settings -> Update to CoPanel 1.1.23 for the new UI. The recursive search endpoint needs the CoPanel 1.1.23 core backend. Hardcoded text-[Npx] labels now use rem so explorer chrome follows the panel font size (Settings → Branding). Synced with CoPanel 1.1.20. On CPUs with AVX the App Store rebuilds the panel UI; without AVX, use Panel Settings → Update to CoPanel 1.1.20 for the new typography. Sidebar order is now Places, Bookmarks, then the folder tree. Opening at / no longer buries bookmarks; the tree scrolls on its own (including in the mobile drawer). Explorer-style redesign: command bar, resizable sidebar with a lazy folder tree, keyboard shortcuts, Shift-range select, Copy path (works on plain HTTP), long-press menu on touch, upload queue with folder upload and a Keep both / Skip / Replace prompt, drag-and-drop move/copy, and image/video/audio/PDF preview. Backend stays compatible with CoPanel 1.1.15+ (same as 1.0.16). On CPUs with AVX the App Store rebuilds the panel UI so the new File Manager appears. On CPUs without AVX the App Store installs the backend only; use Panel Settings → Update to CoPanel 1.1.18 for the new UI. Security: symlink-safe file operations for restricted users (needs CoPanel 1.1.15 core; older cores refuse restricted users). v1.0.15: Extracting an archive gives the new files and folders the home folder's owner, like upload and create. Synced with CoPanel 1.1.13; update with Panel Update. v1.0.14: Restricted users can create, upload and edit in their own folders: a missing permitted folder is created on first open, new items get the folder owner when it is a non-root account, and the UI shows the server error message. Full effect needs CoPanel 1.1.12. v1.0.13: Security - upload keeps only the file name and re-checks the final path (symlinks resolved) before writing, so uploads cannot land outside the target or permitted folders; copy/move re-check the destination; all File Manager APIs require the file_manager module grant. v1.0.12: Editable path bar - click the pencil/empty space or double-click the breadcrumb, type an absolute or relative path, Enter to open, Esc to cancel; missing or forbidden folders show an error and keep the current folder. v1.0.11: Desktop UI layout: shared NAS/ADM chrome sidebars, soft launcher wallpaper, System Monitor 2x2 gauges, App Store featured banner + install card grid. v1.0.10: Fix zip extract — Windows backslash paths become real folders; zip-slip guard. Context menu delete/cut/copy applies to full multi-selection. v1.0.9: Desktop shell integration.",
     "changelog_vi": "File Manager 1.0.21: nút + (Thẻ mới) mở thư mục mặc định ban đầu thay vì sao chép thư mục đang mở; chuyển thẻ hiện ngay file của thẻ đó từ bộ nhớ đệm riêng từng thẻ, không còn giữ file của thẻ trước cho tới khi thư mục tải xong; huỷ yêu cầu liệt kê thư mục cũ khi chuyển thẻ hoặc chuyển thư mục, tránh dồn nhiều lượt đọc đĩa trên máy IO chậm. Làm mới và các thao tác thay đổi file sẽ tải lại thẻ đang mở và đánh dấu các thẻ khác đang mở cùng thư mục để tải lại. File Manager 1.0.20: nhiều thẻ và tìm trong thư mục con. Thanh thẻ ở đầu File Manager; mỗi thẻ giữ thư mục, lịch sử, tìm kiếm và vùng chọn riêng. Dấu + mở thẻ mới, bấm chuột giữa để đóng, chuột phải vào thẻ để nhân đôi hoặc đóng, chuột phải vào thư mục -> Mở trong thẻ mới. Clipboard dùng chung giữa các thẻ, tải lại trang vẫn giữ các thẻ đang mở. Tìm kiếm có thể bao gồm thư mục con (kết quả có relative_path và truncated; không đi theo symlink). Đồng bộ CoPanel 1.1.23. Máy có AVX: App Store dựng lại giao diện panel; máy không có AVX: dùng Cài đặt panel -> Cập nhật lên CoPanel 1.1.23 để có giao diện mới. API tìm kiếm thư mục con cần backend core CoPanel 1.1.23. Nhãn cỡ px cố định đổi sang rem để theo cỡ chữ panel (Cài đặt → Nhận diện). Đồng bộ CoPanel 1.1.20. Máy có AVX: App Store dựng lại giao diện; máy không có AVX: dùng Cài đặt panel → Cập nhật lên CoPanel 1.1.20. Thanh bên giờ là Vị trí, rồi Đánh dấu, rồi cây thư mục. Mở ở / không còn đẩy bookmark xuống dưới; cây thư mục cuộn riêng (kể cả ngăn kéo trên điện thoại). Giao diện Explorer mới: thanh lệnh, thanh bên kéo giãn được với cây thư mục tải dần, phím tắt, chọn dải bằng Shift, sao chép đường dẫn (chạy cả trên HTTP thường), nhấn giữ trên điện thoại, hàng đợi tải lên (cả thư mục) và hộp thoại khi trùng tên (Giữ cả hai / Bỏ qua / Thay thế), kéo thả để di chuyển/sao chép, xem trước ảnh/video/âm thanh/PDF. Backend vẫn tương thích CoPanel 1.1.15+ (như 1.0.16). Máy có AVX: App Store dựng lại giao diện panel để hiện File Manager mới. Máy không có AVX: App Store chỉ cài backend; dùng Cài đặt panel → Cập nhật lên CoPanel 1.1.18 để có giao diện mới. Bảo mật: thao tác file an toàn với symlink cho người dùng bị giới hạn (cần CoPanel 1.1.15). v1.0.15: Giai nen giao quyen so huu file/thu muc moi cho chu thu muc home, giong upload va tao moi. Dong bo CoPanel 1.1.13; cap nhat bang Panel Update. v1.0.14: User bi gioi han tao/tai len/sua duoc trong thu muc cua minh: tu tao thu muc duoc cap khi mo lan dau, file moi thuoc chu so huu thu muc (neu khong phai root), UI hien dung thong bao loi. Can CoPanel 1.1.12 de co day du. v1.0.13: Bao mat - upload chi giu ten file va kiem tra lai duong dan cuoi (ke ca symlink) truoc khi ghi, khong ghi ra ngoai thu muc dich/thu muc duoc cap; copy/di chuyen kiem tra lai dich; moi API File Manager can quyen module file_manager. v1.0.12: Thanh duong dan go duoc - bam but chi/cho trong hoac nhap dup, nhap duong dan tuyet doi hoac tuong doi, Enter de mo, Esc de huy; thu muc khong ton tai hoac khong co quyen se bao loi va giu nguyen thu muc hien tai. v1.0.11: Bo cuc Desktop UI: sidebar chrome kieu NAS/ADM, wallpaper launcher, System Monitor gauge 2x2, App Store banner + luoi the Install. v1.0.10: Sua giai nen zip — duong dan backslash Windows thanh thu muc that; chong zip-slip. Menu chuot phai xoa/cat/sao chep ap dung cho toan bo da chon. v1.0.9: Tich hop Desktop shell.",
-    "sha256": "85d1ddcba16a278af5662e012f094eda694fc3a2675af8257bbd34a96d7f00e6"
+    "sha256": "85d1ddcba16a278af5662e012f094eda694fc3a2675af8257bbd34a96d7f00e6",
+    "frontend_install": "rebuild"
   },
   {
     "id": "web_manager",
@@ -24,7 +25,8 @@
     "system_packages": [
       "nginx"
     ],
-    "sha256": "c6928b03a85cac3fa39df74d9e2fa4dbea6c8e0903a55e9915c2d921f991b3db"
+    "sha256": "c6928b03a85cac3fa39df74d9e2fa4dbea6c8e0903a55e9915c2d921f991b3db",
+    "frontend_install": "rebuild"
   },
   {
     "id": "site_wizard",
@@ -39,7 +41,8 @@
     "system_packages": [
       "nginx"
     ],
-    "sha256": "486eeab4a689f62cd3f4b27f19f0ab313b00c22cc82620f41836f1c1e131ec8c"
+    "sha256": "486eeab4a689f62cd3f4b27f19f0ab313b00c22cc82620f41836f1c1e131ec8c",
+    "frontend_install": "rebuild"
   },
   {
     "id": "database_manager",
@@ -54,7 +57,8 @@
     "system_packages": [
       "mariadb"
     ],
-    "sha256": "a24db7155611ea59015111c09efce1eedb892e58f446d483a404ddbc145fe47e"
+    "sha256": "a24db7155611ea59015111c09efce1eedb892e58f446d483a404ddbc145fe47e",
+    "frontend_install": "rebuild"
   },
   {
     "id": "docker_manager",
@@ -66,7 +70,8 @@
     "is_core": true,
     "changelog_en": "v1.0.20: Images tab shows Docker Disk Usage (Images, Containers, Local Volumes, Build Cache) from docker system df, with buttons to prune Build Cache (docker builder prune -af), prune dangling images, and prune Unused Images (docker image prune -af; stopped containers and volumes are kept). New APIs: GET /disk-usage, POST /builder/prune, POST /images/prune?all=true (default stays -f). Works on CoPanel 1.1.21 and older cores without updating core (the ZIP bundles its own Docker cleanup helper). Synced with CoPanel 1.1.22. On CPUs with AVX the App Store rebuilds the panel UI; on CPUs without AVX the App Store installs the backend only, use Panel Settings → Update to CoPanel 1.1.22 for the new UI. v1.0.19: Folder picker uses the directory-only /api/platform/folder-picker, so users with Docker Manager but not File Manager can pick folders inside their permitted folders (needs CoPanel 1.1.11). v1.0.18: Fix React crash on Images tab (DownloadCloud icon). v1.0.17: Check Docker Hub updates + Update to latest.",
     "changelog_vi": "v1.0.20: Tab Images hien Docker Disk Usage (Images, Containers, Local Volumes, Build Cache) tu docker system df, kem nut don Build Cache (docker builder prune -af), don dangling images, va don Unused Images (docker image prune -af; giu container dang stop va volume). API moi: GET /disk-usage, POST /builder/prune, POST /images/prune?all=true (mac dinh van la -f). Chay duoc tren CoPanel 1.1.21 va core cu ma khong can cap nhat core (ZIP kem san helper don Docker). Dong bo CoPanel 1.1.22. May co AVX: App Store dung lai giao dien; may khong co AVX: App Store chi cai backend, dung Cai dat panel → Cap nhat len CoPanel 1.1.22 de co giao dien moi. v1.0.19: Chon thu muc dung API /api/platform/folder-picker (chi liet ke thu muc), user co Docker Manager ma khong co File Manager van chon duoc thu muc trong vung duoc cap (can CoPanel 1.1.11). v1.0.18: Sua crash React o tab Images (icon DownloadCloud). v1.0.17: Kiem tra cap nhat Docker Hub + Cap nhat ban moi.",
-    "sha256": "2582f88cecccaf4ca452f451b4c1667a0d137b9d8089c8d2d8bef14205f8e6ad"
+    "sha256": "2582f88cecccaf4ca452f451b4c1667a0d137b9d8089c8d2d8bef14205f8e6ad",
+    "frontend_install": "rebuild"
   },
   {
     "id": "download_manager",
@@ -115,7 +120,8 @@
     "is_core": true,
     "changelog_en": "v1.1.5: Fix SSL Manager listing a bogus domain 'on': only real nginx server_name directives are read, so proxy_ssl_server_name on/off and commented-out server_name lines are ignored; non-domain values (on/off, $variables, ~regex, _, default, localhost) are skipped and duplicates removed. v1.1.4: Synced with CoPanel 1.1.13 core (the panel already ships this version); update with Panel Update. v1.1.2: Fix nginx SSL vhost path — resolve {domain}.conf correctly when applying Let's Encrypt certificates (previously silent no-op). v1.1.1: Desktop UI layout: shared NAS/ADM chrome sidebars, soft launcher wallpaper, System Monitor 2x2 gauges, App Store featured banner + install card grid. v1.1.0: Desktop sidebar UI (certificates, issue LE, custom SSL, auto-renew tab). Auto-renew toggle with daily cron schedule via CoPanel; per-domain renew fix; days_left on certificate list; renew-all from UI.",
     "changelog_vi": "v1.1.5: Sua SSL Manager hien domain rac 'on': chi doc dung directive server_name cua nginx, bo qua proxy_ssl_server_name on/off va dong server_name bi comment; bo cac gia tri khong phai domain (on/off, bien $..., regex ~..., _, default, localhost) va loai trung lap. v1.1.4: Dong bo voi CoPanel 1.1.13 (panel da co ban nay); cap nhat bang Panel Update. v1.1.2: Sua duong dan vhost SSL nginx — tim dung file {domain}.conf khi ap dung chung chi Let's Encrypt (truoc do that bai im lang). v1.1.1: Bo cuc Desktop UI: sidebar chrome kieu NAS/ADM, wallpaper launcher, System Monitor gauge 2x2, App Store banner + luoi the Install. v1.1.0: Giao dien Desktop sidebar (chung chi, cap LE, SSL tuy chinh, tab tu gia han). Bat/tat tu gia han voi lich cron hang ngay qua CoPanel; sua gia han tung domain; hien so ngay con lai; gia han tat ca tu UI.",
-    "sha256": "dc0f9aa5e25bd1bf5ab9493798de5ef70d410e287aff7417ad4e78b5ebe57b58"
+    "sha256": "dc0f9aa5e25bd1bf5ab9493798de5ef70d410e287aff7417ad4e78b5ebe57b58",
+    "frontend_install": "rebuild"
   },
   {
     "id": "terminal",
@@ -127,7 +133,8 @@
     "is_core": true,
     "changelog_en": "Security: the terminal closes when the session is revoked (CoPanel 1.1.15). v1.0.8: Rebuilt from CoPanel 1.1.13 core: WebSocket uses the single-use stream ticket (?ticket=, no JWT in the URL) and the mobile layout. Replaces v1.0.7, which carried older code. Core module: update with Panel Update; on CPUs without AVX the AppStore installs the backend only (panel 1.1.13+). v1.0.7: Fix auth-hardened terminal WebSocket — remove router-level module dependency from /ws handshake and keep explicit access_token/module check inside the WebSocket handler. v1.0.6: Desktop UI sidebar shell redesign — compact header, terminal + snippets split pane with flex h-full scroll, useIsWindowedModule. One ZIP for Classic and Desktop floating windows.",
     "changelog_vi": "Bảo mật: terminal đóng khi phiên bị thu hồi (CoPanel 1.1.15). v1.0.8: Build lai tu CoPanel 1.1.13: WebSocket dung stream ticket dung 1 lan (?ticket=, khong co JWT tren URL) va giao dien mobile. Thay the v1.0.7 (code cu). Module loi: cap nhat bang Panel Update; CPU khong AVX chi cai backend (panel 1.1.13+). v1.0.7: Sua WebSocket Terminal sau khi siet auth — bo router-level module dependency khoi /ws handshake va giu kiem tra access_token/quyen module ben trong WebSocket handler. v1.0.6: Thiet ke lai giao dien Desktop — header gon, terminal + snippet chia panel flex h-full, useIsWindowedModule. Mot ZIP cho Classic va Desktop.",
-    "sha256": "3335b796a42264075ea21cc4925f3098fc632b717258a0b0305cbd9c0527e437"
+    "sha256": "3335b796a42264075ea21cc4925f3098fc632b717258a0b0305cbd9c0527e437",
+    "frontend_install": "rebuild"
   },
   {
     "id": "rsync_manager",
@@ -194,7 +201,8 @@
     ],
     "changelog_en": "Security: OAuth callback page fixed (XSS); MySQL dumps run without a shell. v1.2.15: Fix duplicate i18n key cloudSetup in backup_manager (esbuild warning). v1.2.14: Desktop UI layout: shared NAS/ADM chrome sidebars, soft launcher wallpaper, System Monitor 2x2 gauges, App Store featured banner + install card grid. v1.2.13: Desktop sidebar shell — Profiles, Cloud Remotes, and Cloud Setup tabs; useIsWindowedModule layout; Cloud Setup moved from modal to sidebar panel. One ZIP for Classic + Desktop UI.",
     "changelog_vi": "Bảo mật: sửa XSS trang OAuth; dump MySQL không dùng shell. v1.2.15: Sua key i18n cloudSetup trung trong backup_manager (canh bao esbuild). v1.2.14: Bo cuc Desktop UI: sidebar chrome kieu NAS/ADM, wallpaper launcher, System Monitor gauge 2x2, App Store banner + luoi the Install. v1.2.13: Giao dien sidebar Desktop — tab Cau hinh, Cloud Remotes, Cloud Setup; layout useIsWindowedModule; Cloud Setup chuyen tu modal sang panel sidebar. Mot ZIP cho Classic + Desktop.",
-    "sha256": "d75c55118a8d68a1bc643ee7528bd1ed02d5ac19479058fc346b0be36723c457"
+    "sha256": "d75c55118a8d68a1bc643ee7528bd1ed02d5ac19479058fc346b0be36723c457",
+    "frontend_install": "rebuild"
   },
   {
     "id": "system_monitor",
@@ -206,7 +214,8 @@
     "is_core": true,
     "changelog_en": "v1.2.0: Works with CoPanel 1.1.28. Redesigned System Monitor with live sparklines, processes grouped by app, batch stop/kill, ports and connections, systemd services, and server information. v1.1.7: Desktop UI layout: shared NAS/ADM chrome sidebars, soft launcher wallpaper, System Monitor 2x2 gauges, App Store featured banner + install card grid. v1.1.6: Desktop UI sidebar shell redesign — sidebar nav (Resources / Processes / PM2), compact header, flex scroll layout for Classic + Desktop windows, useIsWindowedModule. v1.1.2: Richer system header — CPU model, architecture, total RAM, aggregated disk totals.",
     "changelog_vi": "v1.2.0: Chay tren CoPanel 1.1.28. Giao dien moi voi bieu do truc tiep, gop tien trinh theo ung dung, dung/tat nhieu tien trinh, cong va ket noi mang, dich vu systemd va thong tin may chu. v1.1.7: Bo cuc Desktop UI: sidebar chrome kieu NAS/ADM, wallpaper launcher, System Monitor gauge 2x2, App Store banner + luoi the Install. v1.1.6: Thiet ke lai giao dien Desktop sidebar — dieu huong Resources/Tien trinh/PM2, header gon, layout flex scroll cho Classic va Desktop, useIsWindowedModule. v1.1.2: Thong tin he thong day du hon.",
-    "sha256": "b49bdff340d3d832aa3f439b1f7fe35c656b1d8382282151cdcceefc11facd65"
+    "sha256": "b49bdff340d3d832aa3f439b1f7fe35c656b1d8382282151cdcceefc11facd65",
+    "frontend_install": "rebuild"
   },
   {
     "id": "storage_manager",
@@ -263,7 +272,8 @@
     "is_core": true,
     "changelog_en": "Security: Fail2Ban installs without a shell. v1.0.8: Desktop UI sidebar shell redesign — UFW/Fail2Ban sidebar nav, compact header with status controls, WindowModal confirmations, en/vi i18n. One ZIP for Classic and Desktop.",
     "changelog_vi": "Bảo mật: cài Fail2Ban không dùng shell. v1.0.8: Thiet ke lai giao dien Desktop sidebar — dieu huong UFW/Fail2Ban, header gon, WindowModal, i18n en/vi. Mot ZIP cho Classic va Desktop.",
-    "sha256": "076cd6da6e533579bed61cc9a5fa30b2432ccb7712eb38ffce5f707ceeaf9283"
+    "sha256": "076cd6da6e533579bed61cc9a5fa30b2432ccb7712eb38ffce5f707ceeaf9283",
+    "frontend_install": "rebuild"
   },
   {
     "id": "dns_manager",
@@ -275,7 +285,8 @@
     "is_core": true,
     "changelog_en": "v1.0.4: Desktop UI sidebar shell redesign — zone sidebar, flex scroll layout, WindowModal delete confirmations, en/vi i18n. One ZIP for Classic sidebar and Desktop floating windows.",
     "changelog_vi": "v1.0.4: Thiet ke lai giao dien Desktop sidebar — danh sach zone ben trai, layout flex scroll, WindowModal xac nhan xoa, i18n en/vi. Mot ZIP cho Classic va Desktop.",
-    "sha256": "d6021a4ee71e56cb0d67237153253ac4f9f438d14a3975a1610aaaa93aad2eaa"
+    "sha256": "d6021a4ee71e56cb0d67237153253ac4f9f438d14a3975a1610aaaa93aad2eaa",
+    "frontend_install": "rebuild"
   },
   {
     "id": "cloudflare_ddns",
@@ -326,7 +337,8 @@
     "is_core": true,
     "changelog_en": "v1.0.9: Desktop UI sidebar shell redesign — Create Job / Jobs sidebar nav, visual cron builder, WindowModal delete confirmations, en/vi i18n. One ZIP for Classic and Desktop.",
     "changelog_vi": "v1.0.9: Thiet ke lai giao dien Desktop sidebar — tab Tao Job/Danh sach, cron builder, WindowModal, i18n en/vi. Mot ZIP cho Classic va Desktop.",
-    "sha256": "ac45aeb4c6e44fdb072daf82e6f25de101457615355bf97ad5e119c4d29b844c"
+    "sha256": "ac45aeb4c6e44fdb072daf82e6f25de101457615355bf97ad5e119c4d29b844c",
+    "frontend_install": "rebuild"
   },
   {
     "id": "package_manager",
@@ -338,20 +350,22 @@
     "is_core": true,
     "changelog_en": "v1.0.7: Synced with CoPanel 1.1.13 core (the panel already ships this version); update with Panel Update. v1.0.5: Distinct dock icon (Boxes) so Packages is not confused with App Store. v1.0.4: Add dedicated PM2 package (npm global install/stop/restart/remove); rename Node.js package; dual-UI polish — search, status filters, compact Desktop window header, mobile drawer + sticky toolbar. v1.0.2: Real install/start/stop/restart/remove via package manager and systemctl; phpMyAdmin access path/open button.",
     "changelog_vi": "v1.0.7: Dong bo voi CoPanel 1.1.13 (panel da co ban nay); cap nhat bang Panel Update. v1.0.5: Icon dock rieng (Boxes) de phan biet Packages va App Store. v1.0.4: Them goi PM2 rieng (cai npm global, stop/restart/remove); doi ten goi Node.js; toi uu UI dual — tim kiem, loc trang thai, header Desktop gon, drawer mobile + thanh cong cu sticky. v1.0.2: Thuc thi that install/start/stop/restart/remove; nut mo phpMyAdmin.",
-    "sha256": "40fd0b64c3caa283d1e19e4f81b47ff1dee835bcf7c65eb8f3cd18c84ead92a2"
+    "sha256": "40fd0b64c3caa283d1e19e4f81b47ff1dee835bcf7c65eb8f3cd18c84ead92a2",
+    "frontend_install": "rebuild"
   },
   {
     "id": "appstore_manager",
     "name": "AppStore Manager",
     "description": "Add, remove, and upgrade third-party modules seamlessly.",
-    "version": "1.0.41",
+    "version": "1.0.42",
     "icon": "ShoppingBag",
-    "download_url": "https://raw.githubusercontent.com/phuspeed/CoPanel-Appstore/main/packages/appstore_manager.v1.0.41.zip",
+    "download_url": "https://raw.githubusercontent.com/phuspeed/CoPanel-Appstore/main/packages/appstore_manager.v1.0.42.zip",
     "is_core": true,
     "requires_copanel_restart": true,
-    "changelog_en": "Security: packages are verified (catalog SHA-256, official https source, safe extraction, no shell); install/remove/upload are superadmin-only. v1.0.40: On CPUs without AVX, core-module ZIPs install the backend only (the panel always uses its built-in UI for core modules) instead of failing with the no-AVX error; the catalog's is_core flag is forwarded to the installer. Update with Panel Update to CoPanel 1.1.13. v1.0.38: Fix AppStore extensions (CoAgent/Redis) not appearing after install — preserve dist/extensions across rebuilds, cache extension artifacts, stop baking extension sources into src/modules. Pair with CoPanel frontend vite import-map fix for no-AVX hosts. v1.0.37: Fix Desktop window scroll — catalog list scrolls inside the App Store window (featured/categories included in the scroll pane); ModuleSidebarLayout min-h-0 content column. v1.0.36: Dock/config icon ShoppingBag (was Package) — no longer identical to Packages on the taskbar. v1.0.35: Desktop UI layout: shared NAS/ADM chrome sidebars, soft launcher wallpaper, System Monitor 2x2 gauges, App Store featured banner + install card grid. v1.0.34: Batch update all — install multiple modules with one npm build at the end instead of per-module rebuilds. v1.0.33: Smarter post-install restart — extension-only skips restart; backend hot-reload when possible; auto systemd restart for new modules.",
-    "changelog_vi": "Bảo mật: kiểm tra SHA-256 gói, chỉ nguồn chính thức, giải nén an toàn; cài/gỡ chỉ superadmin. v1.0.40: CPU khong AVX: ZIP module loi chi cai backend (panel luon dung giao dien co san cho module loi) thay vi bao loi no-AVX; co is_core trong catalog duoc gui cho trinh cai. Cap nhat bang Panel Update len CoPanel 1.1.13. v1.0.38: Sua extension AppStore (CoAgent/Redis) khong hien sau cai — giu dist/extensions khi rebuild, cache artifact, khong copy frontend extension vao src/modules. Can kem ban frontend CoPanel co import map (may no-AVX). v1.0.37: Sua scroll cua so Desktop — danh sach app cuon trong cua so App Store (featured/danh muc nam trong vung scroll); cot noi dung ModuleSidebarLayout them min-h-0. v1.0.36: Icon dock ShoppingBag (truoc la Package) — khong con trung Packages tren taskbar. v1.0.35: Bo cuc Desktop UI: sidebar chrome kieu NAS/ADM, wallpaper launcher, System Monitor gauge 2x2, App Store banner + luoi the Install. v1.0.34: Cap nhat hang loat — cai nhieu module, chi chay npm build mot lan o cuoi thay vi build tung module. v1.0.33: Restart sau cai thong minh hon — extension-only khong restart; hot-reload backend khi duoc; tu restart systemd cho module moi.",
-    "sha256": "efe3b661ddfb862c6c8057b7e838a7be3473715010a92b73c74de3ab77702425"
+    "changelog_en": "v1.0.42: ARM64 (aarch64) hosts such as Oracle Ampere are no longer treated as CPUs without AVX, so App Store installs of core modules rebuild the panel UI there (also when an older installer saved COPANEL_FORCE_NO_AVX=1). A missing node/npm now fails the build with a clear message. When a core module UI is skipped on a real no-AVX x86 CPU, the App Store shows a warning with the reason and next step instead of a plain success, and does not reload. Security: packages are verified (catalog SHA-256, official https source, safe extraction, no shell); install/remove/upload are superadmin-only. v1.0.40: On CPUs without AVX, core-module ZIPs install the backend only (the panel always uses its built-in UI for core modules) instead of failing with the no-AVX error; the catalog's is_core flag is forwarded to the installer. Update with Panel Update to CoPanel 1.1.13. v1.0.38: Fix AppStore extensions (CoAgent/Redis) not appearing after install — preserve dist/extensions across rebuilds, cache extension artifacts, stop baking extension sources into src/modules. Pair with CoPanel frontend vite import-map fix for no-AVX hosts. v1.0.37: Fix Desktop window scroll — catalog list scrolls inside the App Store window (featured/categories included in the scroll pane); ModuleSidebarLayout min-h-0 content column. v1.0.36: Dock/config icon ShoppingBag (was Package) — no longer identical to Packages on the taskbar. v1.0.35: Desktop UI layout: shared NAS/ADM chrome sidebars, soft launcher wallpaper, System Monitor 2x2 gauges, App Store featured banner + install card grid. v1.0.34: Batch update all — install multiple modules with one npm build at the end instead of per-module rebuilds. v1.0.33: Smarter post-install restart — extension-only skips restart; backend hot-reload when possible; auto systemd restart for new modules.",
+    "changelog_vi": "v1.0.42: Máy ARM64 (aarch64) như Oracle Ampere không còn bị coi là CPU không có AVX, nên cài module core từ App Store sẽ dựng lại giao diện panel trên các máy này (kể cả khi bản cài cũ đã lưu COPANEL_FORCE_NO_AVX=1). Thiếu node/npm thì build báo lỗi rõ ràng. Khi giao diện module core bị bỏ qua trên CPU x86 thật sự không có AVX, App Store hiện cảnh báo kèm lý do và bước tiếp theo thay vì chỉ báo thành công, và không tự tải lại. Bảo mật: kiểm tra SHA-256 gói, chỉ nguồn chính thức, giải nén an toàn; cài/gỡ chỉ superadmin. v1.0.40: CPU khong AVX: ZIP module loi chi cai backend (panel luon dung giao dien co san cho module loi) thay vi bao loi no-AVX; co is_core trong catalog duoc gui cho trinh cai. Cap nhat bang Panel Update len CoPanel 1.1.13. v1.0.38: Sua extension AppStore (CoAgent/Redis) khong hien sau cai — giu dist/extensions khi rebuild, cache artifact, khong copy frontend extension vao src/modules. Can kem ban frontend CoPanel co import map (may no-AVX). v1.0.37: Sua scroll cua so Desktop — danh sach app cuon trong cua so App Store (featured/danh muc nam trong vung scroll); cot noi dung ModuleSidebarLayout them min-h-0. v1.0.36: Icon dock ShoppingBag (truoc la Package) — khong con trung Packages tren taskbar. v1.0.35: Bo cuc Desktop UI: sidebar chrome kieu NAS/ADM, wallpaper launcher, System Monitor gauge 2x2, App Store banner + luoi the Install. v1.0.34: Cap nhat hang loat — cai nhieu module, chi chay npm build mot lan o cuoi thay vi build tung module. v1.0.33: Restart sau cai thong minh hon — extension-only khong restart; hot-reload backend khi duoc; tu restart systemd cho module moi.",
+    "sha256": "2a7468e6bfcfe09a0882cb6310db1b0dac8b54119efb58376885a4e8f8971915",
+    "frontend_install": "rebuild"
   },
   {
     "id": "system_cleaner",
@@ -363,7 +377,8 @@
     "is_core": true,
     "changelog_en": "v1.0.5: Junk cleanup adds Docker Build Cache (docker builder prune -af, checked by default) and Unused Docker Images (docker image prune -af, optional, unchecked by default; stopped containers and volumes are kept). Junk categories are checkboxes. Hosts without Docker or with the daemon stopped hide the Docker categories instead of failing. Works on CoPanel 1.1.21 and older cores without updating core (the ZIP bundles its own Docker cleanup helper). Synced with CoPanel 1.1.22. On CPUs with AVX the App Store rebuilds the panel UI; on CPUs without AVX the App Store installs the backend only, use Panel Settings → Update to CoPanel 1.1.22 for the new UI. v1.0.4: Desktop UI sidebar shell redesign — sidebar nav (Junk / Disk / Large Files), flex scroll layout, WindowModal confirmations, en/vi i18n. One ZIP for Classic and Desktop.",
     "changelog_vi": "v1.0.5: Don rac them Docker Build Cache (docker builder prune -af, chon san) va Unused Docker Images (docker image prune -af, tuy chon, mac dinh bo chon; giu container dang stop va volume). Cac muc rac chuyen sang checkbox. May khong co Docker hoac daemon tat thi an muc Docker, khong bao loi. Chay duoc tren CoPanel 1.1.21 va core cu ma khong can cap nhat core (ZIP kem san helper don Docker). Dong bo CoPanel 1.1.22. May co AVX: App Store dung lai giao dien; may khong co AVX: App Store chi cai backend, dung Cai dat panel → Cap nhat len CoPanel 1.1.22 de co giao dien moi. v1.0.4: Thiet ke lai giao dien Desktop sidebar — dieu huong Junk/Phan tich o dia/File lon, layout flex scroll, WindowModal xac nhan, i18n en/vi. Mot ZIP cho Classic va Desktop.",
-    "sha256": "065c6125b930a87f2d4250fb98fd15204de460f95ddad6c78af04beb1e1d58fc"
+    "sha256": "065c6125b930a87f2d4250fb98fd15204de460f95ddad6c78af04beb1e1d58fc",
+    "frontend_install": "rebuild"
   },
   {
     "id": "web_browser",

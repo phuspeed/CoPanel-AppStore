@@ -41,6 +41,9 @@ jobs:
       - name: Check catalog checksums
         run: python3 scripts/update_catalog_sha256.py --check
 
+      - name: Check frontend_install and ZIP layout
+        run: python3 scripts/check_frontend_install.py
+
       - name: Commit updated dist and packages
         run: |
           git config user.name "github-actions[bot]"
